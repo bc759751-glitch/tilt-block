@@ -15,6 +15,17 @@
   --slot-height: clamp(64px, 10dvh, 92px);
 }
 * { box-sizing: border-box; }
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+main, #board, .slot, #ghost {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
 body {
   margin: 0;
   min-height: 100dvh;
@@ -136,7 +147,6 @@ button:disabled { opacity: .42; cursor: default; }
   overflow: hidden;
   border-radius: 8px;
   background: #182022;
-  touch-action: none;
 }
 .cell { position: relative; border: 1px solid #182022; border-radius: 5px; background: #293537; }
 .tile {
@@ -182,8 +192,7 @@ button:disabled { opacity: .42; cursor: default; }
   border: 1px solid #364447;
   border-radius: 12px;
   background: #1c2527;
-  touch-action: none;
-  user-select: none;
+  cursor: grab;
 }
 .piece {
   display: grid;
@@ -193,7 +202,7 @@ button:disabled { opacity: .42; cursor: default; }
   pointer-events: none;
 }
 .slot { container-type: inline-size; }
-.grab { position: relative; pointer-events: auto; touch-action: none; cursor: grab; }
+.grab { position: relative; pointer-events: auto; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .rotate {
   position: absolute;
   top: 0;
@@ -201,12 +210,26 @@ button:disabled { opacity: .42; cursor: default; }
   width: 25px;
   height: 25px;
   z-index: 1;
+  pointer-events: none;
   color: #899d99;
   background: transparent;
   border-color: transparent;
 }
 .rotate .icon { width: 13px; height: 13px; }
 .slot.dragging { opacity: .35; }
+#ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  filter: drop-shadow(0 8px 10px #0008);
+  transition: opacity .12s;
+}
+#ghost.invalid { opacity: .55; }
+.ghost-cell { position: absolute; pointer-events: none; }
 .tools button { position: relative; height: 46px; }
 .tools button[aria-pressed="true"]:enabled { color: #ffd0b6; border-color: #df9f7e; box-shadow: 0 0 10px #e8ad8d40; }
 .tools b {
@@ -314,6 +337,7 @@ button:disabled { opacity: .42; cursor: default; }
     </button>
   </div>
 </main>
+<div id="ghost" hidden aria-hidden="true"></div>
 <script>
 (function () {
   'use strict';
@@ -769,7 +793,7 @@ button:disabled { opacity: .42; cursor: default; }
   function drawTray(pieces) {
     slots.forEach((slot, i) => {
       slot.replaceChildren();
-      slot.classList.toggle('dragging', drag?.active && drag.slot === i);
+      slot.classList.toggle('dragging', Boolean(drag?.active && drag.slot === i));
       const shape = L.pieceShape(pieces[i]);
       if (shape) {
         const piece = document.createElement('div');
@@ -794,7 +818,7 @@ button:disabled { opacity: .42; cursor: default; }
       rotate.type = 'button';
       rotate.innerHTML = icon('rotate');
       rotate.setAttribute('aria-label', '順時針旋轉');
-      rotate.disabled = !shape || Boolean(busy || drag) || state.status !== 'playing';
+      rotate.disabled = !shape || shape.cells.length < 2 || Boolean(busy || drag) || state.status !== 'playing';
       rotate.addEventListener('click', () => {
         if (!busy && !drag) commit(L.rotateTray(state, i));
       });
@@ -859,60 +883,167 @@ button:disabled { opacity: .42; cursor: default; }
     render();
   }
 
-  function hover(event) {
+  // ---- Drag & touch handling (v0.2.2) -------------------------------------
+  // The whole .slot card is the drag handle. A press that moves less than the
+  // threshold is a tap (rotate); anything more is a drag with a floating ghost
+  // drawn at true board-cell size and snapped magnetically onto the 8x8 grid.
+  const DRAG_THRESHOLD = { mouse: 6, touch: 8 };
+  const MAX_LIFT = 1.7;     // touch only: finger offset, in board cell heights
+  const RAMP_CELLS = 1.5;   // travel (in cells) over which lift and scale ramp in
+  const SNAP_RADIUS = 0.65; // magnetic snap radius, in cells
+  const ghost = get('ghost');
+  const handled = new WeakSet();
+  const clamp01 = value => Math.min(1, Math.max(0, value));
+  const ease = t => t * t * (3 - 2 * t);
+
+  function grabCell(event, slotElement, shape) {
+    const grab = event.target.closest('.grab');
+    if (grab) return [Number(grab.dataset.row), Number(grab.dataset.col)];
+    const rect = slotElement.children[0]?.getBoundingClientRect?.();
+    if (!rect || !rect.width || !rect.height) return shape.cells[0];
+    const unit = rect.width / shape.width;
+    const x = (event.clientX - rect.left) / unit, y = (event.clientY - rect.top) / unit;
+    let best = shape.cells[0], bestDistance = Infinity;
+    for (const [r, c] of shape.cells) {
+      const distance = Math.hypot(x - c - .5, y - r - .5);
+      if (distance < bestDistance) { best = [r, c]; bestDistance = distance; }
+    }
+    return best;
+  }
+
+  function measureBoard() {
     const rect = board.getBoundingClientRect();
-    const width = rect.width / L.SIZE;
-    const height = rect.height / L.SIZE;
-    const lift = drag.touch ? 1.8 * height : 0;
+    return { left: rect.left, top: rect.top, w: rect.width / L.SIZE, h: rect.height / L.SIZE };
+  }
+
+  function rampOf(event) {
+    const travel = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
+    return ease(clamp01(travel / (RAMP_CELLS * drag.m.h)));
+  }
+
+  // Fractional board origin (row, col) of the piece for this pointer position.
+  function origin(event) {
+    const { m } = drag;
+    const lift = drag.touch ? MAX_LIFT * m.h * rampOf(event) : 0;
     return [
-      Math.floor((event.clientY - lift - rect.top) / height) - drag.row,
-      Math.floor((event.clientX - rect.left) / width) - drag.col
+      (event.clientY - lift - m.top) / m.h - drag.row - .5,
+      (event.clientX - m.left) / m.w - drag.col - .5
     ];
   }
 
+  // Exact rounded cell if legal, else the nearest legal neighbour within the snap radius.
+  function snap(fr, fc, piece) {
+    const r0 = Math.round(fr) + 0, c0 = Math.round(fc) + 0;
+    if (L.canPlace(state.board, piece, r0, c0)) return [r0, c0];
+    let best = null, bestDistance = SNAP_RADIUS;
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        const distance = Math.hypot(fr - r, fc - c);
+        if (distance <= bestDistance && L.canPlace(state.board, piece, r, c)) {
+          best = [r, c];
+          bestDistance = distance;
+        }
+      }
+    }
+    return best;
+  }
+
+  function target(event) {
+    const [fr, fc] = origin(event);
+    return snap(fr, fc, state.tray[drag.slot]);
+  }
+
+  function buildGhost() {
+    const { w, h } = drag.m;
+    const shape = L.pieceShape(state.tray[drag.slot]);
+    ghost.replaceChildren();
+    for (const [r, c] of shape.cells) {
+      const cell = document.createElement('div');
+      cell.className = 'ghost-cell';
+      cell.style.width = w + 'px';
+      cell.style.height = h + 'px';
+      cell.style.left = c * w + 'px';
+      cell.style.top = r * h + 'px';
+      const anchored = shape.anchor?.[0] === r && shape.anchor[1] === c;
+      cell.append(makeTile(anchored ? L.ANCHOR : shape.color));
+      ghost.append(cell);
+    }
+    ghost.style.width = shape.width * w + 'px';
+    ghost.style.height = shape.height * h + 'px';
+    ghost.hidden = false;
+  }
+
+  function moveGhost(event) {
+    const { m } = drag;
+    const t = rampOf(event);
+    const scale = drag.scale0 + (1 - drag.scale0) * t;
+    const lift = drag.touch ? MAX_LIFT * m.h * t : 0;
+    const x = event.clientX - scale * (drag.col + .5) * m.w;
+    const y = event.clientY - lift - scale * (drag.row + .5) * m.h;
+    ghost.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + scale.toFixed(3) + ')';
+  }
+
   function showPreview(event) {
-    const [row, col] = hover(event);
-    const preview = L.previewPlacement(state.board, state.tray[drag.slot], row, col);
+    const at = target(event);
+    ghost.classList.toggle('invalid', !at);
+    const key = at ? at.join(',') : '';
+    if (key === drag.key) return;
+    drag.key = key;
+    const preview = at && L.previewPlacement(state.board, state.tray[drag.slot], ...at);
     drawBoard(preview?.board ?? state.board, preview);
   }
 
   tray.addEventListener('pointerdown', event => {
     const slotElement = event.target.closest('.slot');
-    if (!slotElement || event.target.closest('.rotate')) return;
+    if (!slotElement) return;
     const slot = Number(slotElement.dataset.slot);
     const shape = L.pieceShape(state.tray[slot]);
     if (!shape || drag || busy || state.status !== 'playing' || event.button !== 0) return;
-    const grab = event.target.closest('.grab');
-    const [row, col] = grab ? [Number(grab.dataset.row), Number(grab.dataset.col)] : shape.cells[0];
+    const [row, col] = grabCell(event, slotElement, shape);
+    const pieceRect = slotElement.children[0]?.getBoundingClientRect?.();
     drag = {
-      id: event.pointerId, slot, row, col, canDrag: Boolean(grab), active: false,
-      x: event.clientX, y: event.clientY, latest: event, touch: event.pointerType === 'touch'
+      id: event.pointerId, slot, row, col, active: false, key: null, captured: true, m: null, scale0: .4,
+      x: event.clientX, y: event.clientY, latest: event, touch: event.pointerType === 'touch',
+      unit: pieceRect && pieceRect.width ? pieceRect.width / shape.width : 0
     };
     try { tray.setPointerCapture(event.pointerId); }
-    catch { drag = null; return; }
+    catch { drag.captured = false; }
     event.preventDefault();
     drawControls();
   });
 
   function trackDrag(event) {
     drag.latest = event;
-    if (!drag.active && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 6) {
+    if (!drag.active) {
+      const threshold = DRAG_THRESHOLD[drag.touch ? 'touch' : 'mouse'];
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < threshold) return;
       drag.active = true;
-      if (drag.canDrag) slots[drag.slot].classList.add('dragging');
+      drag.m = measureBoard();
+      drag.scale0 = drag.unit ? Math.min(1, Math.max(.2, drag.unit / drag.m.w)) : .4;
+      slots[drag.slot].classList.add('dragging');
+      buildGhost();
     }
-    if (drag.active && drag.canDrag) showPreview(event);
+    moveGhost(event);
+    showPreview(event);
   }
 
   tray.addEventListener('pointermove', event => {
-    if (drag?.id === event.pointerId) trackDrag(event);
+    if (drag?.id !== event.pointerId) return;
+    handled.add(event);
+    trackDrag(event);
+    if (event.cancelable) event.preventDefault();
   });
 
   function rotateDrag() {
-    if (!drag?.active || !drag.canDrag || drag.touch) return false;
+    if (!drag?.active || drag.touch) return false;
     const shape = L.pieceShape(state.tray[drag.slot]);
     [drag.row, drag.col] = L.rotateCell([drag.row, drag.col], shape.height);
     state = L.rotateTray(state, drag.slot);
     drawTray(state.tray);
+    drag.key = null;
+    buildGhost();
+    moveGhost(drag.latest);
     showPreview(drag.latest);
     return true;
   }
@@ -921,39 +1052,67 @@ button:disabled { opacity: .42; cursor: default; }
     if (!event.repeat && event.key.toLowerCase() === 'r' && rotateDrag()) event.preventDefault();
   });
   window.addEventListener('contextmenu', event => {
-    if (rotateDrag()) event.preventDefault();
+    if (rotateDrag() || drag?.touch || event.target?.closest?.('.slot')) event.preventDefault();
   }, true);
+  window.addEventListener('touchmove', event => {
+    if (drag && event.cancelable) event.preventDefault();
+  }, { passive: false });
 
   function stopDrag() {
     if (!drag) return;
     const { id, slot } = drag;
     drag = null;
     slots[slot].classList.remove('dragging');
-    if (tray.hasPointerCapture(id)) tray.releasePointerCapture(id);
+    ghost.hidden = true;
+    ghost.classList.remove('invalid');
+    ghost.replaceChildren();
+    try { if (tray.hasPointerCapture(id)) tray.releasePointerCapture(id); } catch {}
   }
 
   function cancelDrag(event) {
     if (drag?.id !== event.pointerId) return;
+    handled.add(event);
     stopDrag();
     render();
   }
 
-  tray.addEventListener('pointercancel', cancelDrag);
-  tray.addEventListener('lostpointercapture', cancelDrag);
-  tray.addEventListener('pointerup', event => {
+  function tapRotate(slot) {
+    const shape = L.pieceShape(state.tray[slot]);
+    if (shape && shape.cells.length > 1) commit(L.rotateTray(state, slot));
+    else render();
+  }
+
+  function finishDrag(event) {
     if (drag?.id !== event.pointerId) return;
+    handled.add(event);
     trackDrag(event);
-    const { slot, active, canDrag } = drag;
-    const anchor = active && canDrag ? hover(event) : null;
+    const { slot, active } = drag;
+    const at = active ? target(event) : null;
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     stopDrag();
     if (!active && hit?.closest('.slot') === slots[slot]) {
-      commit(L.rotateTray(state, slot));
+      tapRotate(slot);
       return;
     }
-    const result = anchor && L.place(state, slot, ...anchor);
-    if (result) playTurn(result, slot);
-    else render();
+    const result = at && L.place(state, slot, ...at);
+    if (result) {
+      try { if (typeof navigator !== 'undefined') navigator.vibrate?.(8); } catch {}
+      playTurn(result, slot);
+    } else render();
+  }
+
+  tray.addEventListener('pointercancel', cancelDrag);
+  tray.addEventListener('lostpointercapture', cancelDrag);
+  tray.addEventListener('pointerup', finishDrag);
+  // Fallback only when setPointerCapture was refused: keep tracking on window.
+  window.addEventListener('pointermove', event => {
+    if (drag && !drag.captured && drag.id === event.pointerId && !handled.has(event)) trackDrag(event);
+  });
+  window.addEventListener('pointerup', event => {
+    if (drag && !drag.captured && !handled.has(event)) finishDrag(event);
+  });
+  window.addEventListener('pointercancel', event => {
+    if (drag && !drag.captured && !handled.has(event)) cancelDrag(event);
   });
 
   function animateChain(chain) {
