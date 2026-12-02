@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重力方塊 · Tilt Block</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 16px system-ui, sans-serif;
+  color: #edf2ef;
+  background: #111719;
+  --accent: #a1e8d2;
+  --slot-height: clamp(64px, 10dvh, 92px);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 32%, #263234, #111719 72%);
+}
+main {
+  width: min(calc(100% - 32px), 460px, calc(100dvh - var(--slot-height) - 170px));
+  padding-block: 12px;
+}
+[hidden] { display: none !important; }
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+header, .score-group, .utility, .best {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header { justify-content: space-between; min-height: 44px; }
+.score-group { align-items: baseline; flex-wrap: wrap; column-gap: 9px; row-gap: 1px; }
+output { font-variant-numeric: tabular-nums; }
+#score { font-size: clamp(1.8rem, 7vw, 2.8rem); letter-spacing: -.055em; font-weight: 680; line-height: 1; }
+#tier {
+  border: 1px solid #455352;
+  border-radius: 999px;
+  padding: 2px 6px;
+  color: #b4c3bf;
+  font-size: .75rem;
+}
+.best { gap: 4px; color: #c1a878; font-size: .875rem; }
+.best .icon { width: 17px; height: 17px; }
+button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  color: #c9d6d2;
+  border: 1px solid #3a4749;
+  border-radius: 12px;
+  background: linear-gradient(#263133, #20282a);
+  cursor: pointer;
+}
+button:enabled:hover { border-color: #819e95; color: #effff9; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .42; cursor: default; }
+.utility button { width: 44px; height: 44px; }
+.utility .icon { width: 19px; height: 19px; }
+#progress { display: flex; justify-content: center; gap: 7px; margin: 7px 0 13px; }
+#progress i { width: 6px; height: 6px; border-radius: 50%; background: #536261; }
+#progress .lit { background: var(--accent); box-shadow: 0 0 8px #a1e8d299; }
+#stage {
+  position: relative;
+  padding: 8px;
+  border-radius: 16px;
+  background: #192224;
+  box-shadow: 0 0 0 1px #3f4e50, 0 12px 28px #080d0e55, inset 0 1px #ffffff0e;
+  --gravity: var(--accent);
+}
+#stage.locked { --gravity: #a4b8cc; }
+#direction {
+  position: absolute;
+  z-index: 5;
+  width: 42%;
+  height: 3px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+#direction[data-side="up"] { left: 50%; top: 0; transform: translate(-50%, -50%); }
+#direction[data-side="down"] { left: 50%; bottom: 0; transform: translate(-50%, 50%) rotate(180deg); }
+#direction[data-side="left"] { left: 0; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
+#direction[data-side="right"] { right: 0; top: 50%; transform: translate(50%, -50%) rotate(90deg); }
+#direction::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--gravity);
+  box-shadow: 0 0 10px var(--gravity), 0 0 22px #a1e8d259;
+}
+.locked #direction::before { background: none; border-top: 2px dashed var(--gravity); box-shadow: none; }
+.gravity-mark {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 24px;
+  height: 21px;
+  padding-inline: 4px;
+  color: var(--gravity);
+  background: #1e2b2c;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+}
+.gravity-mark .icon { width: 14px; height: 14px; }
+.gravity-arrow { animation: pull 1.8s ease-in-out infinite; }
+.locked .gravity-arrow { animation: none; }
+#direction[data-side="down"] #armed { rotate: 180deg; }
+#direction[data-side="left"] #armed { rotate: 90deg; }
+#direction[data-side="right"] #armed { rotate: -90deg; }
+@keyframes pull { 50% { transform: translateY(-2px); opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .gravity-arrow { animation: none; } }
+#board {
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #182022;
+  touch-action: none;
+}
+.cell { position: relative; border: 1px solid #182022; border-radius: 5px; background: #293537; }
+.tile {
+  position: absolute;
+  inset: 1px;
+  border-radius: 5px;
+  background: linear-gradient(150deg, #ffffff30, transparent 48%, #10171938), var(--tile);
+  box-shadow: inset 0 1px #ffffff72, inset 0 -3px #141c234a, 0 1px 3px #06090a85;
+  pointer-events: none;
+}
+.tile.anchor {
+  background: linear-gradient(145deg, #535d63, #282e34 75%);
+  box-shadow: inset 0 1px #bbcbd56b, inset 0 -2px #0b1117, 0 1px 3px #06090aa0;
+}
+.tile.anchor::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border: 1px solid #b2c2cc70;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 32% 50%, #bac9d3 0 9%, transparent 16%),
+    radial-gradient(circle at 68% 50%, #bac9d3 0 9%, transparent 16%), #171f25aa;
+}
+.cell.preview .tile { opacity: .58; }
+.cell.line::after, .cell.flash::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 2px solid var(--accent);
+  border-radius: 5px;
+  background: #a1e8d250;
+  pointer-events: none;
+}
+.cell.flash::after { background: #e3fff7dd; }
+#board.bomb { cursor: crosshair; outline: 1px solid #e8ad8d; box-shadow: 0 0 15px #e8ad8d80; }
+.tray, .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.slot {
+  position: relative;
+  height: var(--slot-height);
+  display: grid;
+  place-items: center;
+  border: 1px solid #364447;
+  border-radius: 12px;
+  background: #1c2527;
+  touch-action: none;
+  user-select: none;
+}
+.piece {
+  display: grid;
+  grid-template-columns: repeat(var(--w), var(--unit));
+  grid-template-rows: repeat(var(--h), var(--unit));
+  --unit: min(clamp(12px, 4vw, 19px), calc((var(--slot-height) - 6px) / 5), calc(100cqw / 5));
+  pointer-events: none;
+}
+.slot { container-type: inline-size; }
+.grab { position: relative; pointer-events: auto; touch-action: none; cursor: grab; }
+.rotate {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 25px;
+  height: 25px;
+  z-index: 1;
+  color: #899d99;
+  background: transparent;
+  border-color: transparent;
+}
+.rotate .icon { width: 13px; height: 13px; }
+.slot.dragging { opacity: .35; }
+.tools button { position: relative; height: 46px; }
+.tools button[aria-pressed="true"]:enabled { color: #ffd0b6; border-color: #df9f7e; box-shadow: 0 0 10px #e8ad8d40; }
+.tools b {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  color: #d9f5ec;
+  background: #42615a;
+  font-size: .75rem;
+  font-weight: 650;
+}
+.tools b[data-empty="true"] { background: #495355; color: #c5cdcf; }
+.overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  background: #141c20ee;
+  border-radius: 8px;
+}
+.overlay h2 { margin: 0; font-size: 1.2rem; }
+#end { min-height: 44px; padding-inline: 16px; }
+#chain {
+  position: absolute;
+  z-index: 3;
+  top: 42%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--accent);
+  font-size: clamp(1.4rem, 7vw, 2.6rem);
+  font-weight: 800;
+  text-shadow: 0 2px 8px #000;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true">
+  <symbol id="icon-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-6 4 6 5-4-2 11H5L3 7Z"/></symbol>
+  <symbol id="icon-restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="icon-rotate" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></symbol>
+  <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="icon-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/></symbol>
+  <symbol id="icon-bomb" viewBox="0 0 24 24"><circle cx="10" cy="14" r="7"/><path d="m13 7 2-2 3 3-2 2m3-6 1-2m0 5 2-1"/></symbol>
+  <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13-4l3 3m0-5v5h-5m5 5a8 8 0 0 1-13 4l-3-3m0 5v-5h5"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+</svg>
+<main aria-label="重力方塊">
+  <header>
+    <div class="score-group">
+      <output id="score" aria-label="分數">0</output>
+      <span id="tier" aria-label="階段 1">T1</span>
+    </div>
+    <div class="utility">
+      <div class="best">
+        <svg class="icon" aria-hidden="true"><use href="#icon-crown"/></svg>
+        <output id="best" aria-label="最高分">0</output>
+      </div>
+      <button id="restart" type="button" aria-label="重新開始" title="重新開始">
+        <svg class="icon" aria-hidden="true"><use href="#icon-restart"/></svg>
+      </button>
+      <button id="mute" type="button" aria-label="靜音" title="靜音" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="progress" role="img"><i></i><i></i><i></i></div>
+  <div id="stage">
+    <div id="board" role="grid" aria-label="棋盤"></div>
+    <div id="direction" role="img">
+      <span class="gravity-mark">
+        <svg class="icon gravity-arrow" aria-hidden="true"><use href="#icon-arrow"/></svg>
+        <svg id="armed" class="icon" aria-hidden="true" hidden><use href="#icon-lock"/></svg>
+      </span>
+    </div>
+    <div id="chain" hidden></div>
+    <section id="overlay" class="overlay" aria-live="polite" hidden>
+      <h2 id="overlayTitle"></h2>
+      <p id="overlayHint" hidden></p>
+      <button id="end" type="button" hidden>結束本局</button>
+    </section>
+  </div>
+  <div id="status" hidden></div>
+  <div id="tray" class="tray" aria-label="方塊組"></div>
+  <div class="tools">
+    <button id="bomb" type="button" aria-label="炸彈" title="炸彈" aria-pressed="false">
+      <svg class="icon" aria-hidden="true"><use href="#icon-bomb"/></svg><b id="bombCount" aria-hidden="true"></b>
+    </button>
+    <button id="refresh" type="button" aria-label="刷新方塊組" title="刷新方塊組">
+      <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg><b id="refreshCount" aria-hidden="true"></b>
+    </button>
+    <button id="skip" type="button" aria-label="鎖定一次不傾斜" title="鎖定一次不傾斜" aria-pressed="false">
+      <svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg><b id="skipCount" aria-hidden="true"></b>
+    </button>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  const SIZE = 8;
+  const DIRECTIONS = Object.freeze(['up', 'down', 'left', 'right']);
+  const ANCHOR = '#374151';
+  const colors = {
+    dot: '#0E7490', bar: '#2563EB', box: '#15803D', bend: '#7C3AED',
+    amber: '#B45309', rose: '#BE185D'
+  };
+  const SHAPES = Object.freeze(Object.fromEntries([
+    ['DOT', '1', 'dot', 20, 5, 2],
+    ['BAR2', '11', 'bar', 24, 9, 4],
+    ['BAR3', '111', 'bar', 16, 12, 8],
+    ['BAR4', '1111', 'bar', 10, 10, 8],
+    ['SQ', '11/11', 'box', 14, 12, 9],
+    ['SL', '10/11', 'bend', 8, 8, 6],
+    ['LL', '100/100/111', 'bend', 4, 7, 9],
+    ['T', '111/010', 'bend', 4, 7, 7],
+    ['R23', '111/111', 'box', 0, 10, 12],
+    ['BAR5', '11111', 'bar', 0, 5, 7],
+    ['S', '011/110', 'amber', 0, 5, 7],
+    ['Z', '110/011', 'rose', 0, 5, 8],
+    ['CROSS', '010/111/010', 'bend', 0, 5, 7],
+    ['SQ9', '111/111/111', 'box', 0, 0, 6]
+  ].map(([id, pattern, category, ...weights]) => {
+    const rows = pattern.split('/');
+    const cells = [];
+    rows.forEach((row, r) => Array.from(row).forEach((cell, c) => {
+      if (cell === '1') cells.push(Object.freeze([r, c]));
+    }));
+    return [id, Object.freeze({
+      id, weights: Object.freeze(weights), color: colors[category], height: rows.length,
+      width: rows[0].length, cells: Object.freeze(cells)
+    })];
+  })));
+  const tierForScore = score => score >= 3500 ? 3 : score >= 1500 ? 2 : 1;
+  const shapePool = Object.values(SHAPES);
+  const emptyBoard = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+  const copyBoard = board => board.map(row => row.slice());
+  const inBounds = (r, c) => Number.isInteger(r) && Number.isInteger(c)
+    && r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  const rotateCell = ([r, c], height) => [c, height - 1 - r];
+
+  const orientations = Object.fromEntries(shapePool.map(shape => {
+    const variants = [shape];
+    for (let turn = 1; turn < 4; turn++) {
+      const { height, width, cells } = variants[turn - 1];
+      variants.push(Object.freeze({
+        ...shape, height: width, width: height,
+        cells: Object.freeze(cells.map(cell => Object.freeze(rotateCell(cell, height))))
+      }));
+    }
+    return [shape.id, variants];
+  }));
+
+  function pieceShape(piece) {
+    const id = typeof piece === 'string' ? piece : piece?.id;
+    if (!Object.hasOwn(SHAPES, id)) return null;
+    const shape = orientations[id][piece?.rotation ?? 0];
+    return typeof piece === 'object' && piece.anchor ? { ...shape, anchor: piece.anchor } : shape;
+  }
+
+  function rotatePiece(piece) {
+    const shape = pieceShape(piece);
+    if (!shape) return null;
+    const rotation = ((piece.rotation ?? 0) + 1) % 4;
+    const anchor = shape.anchor ? rotateCell(shape.anchor, shape.height) : null;
+    return { id: shape.id, rotation, anchor };
+  }
+
+  function fits(board, shape, row, col) {
+    if (!Number.isInteger(row) || !Number.isInteger(col) || row < 0 || col < 0
+        || row + shape.height > SIZE || col + shape.width > SIZE) return false;
+    for (const [r, c] of shape.cells) {
+      if (board[row + r][col + c] !== null) return false;
+    }
+    return true;
+  }
+
+  function canPlace(board, piece, row, col) {
+    const shape = pieceShape(piece);
+    return Boolean(shape && fits(board, shape, row, col));
+  }
+
+  function hasPlacement(board, piece) {
+    const shape = pieceShape(piece);
+    if (!shape) return false;
+    for (const variant of orientations[shape.id]) {
+      for (let r = 0; r <= SIZE - variant.height; r++) {
+        for (let c = 0; c <= SIZE - variant.width; c++) {
+          if (fits(board, variant, r, c)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  const legalShapes = (board, tier = 1) =>
+    shapePool.filter(shape => shape.weights[tier - 1] && hasPlacement(board, shape.id));
+
+  function sampleShape(pool = shapePool, rng = Math.random, tier = 1) {
+    const total = pool.reduce((sum, shape) => sum + shape.weights[tier - 1], 0);
+    if (!total) return null;
+    let roll = rng() * total;
+    for (const shape of pool) {
+      roll -= shape.weights[tier - 1];
+      if (roll < 0) return shape.id;
+    }
+  }
+
+  function deal(board, slots = [0, 1, 2], rng = Math.random, score = 0) {
+    const tier = tierForScore(score);
+    const tray = Array(3).fill(null);
+    const ordered = slots.slice().sort((a, b) => a - b);
+    for (const slot of ordered) tray[slot] = sampleShape(shapePool, rng, tier);
+    if (tier === 1 && ordered.length && !tray.some(piece => hasPlacement(board, piece))) {
+      const replacement = sampleShape(legalShapes(board), rng);
+      if (replacement) tray[ordered[0]] = replacement;
+    }
+    if (tier > 1) {
+      let remaining = 6 - board.flat().filter(cell => cell === ANCHOR).length;
+      for (const slot of ordered) {
+        if (remaining <= 0) break;
+        const id = tray[slot];
+        const { cells } = SHAPES[id];
+        if (cells.length >= 3 && rng() < (tier === 2 ? 0.35 : 0.50)) {
+          tray[slot] = { id, rotation: 0, anchor: [...cells[0]] };
+          remaining--;
+        }
+      }
+    }
+    return tray;
+  }
+
+  function nextDirection(previous, rng = Math.random) {
+    const options = DIRECTIONS.filter(direction => direction !== previous);
+    return options[Math.floor(rng() * options.length)];
+  }
+
+  function scanLines(board) {
+    const rows = [], cols = [], cells = [];
+    for (let i = 0; i < SIZE; i++) {
+      if (board[i].every(cell => cell !== null)) rows.push(i);
+      if (board.every(row => row[i] !== null)) cols.push(i);
+    }
+    let anchors = 0;
+    if (rows.length || cols.length) {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (!rows.includes(r) && !cols.includes(c)) continue;
+          cells.push([r, c]);
+          if (board[r][c] === ANCHOR) anchors++;
+        }
+      }
+    }
+    return { rows, cols, cells, count: rows.length + cols.length, anchors };
+  }
+
+  function previewPlacement(board, piece, row, col) {
+    const shape = pieceShape(piece);
+    if (!shape || !fits(board, shape, row, col)) return null;
+    const placed = copyBoard(board);
+    const { cells, color, anchor } = shape;
+    const occupied = cells.map(([r, c]) => [row + r, col + c]);
+    for (const [r, c] of occupied) placed[r][c] = color;
+    if (anchor) placed[row + anchor[0]][col + anchor[1]] = ANCHOR;
+    return { board: placed, occupied, lines: scanLines(placed) };
+  }
+
+  function compact(board, direction) {
+    const vertical = direction === 'up' || direction === 'down';
+    const step = direction === 'down' || direction === 'right' ? -1 : 1;
+    const edge = step === 1 ? 0 : SIZE - 1;
+    const result = emptyBoard();
+    const moves = [];
+    for (let lane = 0; lane < SIZE; lane++) {
+      let target = edge;
+      for (let i = edge; i >= 0 && i < SIZE; i += step) {
+        const from = vertical ? [i, lane] : [lane, i];
+        const color = board[from[0]][from[1]];
+        if (color === null) continue;
+        if (color === ANCHOR) {
+          result[from[0]][from[1]] = ANCHOR;
+          target = i + step;
+          continue;
+        }
+        const to = vertical ? [target, lane] : [lane, target];
+        result[to[0]][to[1]] = color;
+        if (i !== target) moves.push({ from, to, color });
+        target += step;
+      }
+    }
+    return { board: result, moves };
+  }
+
+  function resolveTilt(board, direction) {
+    const events = [];
+    let chain = 1;
+    while (true) {
+      const fall = compact(board, direction);
+      board = fall.board;
+      events.push({ type: 'tilt', board, moves: fall.moves });
+      const lines = scanLines(board);
+      if (!lines.count) return { board, events };
+      events.push({ type: 'clear', board, lines, chain: chain++ });
+      board = clearCells(board, lines.cells);
+    }
+  }
+
+  const scoreWave = (lines, chain = 1) => 100 * lines * (1 + 0.5 * (lines - 1)) * chain;
+
+  function scoreTurn(placedCells, waves, previousStreak) {
+    const streak = waves.length ? previousStreak + 1 : 0;
+    const clearPoints = waves.reduce((sum, wave) =>
+      sum + scoreWave(wave.lines.count, wave.chain || 1) + 50 * (wave.lines.anchors ?? 0), 0);
+    return { streak, points: placedCells * 10 + clearPoints + 50 * Math.max(0, streak - 1) };
+  }
+
+  function canUse(state, tool) {
+    if (!(state.tools[tool] > 0)) return false;
+    if (state.status === 'bomb') return tool === 'bomb';
+    if (state.status !== 'playing' && state.status !== 'lastChance') return false;
+    if (tool === 'bomb') return true;
+    if (tool === 'skip') return state.status === 'playing' && !state.skipArmed;
+    return tool === 'refresh' && state.tray.some(Boolean)
+      && (tierForScore(state.score) > 1 || legalShapes(state.board).length > 0);
+  }
+
+  function endRun(state) {
+    return { ...state, status: 'gameOver', bestScore: Math.max(state.bestScore, state.score) };
+  }
+
+  function checkStuck(state) {
+    if (state.status === 'gameOver') return state;
+    if (!state.tray.some(Boolean) || state.tray.some(id => id && hasPlacement(state.board, id))) {
+      return { ...state, status: 'playing' };
+    }
+    const rescue = { ...state, status: 'lastChance' };
+    return canUse(rescue, 'bomb') || canUse(rescue, 'refresh') ? rescue : endRun(rescue);
+  }
+
+  function createGame({ bestScore = 0, rng = Math.random } = {}) {
+    const board = emptyBoard();
+    return {
+      board, direction: nextDirection(null, rng), tray: deal(board, undefined, rng),
+      score: 0, bestScore, streak: 0, tiltCount: 0, skipArmed: false,
+      tools: { bomb: 1, refresh: 1, skip: 1 }, status: 'playing'
+    };
+  }
+
+  function clearCells(board, cells) {
+    const result = copyBoard(board);
+    for (const [r, c] of cells) result[r][c] = null;
+    return result;
+  }
+
+  function evaluatePlacement(state, slot, row, col) {
+    if (state.status !== 'playing' || !Number.isInteger(slot) || slot < 0 || slot > 2) return null;
+    const preview = previewPlacement(state.board, state.tray[slot], row, col);
+    if (!preview) return null;
+
+    let { board } = preview;
+    const { lines } = preview;
+    const events = [{ type: 'place', board }];
+    let next = { ...state, tray: state.tray.slice(), tiltCount: state.tiltCount + 1 };
+    next.tray[slot] = null;
+
+    if (lines.count) {
+      events.push({ type: 'clear', board, lines, chain: 0 });
+      board = clearCells(board, lines.cells);
+    }
+    if (next.tiltCount === 3) {
+      if (!next.skipArmed) {
+        const tilt = resolveTilt(board, next.direction);
+        board = tilt.board;
+        events.push(...tilt.events);
+      }
+      next.skipArmed = false;
+      next.tiltCount = 0;
+    }
+
+    next.board = board;
+    const waves = events.filter(event => event.type === 'clear');
+    const turn = scoreTurn(preview.occupied.length, waves, state.streak);
+    next.streak = turn.streak;
+    next.score += turn.points;
+    return { state: next, events };
+  }
+
+  function place(state, slot, row, col, rng = Math.random) {
+    const result = evaluatePlacement(state, slot, row, col);
+    if (!result) return null;
+    const next = result.state;
+    if (!next.tiltCount) next.direction = nextDirection(state.direction, rng);
+    if (!next.tray.some(Boolean)) next.tray = deal(next.board, undefined, rng, next.score);
+    result.state = checkStuck(next);
+    return result;
+  }
+
+  function rotateTray(state, slot) {
+    if (state.status !== 'playing' || !state.tray[slot]) return state;
+    const tray = state.tray.slice();
+    tray[slot] = rotatePiece(tray[slot]);
+    return { ...state, tray };
+  }
+
+  function useTool(state, tool, rng = Math.random) {
+    if (!canUse(state, tool)) return state;
+    if (tool === 'bomb') {
+      if (state.status === 'bomb') {
+        const { bombReturn, ...rest } = state;
+        return { ...rest, status: bombReturn };
+      }
+      return { ...state, status: 'bomb', bombReturn: state.status };
+    }
+    const tools = { ...state.tools, [tool]: state.tools[tool] - 1 };
+    if (tool === 'skip') return { ...state, tools, skipArmed: true };
+    const slots = state.tray.flatMap((id, slot) => id ? [slot] : []);
+    return checkStuck({ ...state, tools, tray: deal(state.board, slots, rng, state.score) });
+  }
+
+  function confirmBomb(state, row, col) {
+    if (state.status !== 'bomb' || !inBounds(row, col)) return state;
+    const { bombReturn, ...rest } = state;
+    const cells = [];
+    for (let r = row - 1; r <= row + 1; r++) {
+      for (let c = col - 1; c <= col + 1; c++) {
+        if (inBounds(r, c)) cells.push([r, c]);
+      }
+    }
+    return checkStuck({
+      ...rest, status: bombReturn, board: clearCells(state.board, cells),
+      score: state.score + 50 * cells.filter(([r, c]) => state.board[r][c] === ANCHOR).length,
+      tools: { ...state.tools, bomb: state.tools.bomb - 1 }
+    });
+  }
+
+  const api = {
+    SIZE, DIRECTIONS, SHAPES, ANCHOR, tierForScore, pieceShape, rotateCell, rotatePiece, rotateTray,
+    emptyBoard, canPlace, hasPlacement, legalShapes, sampleShape,
+    deal, nextDirection, scanLines, previewPlacement, compact, resolveTilt, scoreWave, scoreTurn, createGame, evaluatePlacement, place,
+    canUse, useTool, confirmBomb, checkStuck, endRun
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.TiltBlockLogic = api;
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const L = window.TiltBlockLogic;
+  const get = id => document.getElementById(id);
+  const board = get('board'), tray = get('tray'), overlay = get('overlay');
+  const toolNames = { bomb: '炸彈', refresh: '刷新方塊組', skip: '鎖定一次不傾斜' };
+  const directions = { up: '上', down: '下', left: '左', right: '右' };
+  const icon = name => '<svg class="icon" aria-hidden="true"><use href="#icon-' + name + '"/></svg>';
+  const storageKey = 'tiltBlock.v1.best';
+
+  function readBest() {
+    try {
+      const value = localStorage.getItem(storageKey);
+      const integer = Number(value);
+      if (value !== null && /^\d+$/.test(value) && Number.isSafeInteger(integer)) return integer;
+    } catch {}
+    return 0;
+  }
+
+  let state = L.createGame({ bestScore: readBest() });
+  let drag = null, busy = null, muted = false, audio = null;
+  let generation = 0, chainTimer;
+  const cells = [];
+  const slots = [];
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  for (let r = 0; r < L.SIZE; r++) {
+    const row = [];
+    for (let c = 0; c < L.SIZE; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      cell.setAttribute('role', 'gridcell');
+      board.append(cell);
+      row.push(cell);
+    }
+    cells.push(row);
+  }
+  for (let slot = 0; slot < 3; slot++) {
+    const element = document.createElement('div');
+    element.className = 'slot';
+    element.dataset.slot = slot;
+    tray.append(element);
+    slots.push(element);
+  }
+
+  function initAudio() {
+    if (muted) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      audio ||= new Audio();
+      if (audio.state === 'suspended') Promise.resolve(audio.resume()).catch(() => {});
+    } catch {}
+  }
+
+  const tunes = {
+    place: [275, 380], clear: [470, 620], tilt: [300, 170], chain: [440, 550, 660],
+    bomb: [170, 95, 45], gameOver: [350, 260, 145]
+  };
+  function sound(kind, chain = 1) {
+    if (muted || !audio || audio.state !== 'running') return;
+    try {
+      tunes[kind].forEach((frequency, i) => {
+        const oscillator = audio.createOscillator(), gain = audio.createGain();
+        const start = audio.currentTime + i * .045;
+        oscillator.type = kind === 'bomb' ? 'triangle' : 'sine';
+        oscillator.frequency.value = frequency * (1 + (chain - 1) * .16);
+        gain.gain.setValueAtTime(.085, start);
+        gain.gain.exponentialRampToValueAtTime(.001, start + .12);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(start);
+        oscillator.stop(start + .13);
+      });
+    } catch {}
+  }
+  window.addEventListener('pointerdown', initAudio, true);
+  window.addEventListener('keydown', initAudio, true);
+
+  function makeTile(color) {
+    const tile = document.createElement('div');
+    tile.className = color === L.ANCHOR ? 'tile anchor' : 'tile';
+    if (color === L.ANCHOR) tile.setAttribute('aria-label', '錨定重石');
+    tile.style.setProperty('--tile', color);
+    return tile;
+  }
+
+  function drawBoard(grid, preview = null) {
+    const occupied = new Set(preview?.occupied.map(([r, c]) => r * L.SIZE + c));
+    const lines = new Set(preview?.lines.cells.map(([r, c]) => r * L.SIZE + c));
+    cells.forEach((row, r) => row.forEach((cell, c) => {
+      const index = r * L.SIZE + c;
+      const color = grid[r][c];
+      cell.classList.toggle('preview', occupied.has(index));
+      cell.classList.toggle('line', lines.has(index));
+      cell.classList.remove('flash');
+      cell.replaceChildren(...(color === null ? [] : [makeTile(color)]));
+    }));
+  }
+
+  function drawTray(pieces) {
+    slots.forEach((slot, i) => {
+      slot.replaceChildren();
+      slot.classList.toggle('dragging', drag?.active && drag.slot === i);
+      const shape = L.pieceShape(pieces[i]);
+      if (shape) {
+        const piece = document.createElement('div');
+        piece.className = 'piece';
+        piece.style.setProperty('--h', shape.height);
+        piece.style.setProperty('--w', shape.width);
+        piece.setAttribute('aria-label', shape.id);
+        for (const [r, c] of shape.cells) {
+          const grab = document.createElement('div');
+          grab.className = 'grab';
+          grab.dataset.row = r;
+          grab.dataset.col = c;
+          grab.style.gridArea = (r + 1) + ' / ' + (c + 1);
+          const anchored = shape.anchor?.[0] === r && shape.anchor[1] === c;
+          grab.append(makeTile(anchored ? L.ANCHOR : shape.color));
+          piece.append(grab);
+        }
+        slot.append(piece);
+      }
+      const rotate = document.createElement('button');
+      rotate.className = 'rotate';
+      rotate.type = 'button';
+      rotate.innerHTML = icon('rotate');
+      rotate.setAttribute('aria-label', '順時針旋轉');
+      rotate.disabled = !shape || Boolean(busy || drag) || state.status !== 'playing';
+      rotate.addEventListener('click', () => {
+        if (!busy && !drag) commit(L.rotateTray(state, i));
+      });
+      slot.append(rotate);
+    });
+  }
+
+  function drawControls(count = state.tiltCount) {
+    get('score').value = state.score;
+    const tier = L.tierForScore(state.score);
+    get('tier').textContent = 'T' + tier;
+    get('tier').setAttribute('aria-label', '階段 ' + tier);
+    get('best').value = state.bestScore;
+    const direction = get('direction');
+    direction.dataset.side = state.direction;
+    direction.setAttribute('aria-label', '重力向' + directions[state.direction] + (state.skipArmed ? '，已鎖定' : ''));
+    get('stage').classList.toggle('locked', state.skipArmed);
+    get('armed').hidden = !state.skipArmed;
+    const progress = get('progress');
+    progress.setAttribute('aria-label', count + ' / 3');
+    Array.from(progress.children).forEach((dot, i) => dot.classList.toggle('lit', i < count));
+
+    const selecting = state.status === 'bomb';
+    for (const [tool, name] of Object.entries(toolNames)) {
+      const button = get(tool);
+      const cancel = tool === 'bomb' && selecting;
+      const remaining = state.tools[tool];
+      const badge = get(tool + 'Count');
+      badge.textContent = remaining;
+      badge.dataset.empty = String(remaining === 0);
+      button.disabled = Boolean(busy || drag) || !L.canUse(state, tool);
+      const label = cancel ? '取消炸彈' : name + '，剩餘 ' + remaining + ' 次';
+      button.setAttribute('aria-label', label);
+      button.title = cancel ? '取消炸彈' : name;
+    }
+    get('bomb').setAttribute('aria-pressed', selecting);
+    get('skip').setAttribute('aria-pressed', state.skipArmed);
+    get('restart').disabled = Boolean(busy);
+    get('mute').disabled = Boolean(busy) || state.status === 'bomb';
+    board.classList.toggle('bomb', selecting);
+    const lastChance = !busy && state.status === 'lastChance';
+    const gameOver = !busy && state.status === 'gameOver';
+    overlay.hidden = busy !== 'ad' && !lastChance && !gameOver;
+    get('end').hidden = !lastChance;
+    get('overlayTitle').textContent = busy === 'ad' ? '準備中'
+      : lastChance ? '最後機會' : gameOver ? '遊戲結束' : '';
+  }
+
+  function render() {
+    drawBoard(state.board);
+    drawTray(state.tray);
+    drawControls();
+  }
+
+  function commit(next) {
+    const previous = state.status;
+    state = next;
+    if (previous !== 'gameOver' && state.status === 'gameOver') {
+      try { localStorage.setItem(storageKey, String(state.bestScore)); } catch {}
+      sound('gameOver');
+    }
+    render();
+  }
+
+  function hover(event) {
+    const rect = board.getBoundingClientRect();
+    const width = rect.width / L.SIZE;
+    const height = rect.height / L.SIZE;
+    const lift = drag.touch ? 1.8 * height : 0;
+    return [
+      Math.floor((event.clientY - lift - rect.top) / height) - drag.row,
+      Math.floor((event.clientX - rect.left) / width) - drag.col
+    ];
+  }
+
+  function showPreview(event) {
+    const [row, col] = hover(event);
+    const preview = L.previewPlacement(state.board, state.tray[drag.slot], row, col);
+    drawBoard(preview?.board ?? state.board, preview);
+  }
+
+  tray.addEventListener('pointerdown', event => {
+    const slotElement = event.target.closest('.slot');
+    if (!slotElement || event.target.closest('.rotate')) return;
+    const slot = Number(slotElement.dataset.slot);
+    const shape = L.pieceShape(state.tray[slot]);
+    if (!shape || drag || busy || state.status !== 'playing' || event.button !== 0) return;
+    const grab = event.target.closest('.grab');
+    const [row, col] = grab ? [Number(grab.dataset.row), Number(grab.dataset.col)] : shape.cells[0];
+    drag = {
+      id: event.pointerId, slot, row, col, canDrag: Boolean(grab), active: false,
+      x: event.clientX, y: event.clientY, latest: event, touch: event.pointerType === 'touch'
+    };
+    try { tray.setPointerCapture(event.pointerId); }
+    catch { drag = null; return; }
+    event.preventDefault();
+    drawControls();
+  });
+
+  function trackDrag(event) {
+    drag.latest = event;
+    if (!drag.active && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 6) {
+      drag.active = true;
+      if (drag.canDrag) slots[drag.slot].classList.add('dragging');
+    }
+    if (drag.active && drag.canDrag) showPreview(event);
+  }
+
+  tray.addEventListener('pointermove', event => {
+    if (drag?.id === event.pointerId) trackDrag(event);
+  });
+
+  function rotateDrag() {
+    if (!drag?.active || !drag.canDrag || drag.touch) return false;
+    const shape = L.pieceShape(state.tray[drag.slot]);
+    [drag.row, drag.col] = L.rotateCell([drag.row, drag.col], shape.height);
+    state = L.rotateTray(state, drag.slot);
+    drawTray(state.tray);
+    showPreview(drag.latest);
+    return true;
+  }
+
+  window.addEventListener('keydown', event => {
+    if (!event.repeat && event.key.toLowerCase() === 'r' && rotateDrag()) event.preventDefault();
+  });
+  window.addEventListener('contextmenu', event => {
+    if (rotateDrag()) event.preventDefault();
+  }, true);
+
+  function stopDrag() {
+    if (!drag) return;
+    const { id, slot } = drag;
+    drag = null;
+    slots[slot].classList.remove('dragging');
+    if (tray.hasPointerCapture(id)) tray.releasePointerCapture(id);
+  }
+
+  function cancelDrag(event) {
+    if (drag?.id !== event.pointerId) return;
+    stopDrag();
+    render();
+  }
+
+  tray.addEventListener('pointercancel', cancelDrag);
+  tray.addEventListener('lostpointercapture', cancelDrag);
+  tray.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return;
+    trackDrag(event);
+    const { slot, active, canDrag } = drag;
+    const anchor = active && canDrag ? hover(event) : null;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    stopDrag();
+    if (!active && hit?.closest('.slot') === slots[slot]) {
+      commit(L.rotateTray(state, slot));
+      return;
+    }
+    const result = anchor && L.place(state, slot, ...anchor);
+    if (result) playTurn(result, slot);
+    else render();
+  });
+
+  function animateChain(chain) {
+    const label = get('chain');
+    clearTimeout(chainTimer);
+    label.hidden = false;
+    label.textContent = '×' + chain;
+    label.animate([
+      { transform: 'translateY(12px)', opacity: 0 },
+      { transform: 'translateY(0)', opacity: 1, offset: .2 },
+      { transform: 'translateY(-24px)', opacity: 0 }
+    ], { duration: 550 });
+    chainTimer = setTimeout(() => { label.hidden = true; }, 550);
+  }
+
+  async function playTurn(result, slot) {
+    const token = ++generation;
+    busy = 'turn';
+    drawTray(state.tray.map((id, i) => i === slot ? null : id));
+    drawControls(state.tiltCount + 1);
+    for (const event of result.events) {
+      if (token !== generation) return;
+      drawBoard(event.board);
+      if (event.type === 'place') sound('place');
+      if (event.type === 'tilt' && event.moves.length) {
+        sound('tilt');
+        for (const { from, to } of event.moves) {
+          const tile = cells[to[0]][to[1]].firstElementChild;
+          tile.animate([{
+            transform: 'translate(' + ((from[1] - to[1]) * cells[0][0].offsetWidth)
+              + 'px,' + ((from[0] - to[0]) * cells[0][0].offsetHeight) + 'px)'
+          }, { transform: 'translate(0,0)' }], { duration: 200, easing: 'ease-out' });
+        }
+        await wait(200);
+      }
+      if (event.type === 'clear') {
+        sound(event.chain ? 'chain' : 'clear', event.chain || 1);
+        if (event.chain) animateChain(event.chain);
+        for (const [r, c] of event.lines.cells) cells[r][c].classList.add('flash');
+        board.animate([{ transform: 'translateX(-2px)' }, { transform: 'translateX(2px)' },
+          { transform: 'translateX(0)' }], { duration: 120 });
+        await wait(120);
+      }
+    }
+    if (token !== generation) return;
+    busy = null;
+    commit(result.state);
+  }
+
+  for (const tool of Object.keys(toolNames)) {
+    get(tool).addEventListener('click', async () => {
+      if (busy || drag || !L.canUse(state, tool)) return;
+      if (state.status === 'bomb') {
+        commit(L.useTool(state, tool));
+        return;
+      }
+      const token = ++generation;
+      busy = 'ad';
+      drawControls();
+      await wait(600);
+      if (token !== generation) return;
+      busy = null;
+      commit(L.useTool(state, tool));
+    });
+  }
+
+  board.addEventListener('click', event => {
+    if (busy || state.status !== 'bomb') return;
+    const cell = event.target.closest('.cell');
+    if (cell) {
+      sound('bomb');
+      commit(L.confirmBomb(state, Number(cell.dataset.row), Number(cell.dataset.col)));
+    }
+  });
+
+  function resetPresentation() {
+    generation++;
+    busy = null;
+    stopDrag();
+    clearTimeout(chainTimer);
+    get('chain').hidden = true;
+    board.getAnimations().forEach(animation => animation.cancel());
+    get('chain').getAnimations().forEach(animation => animation.cancel());
+  }
+
+  get('restart').addEventListener('click', () => {
+    if (busy) return;
+    resetPresentation();
+    commit(L.createGame({ bestScore: state.bestScore }));
+  });
+  get('end').addEventListener('click', () => {
+    if (!busy && state.status === 'lastChance') commit(L.endRun(state));
+  });
+  get('mute').addEventListener('click', () => {
+    if (busy || state.status === 'bomb') return;
+    muted = !muted;
+    get('mute').setAttribute('aria-pressed', muted);
+    get('mute').innerHTML = icon(muted ? 'muted' : 'volume');
+    get('mute').title = muted ? '取消靜音' : '靜音';
+    get('mute').setAttribute('aria-label', get('mute').title);
+    if (muted) {
+      try { if (audio) Promise.resolve(audio.suspend()).catch(() => {}); } catch {}
+    } else initAudio();
+  });
+
+  window.__TILT_BLOCK__ = {
+    get state() { return structuredClone(state); },
+    getState() { return structuredClone(state); },
+    setState(patch) {
+      resetPresentation();
+      const update = structuredClone(patch);
+      state = { ...state, ...update, tools: { ...state.tools, ...update.tools } };
+      render();
+      return structuredClone(state);
+    }
+  };
+  render();
+})();
+</script>
+</body>
+</html>
