@@ -51,7 +51,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(155px,1fr) auto minm
 .tools{display:grid;gap:5px}
 .tools button{text-align:left}
 .upgrade{min-height:31px;font-size:12px}
-.meter{height:5px;border-radius:8px;background:#291c25;overflow:hidden=
+.meter{height:5px;border-radius:8px;background:#291c25;overflow:hidden}
 .meter span{display:block;height:100%;background:linear-gradient(90deg,#cf7860,#ffe098)}
 .footer{font-size:12px;border-top:1px solid var(--line);padding-top:8px}
 .footer span{color:var(--muted)}
@@ -89,44 +89,44 @@ dialog li{padding:4px 0}
 #mute{width:36px;height:34px;padding:0}
 .cell .cat-face{position:absolute;width:61%;height:62%;top:1%;left:19.5%}
 .cell .cookware{position:absolute;width:62%;height:39%;bottom:6%;left:19%;animation:none}
-.cookware .magic{animation:simmer 2.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+.cookware .magic{animation:simmer 2.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .cell:nth-child(even) .magic{animation-delay:-1s}
-@keyframes simmer{50%{transform:translateY(-3px) scale(1.13);pacity:.65}}
+@keyframes simmer{50%{transform:translateY(-3px) scale(1.13);opacity:.65}}
 .cell .feast-aura{position:absolute;inset:4%;width:92%;height:92%;animation:none;color:#ffd77e;filter:drop-shadow(0 0 4px #ffb138)}
 .cell .lock-icon{width:16px;height:16px;animation:none;margin:0 auto 3px}
 .cell.unlockable{color:#ffdc9b;border-color:#d69c5d;background:#4e3430;box-shadow:inset 0 0 15px #f6b66b30}
 .lock-price{font-size:11px;font-variant-numeric:tabular-nums}
 .level{background:#312329;border-radius:4px;padding:1px 3px;line-height:1.1}
 .level[data-tier="Copper"]{background:#924e32}
-.level[data-tier="Silver"]{bocalor:#25303b;background:#a9bfce}
+.level[data-tier="Silver"]{background:#a9bfce;color:#25303b}
 .level[data-tier="Gold"]{background:#ffcf70;color:#482417}
 .level[data-tier="Amethyst"]{background:#80469b}
 .level[data-tier="Stellar"]{background:#34306b;color:#e5dfff;box-shadow:0 0 5px #beaaff}
 .link.preview{stroke:#a7edc2;stroke-dasharray:4 3}
 #prediction:not(:empty){border-radius:20px;padding:2px 8px;background:#243c34;color:#aef2bd}
 #prediction.negative{background:#523134;color:#ffb0a8}
-.dish{width:23px;height:23px;font-size:14px;line-height:1;padding:0;border-radius:50%;background:#704435;border-color:#f6c68a;box-shadow:0 0 9px #efad68;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:3}
+.dish{position:absolute;z-index:3;transform:translate(-50%,-50%);display:grid;place-items:center;width:23px;height:23px;padding:0;border-radius:50%;font-size:14px;line-height:1;background:#704435;border-color:#f6c68a;box-shadow:0 0 9px #efad68}
 .guest.awaiting{box-shadow:inset 2px 0 #bd875681;padding-left:7px}
-.guest.ready{box-shadow:inset 2px 0 #ffd48a,0 0 12px #efad6825;padding-left:7px}
-.order-elements{display:inline-flex;gap:3px;margin-left:5px;vertical-align:biddle}
+.guest.ready{box-shadow:inset 2px 0 #ffd48a,0 0 12px #efad6826;padding-left:7px}
+.order-elements{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}
 .order-element{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#492f37;color:var(--tint);border:1px solid currentColor}
 #expand:enabled{box-shadow:0 0 12px #f8ad6570}
 /* Launch themes share the same layout and readable controls. */
 :root{--room-glow:#512f30;--room:#261a20;--room-edge:#1c151a;--button:#432d2b;--board-glow:#62403b;--board-edge:#362528;--cell:#3d2a2d}
 :root[data-theme=starlight]{--cream:#e9eeff;--muted:#b7c7df;--gold:#ecd08e;--line:#536d95;--panel:#1d2b48;--room-glow:#354e76;--room:#18223b;--room-edge:#10162a;--button:#293c60;--board-glow:#485d86;--board-edge:#203150;--cell:#293958}
 :root[data-theme=sunlit]{color-scheme:light;--cream:#472b22;--muted:#664638;--gold:#874a22;--line:#b48c62;--panel:#f6dfb9;--room-glow:#fff3d3;--room:#ebca99;--room-edge:#dda977;--button:#f8e5c4;--board-glow:#e7bb82;--board-edge:#bb8456;--cell:#f3d7aa}
-body{background:radial-gradient(ellipse at 50% 35, var(--room-glow),var(--room) 64%,var(--room-edge))}
+body{background:radial-gradient(ellipse at 50% 35%,var(--room-glow),var(--room) 64%,var(--room-edge))}
 .app{height:auto;min-height:100dvh;grid-template-rows:auto 1fr auto;padding-top:calc(62px + env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom))}
-button{aackground:var(--button)}
+button{background:var(--button)}
 .panel,dialog{background:var(--panel)}
 .primary{background:color-mix(in srgb,var(--button),var(--gold) 28%);border-color:var(--gold)}
 .board{background:radial-gradient(var(--board-glow),var(--board-edge));isolation:isolate}
 .cell{background:color-mix(in srgb,var(--cell) 76%,transparent)}
 .cell[data-tier=Copper]{border-color:#c38160}
-.cell{data-tier=Silver]{border-color:#cadce4;}
+.cell[data-tier=Silver]{border-color:#cadce4}
 .cell[data-tier=Gold]{border-color:#ffd475}
-.cell[data-tier=Amethyst]{border-color:#c885ece}
-.cell[data-tier=Stellar]{border-color:#cebbfe;box-shadow:inset 0 0 11px #ad9ae88a}
+.cell[data-tier=Amethyst]{border-color:#c885ec}
+.cell[data-tier=Stellar]{border-color:#cebbff;box-shadow:inset 0 0 11px #ad9ae88a}
 .cell.selected{outline:1px solid #ffdb8c;outline-offset:-3px}
 .watermark,.stardust{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none;z-index:-1}
 .watermark{color:#ffdb92;opacity:.28}
@@ -135,9 +135,9 @@ button{aackground:var(--button)}
 @keyframes drift{to{transform:translateY(-20px);opacity:.24}}
 .board.boiling{outline:2px solid #ffba45;box-shadow:0 0 25px #ffa02fad,inset 0 0 21px #ffae536e;animation:boil-glow 1.3s ease-in-out infinite alternate}
 .board.boiling .stardust{z-index:1;color:#ffe18a}
-.board.boiling .stardust circle{animation:nold-rise 1.8s linear infinite}
-@keyframes boil-glow{to{ box-shadow:0 0 40px #ff8b26,inset 0 0 28px #ffd870}}
-@keyframes gold-rise{to{ transform:translateY(-28px);opacity:.15}}
+.board.boiling .stardust circle{animation:gold-rise 1.8s linear infinite}
+@keyframes boil-glow{to{box-shadow:0 0 40px #ff8b26,inset 0 0 28px #ffd870}}
+@keyframes gold-rise{to{transform:translateY(-28px);opacity:.15}}
 .board .bubble{width:22px;height:22px;top:4px;right:4px;padding:0;background:radial-gradient(circle at 32% 22%,#fff7c0,#bd6a36 60%,#5c3138);transition:box-shadow .15s}
 .board.boiling .bubble{border-color:#fff1ae;box-shadow:0 0 14px #ffbc44}
 .board .bubble:focus-visible{outline:2px solid #fff}
@@ -147,10 +147,10 @@ button{aackground:var(--button)}
 .upgrade strong,.upgrade small{display:block}
 .upgrade button{white-space:nowrap}
 #theme{padding:5px 7px;min-height:34px}
-.toast{top:calc(4px + env(safe-area-inset-top));bottom:auto;max-height:54px;overflow:hidden;pointer-events:auto;cursor:pointer;background:var(--panel;transition:opacity .25s}
+.toast{top:calc(4px + env(safe-area-inset-top));bottom:auto;max-height:54px;overflow:hidden;pointer-events:auto;cursor:pointer;background:var(--panel);transition:opacity .25s}
 .toast.fading{opacity:0;pointer-events:none}
 .toast small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-[data-guide="1"] #recruits [data-recruit=Luna],[data-guide="2"] .bubblee{animation:guide-glow 1s ease-in-out 4 alternate;outline:2px solid #ffcf78}
+[data-guide="1"] #recruits [data-recruit=Luna],[data-guide="2"] .bubble{animation:guide-glow 1s ease-in-out 4 alternate;outline:2px solid #ffcf78}
 [data-guide="1"] #recruits [data-recruit=Luna]{animation-iteration-count:infinite}
 [data-guide="2"] .link{animation:link-glow .8s ease-in-out 4 alternate;stroke-width:3}
 @keyframes guide-glow{to{box-shadow:0 0 15px #ffd183}}
@@ -933,7 +933,7 @@ window.WhiskerPlatformAdapter = {};
   });
   function openBook() {
     modal('<h2>Recipe book</h2><ol>' + r.recipes.map((recipe,i) => {
-      if (state.discovered.includes(i)) return '<li><strong>' + recipe.name + '</strong><br><smallr' + recipe.pair.join(' + ') + ' · “' + recipe.quote + '”</small></li>';
+      if (state.discovered.includes(i)) return '<li><strong>' + recipe.name + '</strong><br><small>' + recipe.pair.join(' + ') + ' · “' + recipe.quote + '”</small></li>';
       return '<li>' + (state.hints.includes(i) ? 'Hint · ' + recipe.pair.join(' + ') : 'Undiscovered') + '</li>';
     }).join('') + '</ol><h2>Traveler stories</h2>' + (state.stories.length ? state.stories.map(i => '<p><strong>' + r.guests[i][0] + '</strong><br><small>' + r.guests[i][1] + '</small></p>').join('') : '<p>No stories collected yet.</p>') + '<button data-share>Share Kitchen Card</button><button data-reset>New Kitchen</button><button data-close>Close</button>');
   }
