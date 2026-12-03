@@ -1,0 +1,1726 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spellbistro</title>
+<style>
+:root{color-scheme:dark;--cell:42px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--page);color:var(--ink);
+  --ink:#fff0dc;--muted:#cdb5ce;--gold:#ffd391;--line:#665066;
+  --panel:#271e34;--page:#151123;--sky-warm:#653c4e;--sky-cool:#342441;
+  --button-edge:#a47866;--button-bg:#543848;--meter-bg:#261c30cc;--board-edge:#6a4d56;
+  --board-glow:#784a475c;--board-grain:#49303b75;--board-bg:#2d2031;--shadow:#120d1f8c;
+  --inset-shadow:#160e2477;--cell-top:#483249;--cell-bottom:#2a2137;--cell-edge:#72576a;
+  --empty-top:#302538;--empty-bottom:#211a2e;--empty-edge:#624750;--empty-mark:#92708a50;
+  --facility-top:#70505a;--facility-bottom:#382737;--facility-edge:#a97461;--locked-bg:#211b2d;
+  --locked-edge:#594863;--seal-edge:#9271a7;--seal-top:#4d3463;--seal-bottom:#2c203e;
+  --highlight:#ffda94;--badge-bg:#21172cdd;--panel-top:#3a2940;--panel-bottom:#261d32;
+  --rush-edge:#f6af67;--rush-top:#573346;--rush-bottom:#301f36;--ready:#c9edb7;
+  --reno-top:#3d2a37;--reno-edge:#8a6455;--bar-bg:#1d1528;--bar-edge:#574358;
+  --bar-start:#c97a4e;--bar-end:#ffd391;--infuse-start:#7d5bc4;--infuse-end:#f3b5ff;
+  --primary:#ffd294;--primary-ink:#352338;--recipe-bg:#2a2035;--chapter-wash:#e68a442a;
+  --chapter-star:#ffe1aa80;--chapter-star-alt:#e7adff70;--chapter-border:#ad815d;--chapter-glow:#e0a65b56;
+  --chapter-halo:#aaa0ed40;--chapter-grain:#a688bf3c;--chapter-board:#34253a;--scrim:#160e22b8;
+  --dialog-top:#49304c;--dialog-bottom:#2d2138;--dialog-edge:#b78470;--dialog-shadow:#0c0818;
+  --shield-bg:#3c2946;--shield-edge:#d19a7b;--toast-bg:#34243c;--toast-edge:#d3a580;
+  --shine:#ffd391b0;
+}
+:root[data-theme="starlight"]{
+  --ink:#ecefFF;--muted:#c1c9ed;--gold:#f3dfae;--line:#56648b;
+  --panel:#252d50;--page:#121832;--sky-warm:#414781;--sky-cool:#222c55;
+  --button-edge:#8996ba;--button-bg:#3a456c;--meter-bg:#202848ec;--board-edge:#657097;
+  --board-glow:#6579bc66;--board-grain:#454f7875;--board-bg:#252d50;--shadow:#090f288c;
+  --inset-shadow:#11193977;--cell-top:#424b77;--cell-bottom:#242d50;--cell-edge:#64739b;
+  --empty-top:#303958;--empty-bottom:#1d2546;--empty-edge:#4d5e86;--empty-mark:#b2bfea50;
+  --facility-top:#555a88;--facility-bottom:#313859;--facility-edge:#8d99bc;--locked-bg:#242847;
+  --locked-edge:#505c86;--seal-edge:#9c93d3;--seal-top:#49447f;--seal-bottom:#2e315d;
+  --highlight:#f7e8bf;--badge-bg:#1d2445f4;--panel-top:#313b62;--panel-bottom:#232b4e;
+  --rush-edge:#bdc9fa;--rush-top:#3d4376;--rush-bottom:#292d55;--ready:#c6f1d7;
+  --reno-top:#393955;--reno-edge:#7e87a8;--bar-bg:#1c2343;--bar-edge:#53618a;
+  --bar-start:#99a9dc;--bar-end:#f3dfae;--infuse-start:#888aed;--infuse-end:#e3c7ff;
+  --primary:#e8dcba;--primary-ink:#292542;--recipe-bg:#293358;--chapter-wash:#7e8aff30;
+  --chapter-star:#e5ebff80;--chapter-star-alt:#c0a4ff70;--chapter-border:#9baad5;--chapter-glow:#e2eaff56;
+  --chapter-grain:#a3aff83c;--chapter-board:#2d385e;--scrim:#111730bc;
+  --dialog-top:#414a77;--dialog-bottom:#252e53;--dialog-edge:#aab2d2;--dialog-shadow:#080e21;
+  --shield-bg:#323d65;--shield-edge:#aab4dc;--toast-bg:#293359;--toast-edge:#aab4dc;
+  --shine:#e2eaffb0;
+}
+:root[data-theme="sunlit"]{color-scheme:light;
+  --ink:#39221a;--muted:#563c31;--gold:#69340e;--line:#967350;
+  --panel:#f5e1bb;--page:#fff2d6;--sky-warm:#f3d39d;--sky-cool:#f5dfb5;
+  --button-edge:#9b6b43;--button-bg:#f3d5aa;--meter-bg:#fff8e9;--board-edge:#a8794e;
+  --board-glow:#fdc98177;--board-grain:#cd9c6a44;--board-bg:#e7c298;--shadow:#66371955;
+  --inset-shadow:#77451844;--cell-top:#fff1d4;--cell-bottom:#eed0a3;--cell-edge:#b0875e;
+  --empty-top:#ffeece;--empty-bottom:#e5be90;--empty-edge:#b1845d;--empty-mark:#88512866;
+  --facility-top:#fff2c8;--facility-bottom:#e3b77d;--facility-edge:#a16b39;--locked-bg:#e7c398;
+  --locked-edge:#9d7654;--seal-edge:#84558f;--seal-top:#e6c7e6;--seal-bottom:#c8a0cf;
+  --highlight:#874713;--badge-bg:#fff5df;--panel-top:#fff6e1;--panel-bottom:#f1d9b0;
+  --rush-edge:#a66026;--rush-top:#fce3c7;--rush-bottom:#f3c999;--ready:#285020;
+  --reno-top:#fff3d4;--reno-edge:#a4774c;--bar-bg:#e9caa5;--bar-edge:#956a46;
+  --bar-start:#a45e30;--bar-end:#b76a2b;--infuse-start:#704e99;--infuse-end:#986fb2;
+  --primary:#753b16;--primary-ink:#fff3dc;--recipe-bg:#f3ddb9;--chapter-wash:#ed9c4025;
+  --chapter-star:#9b5e3966;--chapter-star-alt:#966b9d55;--chapter-border:#a57642;--chapter-glow:#a46e3856;
+  --chapter-halo:#cba3b24d;--chapter-grain:#aa713c44;--chapter-board:#ebcaa3;--scrim:#492e2390;
+  --dialog-top:#fff6de;--dialog-bottom:#f2d8b1;--dialog-edge:#99643e;--dialog-shadow:#41241688;
+  --shield-bg:#fff0d0;--shield-edge:#9d6c43;--toast-bg:#fff1d8;--toast-edge:#a07045;
+  --shine:#924c1d8a;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(ellipse at 17% 0%,var(--sky-warm) 0,transparent 42%),radial-gradient(ellipse at 85% 80%,var(--sky-cool) 0,transparent 60%),var(--page)}
+button{font:inherit;color:inherit;cursor:pointer;min-width:0;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--button-edge);border-radius:9px;background:var(--button-bg);padding:5px 9px;line-height:1.15}
+button:hover:not(:disabled){border-color:var(--gold);filter:brightness(1.14)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+svg{display:block;width:100%;height:100%}
+#game{height:100%;max-width:1180px;margin:auto;padding:clamp(6px,1.5vh,17px) clamp(9px,2vw,24px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
+header{position:relative;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}
+h1,h2,p{margin:0}
+h1{font-family:Georgia,"PingFang TC","Microsoft JhengHei",serif;font-size:clamp(24px,4vw,43px);line-height:1.05;color:var(--gold);text-shadow:0 0 20px var(--chapter-glow)}
+.brand{display:flex;gap:9px;align-items:center}
+.brand-mark{width:43px;height:43px;flex:none}
+.meters,.controls{display:flex;gap:6px;align-items:center}
+.meter{border:1px solid var(--line);background:var(--meter-bg);border-radius:10px;padding:6px 8px}
+.meter{display:flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap}
+.meter strong{color:var(--gold);font-variant-numeric:tabular-nums}
+.controls button{font-size:12px;min-height:31px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);grid-template-rows:minmax(0,1fr) auto;gap:10px 17px;min-height:0}
+#board-wrap{grid-column:1;grid-row:1;display:grid;place-items:center;min-height:0;min-width:0}
+#board{padding:9px;border:1px solid var(--board-edge);border-radius:18px;background:radial-gradient(ellipse at 50% 0%,var(--board-glow),transparent 70%),repeating-linear-gradient(0deg,var(--board-grain) 0 2px,transparent 2px 24px),var(--board-bg);box-shadow:0 10px 30px var(--shadow),inset 0 0 32px var(--inset-shadow)}
+#board{display:grid;box-sizing:content-box;grid-template-columns:repeat(6,var(--cell));grid-template-rows:repeat(7,var(--cell));gap:var(--gap,5px);touch-action:none;user-select:none}
+.cell{position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0;background:radial-gradient(ellipse at 45% 22%,var(--cell-top),var(--cell-bottom) 80%);border:1px solid var(--cell-edge);border-radius:12px;touch-action:none}
+.cell.empty{background:radial-gradient(ellipse,var(--empty-top),var(--empty-bottom));border-color:var(--empty-edge)}
+.cell.empty::before{content:"";width:5px;height:5px;background:var(--empty-mark);transform:rotate(45deg)}
+.cell.facility{background:radial-gradient(ellipse at 50% 40%,var(--facility-top),var(--facility-bottom) 75%);border-color:var(--facility-edge)}
+.cell.locked{background:var(--locked-bg);border-color:var(--locked-edge)}
+.cell.sealed{border-color:var(--seal-edge);background:radial-gradient(ellipse,var(--seal-top),var(--seal-bottom))}
+.cell.selected,.cell.altar[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 10px var(--chapter-glow),0 0 10px var(--chapter-glow)}
+.cell.held{opacity:.55}
+.cell .badge{position:absolute;bottom:2px;right:3px;background:var(--badge-bg);border-radius:4px;color:var(--gold);padding:1px 3px;font-size:clamp(8px,1.35vh,11px);white-space:nowrap}
+.cell svg{width:91%;height:91%;pointer-events:none}
+#side{grid-column:2;grid-row:1 / 3;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:0}
+#orders{display:grid;gap:7px}
+#side h2{font-size:17px;color:var(--gold)}
+.order,.altar-panel,#actions{background:linear-gradient(145deg,var(--panel-top),var(--panel-bottom));border:1px solid var(--line);border-radius:13px}
+.order{display:grid;grid-template-columns:49px minmax(0,1fr) auto;align-items:center;gap:5px;padding:7px;min-width:0}
+.order[data-kind="craving"]{border-color:var(--rush-edge);background:linear-gradient(145deg,var(--rush-top),var(--rush-bottom))}
+.order-icon{width:49px;height:49px}
+.order-meta{min-width:0;line-height:1.2;font-size:12px;overflow-wrap:anywhere}
+.order-type{color:var(--gold);font-weight:700;font-size:11px}
+.order-name{display:block;font-size:13px}
+.order-status{color:var(--muted);font-size:11px}
+.order-status.ready{color:var(--ready)}
+.order-actions{display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.order-actions button{font-size:11px;padding:4px 7px}
+.altar-panel,.reno-panel{padding:10px 12px;color:var(--muted);font-size:12px;display:grid;gap:5px}
+.reno-panel{grid-template-columns:minmax(0,1fr) auto;align-items:center;background:linear-gradient(145deg,var(--reno-top),var(--panel-bottom));border:1px solid var(--reno-edge);border-radius:13px}
+.panel-title{color:var(--gold);font-size:14px;font-weight:700}
+.bar{height:8px;border-radius:5px;background:var(--bar-bg);border:1px solid var(--bar-edge);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bar-start),var(--bar-end));border-radius:5px}
+.altar-panel .bar i{background:linear-gradient(90deg,var(--infuse-start),var(--infuse-end))}
+.altar-panel strong{color:var(--gold)}
+#actions{grid-column:1;grid-row:2;display:flex;align-items:center;min-height:44px;gap:7px;padding:5px 8px;font-size:12px}
+#actions button{font-size:11px;flex-shrink:0}
+#inspector{flex:1;min-width:0;display:flex;align-items:center;gap:5px}
+#inspector strong{flex:1;min-width:0;overflow-wrap:anywhere}
+#inspector-icon{width:29px;height:29px;flex:none}
+.reno-info{display:grid;gap:4px;min-width:0}
+#renovate-btn{font-size:12px;background:var(--primary);color:var(--primary-ink);font-weight:700}
+#renovate-btn.affordable{box-shadow:0 0 9px var(--shine)}
+.cell.hint-pulse{outline:2px solid var(--highlight);outline-offset:-3px}
+#almanac-modal{width:min(100%,580px);gap:8px}
+.recipe-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.recipe-row h3{grid-column:1 / -1;font-size:12px;color:var(--gold);margin:0}
+.recipe{display:grid;justify-items:center;min-width:0;background:var(--recipe-bg);border-radius:6px;padding:2px}
+.recipe svg{width:min(100%,48px);height:38px}
+.recipe span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+#game[data-chapter]:not([data-chapter="0"]){background:radial-gradient(ellipse at 18% 10%,var(--chapter-wash),transparent 48%)}
+#game:is([data-chapter="2"],[data-chapter="3"],[data-chapter="4"],[data-chapter="5"]) #board{
+  border-color:var(--chapter-border);box-shadow:0 10px 30px var(--shadow),inset 0 1px 11px var(--chapter-glow)
+}
+#game[data-chapter]:is([data-chapter="3"],[data-chapter="4"],[data-chapter="5"]){
+  background:radial-gradient(ellipse at 18% 10%,var(--chapter-wash),transparent 48%),
+    radial-gradient(circle at 20% 24%,var(--chapter-star) 0 1px,transparent 2px) 0 0 / 67px 89px,
+    radial-gradient(circle at 32% 42%,var(--chapter-star-alt) 0 1px,transparent 2px) 12px 11px / 119px 83px
+}
+#game:is([data-chapter="4"],[data-chapter="5"]) #board-wrap{
+  background:radial-gradient(ellipse at 68% 22%,var(--chapter-halo),transparent 64%)
+}
+#game:is([data-chapter="4"],[data-chapter="5"]) #board{
+  background:repeating-linear-gradient(135deg,transparent 0 22px,var(--chapter-grain) 23px,transparent 24px 45px),var(--chapter-board)
+}
+@keyframes golden-pulse{50%{box-shadow:0 0 14px var(--shine)}}
+@media(prefers-reduced-motion:no-preference){
+  #renovate-btn.affordable,.cell.hint-pulse{animation:golden-pulse 2.2s ease-in-out infinite}
+}
+@media(max-width:700px),(orientation:portrait) and (min-width:701px) and (max-width:1024px) and (min-height:900px){
+  .reno-panel{grid-column:1 / -1}
+  .altar-panel{grid-column:1 / -1;grid-template-columns:auto minmax(24px,1fr) minmax(0,max-content);align-items:center}
+  #streak-status{display:none}
+  #renovate-btn{font-size:11px}
+  #inspector button{padding-inline:5px}
+  #almanac-modal{padding:12px}
+  #almanac-modal h2{font-size:18px}
+}
+#inspector strong{color:var(--gold)}
+#bubble{color:var(--gold)}
+#modal,#ad-shield{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;padding:12px;z-index:5}
+.dialog{width:min(100%,360px);background:linear-gradient(150deg,var(--dialog-top),var(--dialog-bottom));border:1px solid var(--dialog-edge);border-radius:18px;padding:16px;box-shadow:0 17px 60px var(--dialog-shadow);color:var(--ink);display:grid;gap:9px}
+.dialog h2{color:var(--gold);font-size:21px}
+.dialog p{font-size:13px;overflow-wrap:anywhere}
+.dialog-buttons,.flavors{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.flavors{justify-content:center}
+.flavors button{display:flex;align-items:center;gap:3px;font-size:12px}
+.flavors svg{width:22px;height:22px}
+.flavors [aria-pressed="true"],button.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary);font-weight:700}
+#ad-shield{z-index:12}
+#ad-shield p{background:var(--shield-bg);border:1px solid var(--shield-edge);border-radius:14px;padding:15px;color:var(--gold)}
+#toast{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:11;background:var(--toast-bg);color:var(--gold);border:1px solid var(--toast-edge);border-radius:10px;padding:6px 10px;font-size:13px;pointer-events:none;text-align:center}
+#ghost{position:fixed;z-index:9;width:var(--cell);height:var(--cell);pointer-events:none;transform:translate(-50%,-55%);filter:drop-shadow(0 7px 10px var(--shadow))}
+@media(max-width:700px),(orientation:portrait) and (min-width:701px) and (max-width:1024px) and (min-height:900px){
+  #game{gap:6px}
+  header{grid-template-columns:1fr auto;gap:5px}
+  .brand{grid-column:1;grid-row:1}
+  .controls{grid-column:2;grid-row:1;justify-content:flex-end}
+  .meters{grid-column:1 / -1;grid-row:2}
+  .brand-mark{width:28px;height:28px}
+  .meter{padding:4px 5px;font-size:11px;gap:3px}
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+  #side{grid-row:1;grid-column:1;gap:0}
+  #side h2{display:none}
+  #side{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #orders{grid-column:1 / -1}
+  .altar-panel,.reno-panel{padding:6px 8px;gap:3px;font-size:10.5px;min-width:0}
+  .panel-title{font-size:12px}
+  #orders{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .order{grid-template-columns:34px minmax(0,1fr);grid-template-rows:minmax(34px,auto) minmax(28px,auto) auto;padding:4px;gap:2px 3px;align-content:start;align-items:center}
+  .order-icon{width:34px;height:34px}
+  .order-meta{display:contents}
+  .order-type{grid-column:2;grid-row:1;min-width:0}
+  .order-name{grid-column:1 / -1;grid-row:2;font-size:11px;line-height:1.1}
+  .order-status{grid-column:1 / -1;grid-row:3;font-size:10px}
+  .order-actions{grid-column:1 / -1;grid-row:4;flex-direction:row;flex-wrap:wrap;gap:3px}
+  .order-actions button{font-size:10px;padding:3px 5px;flex:1}
+  #board-wrap{grid-row:2}
+  #actions{grid-row:3;min-height:39px}
+}
+@media(max-height:540px) and (min-width:701px){
+  #side{gap:4px} #orders{gap:4px} .order{padding:3px} .order-icon{width:34px;height:34px}
+  .altar-panel{padding:4px 8px} #game{gap:5px}
+}
+@media(max-height:520px) and (max-width:700px){
+  #game,main{gap:3px}
+  .order{grid-template-rows:22px auto auto;padding:2px}
+  .order-icon{width:22px;height:22px}
+  .order-name{font-size:10px}
+  #actions{min-height:27px;padding:2px 5px}
+}
+@media(prefers-reduced-motion:no-preference){.cell.selected{transition:box-shadow .15s}}
+
+#theme-btn{padding-inline:6px}
+:root[data-theme="sunlit"] button:disabled{opacity:1;color:var(--muted);background:var(--panel);border-color:var(--line)}
+@media(max-width:420px){
+  .controls{gap:4px}
+  .controls button{padding-inline:5px}
+  .brand{gap:5px}
+}
+#modal{z-index:8}
+#share-summary{width:100%;min-height:5em;resize:none;font:inherit;color:var(--ink);background:var(--meter-bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+.theme-list{display:grid;gap:6px}
+.theme-list button{text-align:start}
+.theme-list [aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold);font-weight:700}
+.theme-list [aria-pressed="true"]::after{content:" ✓";color:var(--gold)}
+.theme-list small{display:block}
+#board{position:relative;isolation:isolate}
+.board-sigil,.board-dust{position:absolute;pointer-events:none;color:var(--highlight)}
+.board-sigil{inset:4%;width:92%;height:92%;opacity:.35;z-index:0}
+.board-dust{inset:0;z-index:0;opacity:.55;background:
+  radial-gradient(circle at 12% 23%,currentColor 0 1px,transparent 2px) 0 0 / 83px 117px,
+  radial-gradient(circle at 72% 64%,currentColor 0 1px,transparent 2px) 0 0 / 131px 93px}
+.cell.ftue-pulse{outline:2px solid var(--highlight);outline-offset:-3px}
+@keyframes stardust{50%{opacity:.22;background-position:8px -9px,-4px -11px}}
+@media(prefers-reduced-motion:no-preference){
+  .cell.ftue-pulse{animation:golden-pulse 1.4s ease-in-out infinite}
+  .board-dust{animation:stardust 4.6s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){
+  .board-dust,.cell.ftue-pulse{animation:none}
+}
+
+@media(orientation:portrait) and (min-width:701px) and (max-width:1024px) and (min-height:900px){
+  #game{gap:10px}
+  .brand-mark{width:36px;height:36px}
+  .meter{padding:6px 9px;font-size:14px}
+  main{gap:10px}
+  #side{gap:8px}
+  #orders{gap:8px}
+  .order{grid-template-columns:44px minmax(0,1fr);padding:8px;gap:4px 6px}
+  .order-icon{width:44px;height:44px}
+  .order-type{font-size:13px}
+  .order-name{font-size:14px}
+  .order-status{font-size:12px}
+  .order-actions button{font-size:13px;padding:5px 8px}
+  .altar-panel,.reno-panel{padding:9px 12px;gap:5px;font-size:13px}
+  .panel-title{font-size:15px}
+  #renovate-btn{font-size:13px}
+  #actions{min-height:48px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <header>
+    <div class="brand"><span class="brand-mark" id="crest" aria-hidden="true"></span><h1 id="title"></h1></div>
+    <div class="meters">
+      <div class="meter" id="coins"><span aria-hidden="true">◉</span><span id="coin-label"></span><strong id="coin-value"></strong></div>
+      <div class="meter" id="energy"><span aria-hidden="true">ϟ</span><span id="energy-label"></span><strong id="energy-value"></strong></div><button id="energy-ad" type="button" hidden></button>
+    </div>
+    <div class="controls"><button id="theme-btn" type="button" aria-label="小館主題 / Bistro Themes">◐</button><button id="almanac-btn" type="button">📖</button><button id="lang" type="button"></button><button id="mute" type="button"></button></div>
+  </header>
+  <main>
+    <div id="board-wrap"><div id="board" role="group">
+      <svg class="board-sigil" viewBox="0 0 300 300" aria-hidden="true" fill="none" stroke="currentColor">
+        <circle cx="150" cy="150" r="132"/><circle cx="150" cy="150" r="118"/>
+        <circle cx="150" cy="150" r="82"/><path d="M150 23 260 214H40ZM150 277 40 86h220ZM150 46l104 104-104 104L46 150Z"/>
+      </svg><div class="board-dust" aria-hidden="true"></div>
+    </div></div>
+    <section id="side"><h2 id="orders-label"></h2><div id="orders" aria-labelledby="orders-label"></div><div class="altar-panel" id="altar-panel"><div class="panel-title" id="altar-title"></div><div class="bar"><i id="altar-bar"></i></div><div id="altar-status"></div><div id="streak-status"></div></div><div class="reno-panel" id="renovation-card">
+      <div class="reno-info">
+        <div class="panel-title" id="reno-title"></div>
+        <div class="bar" id="reno-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="reno-bar"></i></div>
+        <div id="reno-next"></div>
+      </div>
+      <button id="renovate-btn" type="button"></button>
+    </div></section>
+    <div id="actions">
+      <button id="bubble" type="button" hidden></button>
+      <div id="inspector">
+        <span id="inspector-icon" aria-hidden="true" hidden></span><strong id="inspector-label"></strong>
+        <button id="quick-infuse" class="primary" type="button" hidden></button>
+        <button id="quick-sell" type="button" hidden></button>
+        <button id="quick-cool" type="button" hidden></button>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="ghost" hidden></div>
+<div id="toast" role="status" hidden></div>
+<div id="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section></div>
+<div id="ad-shield" role="status" hidden><p></p></div>
+<script>
+(function (factory) {
+  const logic = factory();
+  if (typeof module === 'object' && module.exports) module.exports = logic;
+  else window.SpellbistroLogic = logic;
+})(function () {
+  'use strict';
+  const COLS = 6, ROWS = 7, WORKSPACE = 36, ENERGY_CAP = 100, ENERGY_MS = 90000;
+  const CHAINS = ['A', 'B', 'C', 'D', 'E'];
+  const FLAVORS = ['ember', 'frost', 'nectar'];
+  const SLOTS = ['baseline', 'advanced', 'magic'];
+  const FACILITIES = ['A', 'B', 'altar', 'C', 'D', 'E'];
+  const BASE_REWARD = [0, 4, 12, 26, 55, 115, 240];
+  const SELL = BASE_REWARD.map((value, level) => level ? Math.max(1, Math.floor(value * .2)) : 0);
+  const CHAPTERS = [
+    {cost: 60, chest: 15}, {cost: 220, chest: 30, unlock: 'C'},
+    {cost: 560, chest: 55, unlock: 'D'}, {cost: 1250, chest: 90, unlock: 'E'},
+    {cost: 2400, chest: 150}
+  ];
+  const SEALS = [6, 8, 10, 11, 12, 17, 24, 29, 36, 37, 39, 41];
+  const fixedRow = () => FACILITIES.map(id => ({facility: id}));
+  const unlockedChains = state => CHAINS.slice(0, Math.max(2, Math.min(5, state.chapter + 1)));
+  const isUnlocked = (state, chain) => unlockedChains(state).includes(chain);
+  const isWorkspace = cell => Number.isInteger(cell) && cell >= COLS && cell < COLS * ROWS;
+  const magicReward = level => Math.ceil(BASE_REWARD[level] * 1.5);
+  const fail = reason => ({ok: false, reason});
+  function random(state, rng) {
+    if (rng) return rng();
+    state.seed = (state.seed + 0x6D2B79F5) >>> 0;
+    let n = Math.imul(state.seed ^ (state.seed >>> 15), state.seed | 1);
+    n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+    return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+  }
+  const pick = (state, list, rng) => list[Math.floor(random(state, rng) * list.length)];
+  function draw(state, slot, rng) {
+    const chains = unlockedChains(state);
+    let chain, level, flavor;
+    if (slot === 'baseline') {
+      const index = state.baselineIndex++;
+      chain = index < 2 ? CHAINS[index] : chains[(index - 2) % chains.length];
+      level = index < 2 ? 2 : 3;
+    } else if (slot === 'advanced' && state.pendingShowcase.length) {
+      chain = state.pendingShowcase.shift();
+      level = pick(state, [2, 3], rng);
+    } else {
+      chain = pick(state, chains, rng);
+      const max = slot === 'advanced' ? 3 + Math.min(3, state.chapter) :
+        3 + Math.max(0, Math.min(2, state.chapter - 1));
+      level = 3 + Math.floor(random(state, rng) * (max - 2));
+      if (slot === 'magic') flavor = pick(state, FLAVORS, rng);
+    }
+    return {kind: slot, chain, level, ...(flavor && {flavor}), reward: flavor ? magicReward(level) : BASE_REWARD[level]};
+  }
+  function discover(state, chain, level) {
+    if (!CHAINS.includes(chain) || !Number.isInteger(level) || level < 1 || level > 6) return;
+    const key = chain + ':' + level;
+    if (!state.discovered.includes(key)) state.discovered.push(key);
+  }
+  const discoveredCount = state => state.discovered.length;
+  const THEMES = ['midnight', 'starlight', 'sunlit'];
+  function themeUnlocked(state, id) {
+    if (id === 'midnight') return true;
+    if (id === 'starlight') return discoveredCount(state) >= 10 || state.chapter >= 2;
+    if (id === 'sunlit') return discoveredCount(state) >= 20 || state.chapter >= 4;
+    return false;
+  }
+  const unlockedThemes = state => THEMES.filter(id => themeUnlocked(state, id));
+  const canCombine = (source, target) => source?.level && target && !source.sealed &&
+    !source.flavor && !target.flavor && source.chain === target.chain &&
+    source.level === target.level && source.level < 6;
+
+  function ftueTarget(state) {
+    if (state.ftue === 0) return FACILITIES.indexOf('A');
+    if (state.ftue !== 1) return -1;
+    return state.board.findIndex(target => target?.sealed && isUnlocked(state, target.chain) &&
+      state.board.some(source => canCombine(source, target)));
+  }
+
+  function findIdlePair(state) {
+    let sealPair = null;
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        if (from === to || !canCombine(state.board[from], state.board[to])) continue;
+        if (!state.board[to].sealed) return [from, to];
+        sealPair ??= [from, to];
+      }
+    }
+    return sealPair;
+  }
+
+  function create(seed, now, rng) {
+    const state = {
+      seed: seed >>> 0, board: fixedRow().concat(Array(WORKSPACE).fill(null)),
+      generators: Object.fromEntries(CHAINS.map(chain => [chain, {count: 0, overheatUntil: 0}])),
+      energy: ENERGY_CAP, lastEnergyAt: now, lastSeenAt: now, coins: 0, charge: 0,
+      nextFlavor: 0, chapter: 0, milestone: false, pendingChest: null,
+      pendingOffline: 0, orders: {}, baselineIndex: 0, pendingShowcase: [],
+      deliveries: 0, rushCount: 0, originalMagic: null, lastFlavor: null, streak: 0,
+      discovered: [], ftue: 0, bubble: null, adEnergyUntil: 0, pausedAt: null
+    };
+    SEALS.forEach((cell, index) => {
+      const chain = index % 2 ? 'B' : 'A';
+      state.board[cell] = {chain, level: 1, sealed: true};
+      discover(state, chain, 1);
+    });
+    SLOTS.forEach(slot => { state.orders[slot] = draw(state, slot, rng); });
+    return state;
+  }
+  function skipCraving(state, rng) {
+    if (state.orders.magic.kind !== 'craving') return fail('noCraving');
+    state.orders.magic = state.originalMagic || draw(state, 'magic', rng);
+    state.originalMagic = null;
+    return {ok: true};
+  }
+  function tick(state, now) {
+    if (state.energy >= ENERGY_CAP) state.lastEnergyAt = Math.max(state.lastEnergyAt, now);
+    const recovered = Math.floor((now - state.lastEnergyAt) / ENERGY_MS);
+    if (recovered > 0) {
+      state.energy = Math.min(ENERGY_CAP, state.energy + recovered);
+      state.lastEnergyAt = state.energy === ENERGY_CAP ? now : state.lastEnergyAt + recovered * ENERGY_MS;
+    }
+    for (const generator of Object.values(state.generators)) {
+      if (generator.overheatUntil && now >= generator.overheatUntil) {
+        generator.count = 0;
+        generator.overheatUntil = 0;
+      }
+    }
+    if (state.pausedAt === null) {
+      if (state.orders.magic.kind === 'craving' && now > state.orders.magic.expiresAt) skipCraving(state);
+      if (state.bubble && now >= state.bubble.expiresAt) {
+        state.coins += SELL[state.bubble.level];
+        state.bubble = null;
+      }
+    }
+    state.lastSeenAt = Math.max(state.lastSeenAt, now);
+    return state;
+  }
+  function pauseTimers(state, now) {
+    if (state.pausedAt !== null) return;
+    tick(state, now);
+    state.pausedAt = now;
+  }
+  function resumeTimers(state, now) {
+    if (state.pausedAt === null) return;
+    const duration = Math.max(0, now - state.pausedAt);
+    if (state.orders.magic.kind === 'craving') state.orders.magic.expiresAt += duration;
+    if (state.bubble) state.bubble.expiresAt += duration;
+    state.pausedAt = null;
+    tick(state, now);
+  }
+  function nearestEmpty(state, origin) {
+    let result = -1, best = Infinity;
+    for (let cell = COLS; cell < COLS * ROWS; cell++) {
+      if (state.board[cell]) continue;
+      const distance = Math.abs(Math.floor(cell / COLS) - Math.floor(origin / COLS)) +
+        Math.abs(cell % COLS - origin % COLS);
+      if (distance < best) {
+        result = cell;
+        best = distance;
+      }
+    }
+    return result;
+  }
+  function spawn(state, chain, now, rng) {
+    tick(state, now);
+    if (!isUnlocked(state, chain)) return fail('locked');
+    const generator = state.generators[chain];
+    if (generator.overheatUntil) return fail('overheated');
+    const cell = nearestEmpty(state, FACILITIES.indexOf(chain));
+    if (cell < 0) return fail('full');
+    if (state.energy < 1) return fail('noEnergy');
+    const item = {chain, level: random(state, rng) < .85 ? 1 : 2};
+    state.board[cell] = item;
+    discover(state, chain, item.level);
+    if (state.ftue === 0) state.ftue = 1;
+    state.energy--;
+    if (++generator.count === 12) generator.overheatUntil = now + 30000;
+    return {ok: true, kind: 'spawn', cell, item};
+  }
+  function move(state, from, to, now, rng) {
+    if (!isWorkspace(from) || !isWorkspace(to) || from === to) return fail('invalidMove');
+    tick(state, now);
+    const source = state.board[from], target = state.board[to];
+    if (!source || source.sealed) return fail('invalidMove');
+    if (canCombine(source, target)) {
+      state.ftue = 2;
+      const kind = target.sealed ? 'unseal' : 'merge';
+      const item = {chain: source.chain, level: source.level + 1};
+      state.board[from] = null;
+      state.board[to] = item;
+      discover(state, item.chain, item.level);
+      state.charge = Math.min(100, state.charge + (target.sealed ? 25 : 15));
+      if (item.level >= 4 && !state.bubble && random(state, rng) < .30) {
+        state.bubble = {...item, origin: to, expiresAt: now + 45000};
+      }
+      return {ok: true, kind, cell: to, item};
+    }
+    if (target?.sealed) return fail('invalidMove');
+    state.board[from] = target || null;
+    state.board[to] = source;
+    return {ok: true, kind: target ? 'swap' : 'move', cell: to, item: source};
+  }
+  function sell(state, cell, {confirmed = false} = {}) {
+    const item = isWorkspace(cell) && state.board[cell];
+    if (!item || item.sealed) return fail('invalidMove');
+    if ((item.level >= 4 || item.flavor) && !confirmed) return {ok: false, needsConfirm: true};
+    // Enchantment does not change the sale price.
+    const coins = SELL[item.level];
+    state.board[cell] = null;
+    state.coins += coins;
+    return {ok: true, coins};
+  }
+  function previewInfusion(state, cell) {
+    const item = isWorkspace(cell) && state.board[cell];
+    if (!item || item.sealed || item.flavor || !isUnlocked(state, item.chain) ||
+        item.level < 3 || item.level > 5) return fail('notInfusable');
+    if (state.charge !== 100) return fail('notCharged');
+    return {ok: true, chain: item.chain, level: item.level, flavor: FLAVORS[state.nextFlavor],
+      rewardIfMagic: magicReward(item.level), chargeCost: 100};
+  }
+  function confirmInfusion(state, cell, flavor) {
+    const preview = previewInfusion(state, cell);
+    if (!preview.ok) return preview;
+    if (!FLAVORS.includes(flavor)) return fail('notInfusable');
+    state.board[cell] = {...state.board[cell], flavor};
+    discover(state, preview.chain, preview.level);
+    state.charge = 0;
+    state.nextFlavor = (state.nextFlavor + 1) % FLAVORS.length;
+    return {ok: true, item: state.board[cell]};
+  }
+  function readiness(state, order) {
+    const matching = item => item && !item.sealed && item.chain === order.chain && item.level === order.level;
+    const cell = state.board.findIndex((item, index) => isWorkspace(index) && matching(item) &&
+      (item.flavor || null) === (order.flavor || null));
+    const infusableCell = order.flavor ? state.board.findIndex((item, index) =>
+      matching(item) && previewInfusion(state, index).ok) : -1;
+    return {ready: cell >= 0, cell, infusable: infusableCell >= 0, infusableCell};
+  }
+  function startCraving(state, now, rng) {
+    const stock = state.board.slice(COLS);
+    const enchanted = stock.find(item => item?.flavor && !item.sealed && isUnlocked(state, item.chain));
+    const candidate = enchanted || stock.find((item, index) => previewInfusion(state, index + COLS).ok);
+    const {chain, level} = candidate || {chain: state.orders.baseline.chain, level: 3};
+    const flavor = enchanted ? enchanted.flavor : pick(state, FLAVORS, rng);
+    state.originalMagic = state.orders.magic;
+    state.orders.magic = {kind: 'craving', chain, level, flavor,
+      reward: 2 * magicReward(level), expiresAt: now + 90000};
+    state.rushCount -= 2;
+  }
+  function deliver(state, slot, now, rng) {
+    tick(state, now);
+    if (!SLOTS.includes(slot)) return fail('noStock');
+    const order = state.orders[slot];
+    const stock = readiness(state, order);
+    if (!stock.ready) return fail('noStock');
+    state.board[stock.cell] = null;
+    const bonus = order.flavor && state.streak === 1 && order.flavor !== state.lastFlavor ? 15 : 0;
+    state.lastFlavor = bonus ? null : order.flavor || null;
+    state.streak = state.lastFlavor ? 1 : 0;
+    state.coins += order.reward + bonus;
+    state.deliveries++;
+    state.rushCount++;
+    if (order.kind === 'craving') {
+      state.energy = Math.min(ENERGY_CAP, state.energy + 10);
+      skipCraving(state, rng);
+    } else {
+      state.orders[slot] = draw(state, slot, rng);
+      if (state.rushCount >= 2 && state.orders.magic.kind !== 'craving') startCraving(state, now, rng);
+    }
+    return {ok: true, kind: order.kind, coins: order.reward + bonus, bonus};
+  }
+  function renovate(state, rng) {
+    const next = CHAPTERS[state.chapter];
+    if (!next || state.pendingChest || state.coins < next.cost) return fail('renovationUnavailable');
+    state.coins -= next.cost;
+    state.chapter++;
+    state.pendingChest = {chapter: state.chapter, coins: next.chest};
+    if (next.unlock) {
+      state.pendingShowcase.push(next.unlock);
+      // Replace the open advanced order so the newly unlocked chain appears immediately.
+      state.orders.advanced = draw(state, 'advanced', rng);
+    }
+    state.milestone = state.chapter === CHAPTERS.length;
+    return {ok: true, chapter: state.chapter, unlock: next.unlock};
+  }
+  function claimReward(state, amount, doubled) {
+    const coins = amount * (doubled ? 2 : 1);
+    state.coins += coins;
+    return {ok: true, coins};
+  }
+  function claimChest(state, doubled) {
+    if (!state.pendingChest) return fail('noReward');
+    const amount = state.pendingChest.coins;
+    state.pendingChest = null;
+    return claimReward(state, amount, doubled);
+  }
+  const canAdEnergy = (state, now) => state.energy <= 75 && now >= state.adEnergyUntil;
+  function adEnergy(state, now) {
+    tick(state, now);
+    if (!canAdEnergy(state, now)) return fail('noReward');
+    state.energy += 25;
+    state.adEnergyUntil = now + 120000;
+    return {ok: true};
+  }
+  function adCooldown(state, chain, now) {
+    tick(state, now);
+    if (!state.generators[chain]?.overheatUntil) return fail('noReward');
+    state.generators[chain] = {count: 0, overheatUntil: 0};
+    return {ok: true};
+  }
+  function claimBubble(state, now) {
+    tick(state, now);
+    if (!state.bubble) return fail('noReward');
+    const {chain, level, origin} = state.bubble;
+    const cell = nearestEmpty(state, origin);
+    if (cell < 0) return fail('full');
+    state.board[cell] = {chain, level};
+    discover(state, chain, level);
+    state.bubble = null;
+    return {ok: true, cell};
+  }
+  function computeOffline(state, now) {
+    const time = Math.max(0, now - state.lastSeenAt);
+    state.pendingOffline = Math.min(160, (state.pendingOffline || 0) + 5 * Math.floor(time / 900000));
+    if (state.pausedAt !== null) resumeTimers(state, Math.max(state.pausedAt, state.lastSeenAt));
+    tick(state, now);
+    return state.pendingOffline;
+  }
+  function claimOffline(state, doubled) {
+    if (!state.pendingOffline) return fail('noReward');
+    const amount = state.pendingOffline;
+    state.pendingOffline = 0;
+    return claimReward(state, amount, doubled);
+  }
+  const serialize = state => JSON.stringify(state);
+  function restore(json, now) {
+    const saved = typeof json === 'string' ? JSON.parse(json) : json;
+    if (!saved || typeof saved !== 'object') throw new TypeError('Invalid save');
+    const state = {...create(saved.seed, now), ...saved};
+    state.board = fixedRow().concat(Array.from({length: WORKSPACE}, (_, i) => {
+      const item = saved.board?.[i + (saved.board.length === WORKSPACE ? 0 : COLS)];
+      return item && CHAINS.includes(item.chain) && Number.isInteger(item.level) &&
+        item.level >= 1 && item.level <= 6 ? {...item} : null;
+    }));
+    state.discovered = [];
+    if (Array.isArray(saved.discovered)) {
+      for (const entry of saved.discovered) {
+        if (typeof entry === 'string' && /^[A-E]:[1-6]$/.test(entry)) {
+          discover(state, entry[0], Number(entry[2]));
+        }
+      }
+    }
+    for (const item of state.board) if (item?.level) discover(state, item.chain, item.level);
+    state.generators = Object.fromEntries(CHAINS.map(chain => {
+      const prior = saved.generators?.[chain] || saved.board?.[FACILITIES.indexOf(chain)] || {};
+      return [chain, {
+        count: Number.isInteger(prior.count) ? prior.count : 0,
+        overheatUntil: Number.isFinite(prior.overheatUntil) ? prior.overheatUntil : 0
+      }];
+    }));
+    if (![0, 1, 2].includes(saved.ftue)) {
+      const progressed = state.coins > 0 || state.deliveries > 0 || state.chapter > 0 ||
+        discoveredCount(state) > 2 || state.board.filter(item => item?.sealed).length < SEALS.length;
+      state.ftue = progressed ? 2 : state.board.some(item => item?.level && !item.sealed) ? 1 : 0;
+    }
+    computeOffline(state, now);
+    return state;
+  }
+  return {COLS, ROWS, WORKSPACE, ENERGY_CAP, ENERGY_MS, CHAINS, FLAVORS, SLOTS, FACILITIES,
+    BASE_REWARD, SELL, CHAPTERS, SEALS, THEMES, themeUnlocked, unlockedThemes, ftueTarget, create, tick, spawn, move, drop: move, sell,
+    previewInfusion, confirmInfusion, deliver, readiness, skipCraving, renovate, claimChest,
+    canAdEnergy, adEnergy, adCooldown, claimBubble, computeOffline, claimOffline,
+    pauseTimers, resumeTimers, serialize, restore, discover, discoveredCount, findIdlePair, magicReward, unlockedChains, isUnlocked};
+});
+
+</script><script>
+(function () {
+  'use strict';
+  const STORAGE_KEY = 'spellbistro-v0.1-lang';
+  const dictionaries = {'zh-TW': {}, en: {}};
+  const add = (key, zh, en) => {
+    dictionaries['zh-TW'][key] = zh;
+    dictionaries.en[key] = en;
+  };
+  const menus = {
+    A: ['烘焙魔爐|Arcane Oven', '麵粉袋|Flour Sack', '麵糰|Dough Ball', '奶油可頌|Butter Croissant', '莓果塔|Berry Tart', '蜂蜜千層派|Honey Mille-Feuille', '皇家星光蛋糕|Royal Starlight Cake'],
+    B: ['秘湯魔釜|Mystic Kettle', '魔法泉水|Spring Water', '草本茶湯|Herb Infusion', '奶油濃湯|Cream Chowder', '松露蘑菇盅|Truffle Potage', '龍息香料鍋|Dragonspice Stew', '永夜饗宴全湯|Midnight Feast Soup'],
+    C: ['星茶釀壺|Starlight Brewer', '星塵茶葉|Stardust Leaves', '月光冷泡|Moonlit Steep', '蜂蜜拿鐵|Honey Latte', '銀河氣泡飲|Galaxy Fizz', '琥珀微醺特調|Amber Elixir', '晨曦星河玉露|Dawn Nebula Tea'],
+    D: ['蜜果冰晶皿|Frostberry Press', '露珠漿果|Dew Berries', '果醬罐|Berry Jam', '霜雪聖代|Frost Sundae', '焦糖布蕾|Crème Brûlée', '琉璃水果塔|Crystal Fruit Tart', '極光夢幻芭菲|Aurora Parfait'],
+    E: ['龍焰炙烤架|Dragonfire Grill', '香料肉串|Spiced Skewer', '炭烤香腸|Hearth Sausage', '迷迭香烤雞|Rosemary Roast', '煙燻肋排|Smoked Ribs', '火焰松露牛排|Flame Truffle Steak', '龍王盛宴拼盤|Dragonlord Platter']
+  };
+  Object.entries(menus).forEach(([chain, names]) => names.forEach((name, level) =>
+    add(level ? `dish.${chain}.${level}` : `gen.${chain}`, ...name.split('|'))));
+  const strings = {
+    'chain.A': '烘焙|Bakery', 'chain.B': '秘湯|Soups', 'chain.C': '星茶|Starlight Tea',
+    'chain.D': '冰品|Frozen Desserts', 'chain.E': '龍焰燒烤|Dragonfire Grill',
+    'chapter.0': '翻新前夕|Before Renovation',
+    almanac: '料理圖鑑|Recipe Almanac', almanacTitle: '料理圖鑑 · {count}/30|Recipe Almanac · {count}/30',
+    themes: '小館主題|Bistro Themes',
+    'theme.midnight': '午夜梅紫|Midnight Plum',
+    'theme.starlight': '星光茶屋|Starlight Tea',
+    'theme.sunlit': '晨光烘焙坊|Sunlit Bakery',
+    themeUnlock: '發現 {count} 道料理或到達第 {chapter} 章|Discover {count} dishes or reach Chapter {chapter}',
+    shareCard: '分享明信片|Share Card', copyCard: '複製|Copy', downloadCard: '下載 PNG|Download PNG',
+    copied: '已複製明信片摘要|Card summary copied', cardFailed: '無法完成明信片操作|Could not complete the card action',
+    postcard: '秘味魔坊 • 第 {ch}/5 章 • 料理圖鑑 {found}/30 • 累計交付 {orders} 單|Spellbistro • Chapter {ch}/5 • Almanac {found}/30 • Orders {orders}',
+    unknownDish: '???|???', close: '關閉|Close', newBistro: '重開新魔坊|New Bistro',
+    newBistroDetails: '重開後將清除目前的遊玩進度與料理圖鑑。|Starting over clears your progress and recipe discoveries.',
+    infuse: '附魔|Infuse', quickCool: '立即冷卻|Cool now',
+    generatorUses: '{name} · 剩餘 {count}/12 次|{name} · {count}/12 left',
+    generatorCooling: '冷卻 {seconds} 秒|Cooling · {seconds}s',
+    generatorUnlock: '於第 {chapter} 章解鎖|Unlocks at Ch. {chapter}',
+    refillCompact: '+25|+25', serveHint: '料理備妥，可以交單了|A dish is ready to serve',
+    sealHint: '將相同料理移到封印格，即可解除封印|Match a dish with a sealed tile to break the seal',
+    'chapter.1': '點亮爐火|Light the Hearth', 'chapter.2': '整修出餐檯|Refit the Pass',
+    'chapter.3': '擴建烘焙櫃|Expand the Bakery Case', 'chapter.4': '開放星窗座|Open the Starlight Window Seats',
+    'chapter.5': '揭幕魔坊招牌|Unveil the Bistro Sign',
+    title: '秘味魔坊|Spellbistro', coins: '金幣|Coins', energy: '體力|Energy',
+    chapter: '翻新 {number}／5|Renovation {number}/5', renovate: '翻新 · {cost}|Renovate · {cost}',
+    complete: '已揭幕|Unveiled', altar: '附魔料理台|Infusion Altar',
+    altarReady: '附魔已就緒|Infusion ready', altarHint: '拖曳三至五階料理至附魔台|Bring a Lv.3–5 dish to the altar',
+    board: '魔坊料理盤|Bistro kitchen board', orders: '出餐訂單|Order board',
+    baseline: '保底|Baseline', advanced: '進階|Advanced', magic: '魔法|Magic', craving: '嘴饞|Craving',
+    ember: '焰香|Ember', frost: '星霜|Frost', nectar: '蜜露|Nectar',
+    enchanted: '{flavor}·{dish}|{flavor} {dish}', quote: '「{dish}」|“{dish}”',
+    ready: '可交付|Ready to serve', infusable: '可附魔|Can infuse', waiting: '備料中|Preparing',
+    deliver: '交付|Serve', skip: '略過|Skip', sell: '出售 +{coins}|Sell +{coins}',
+    empty: '空格 {number}|Empty cell {number}', sealed: '封印|Sealed', sealedName: '{dish} · 封印|{dish} · Sealed',
+    level: 'Lv.{level}|Lv.{level}', locked: '未解鎖|Locked', overheated: '過熱|Overheated',
+    seconds: '{seconds} 秒|{seconds}s', facility: '{name} · {status}|{name} · {status}',
+    lang: 'EN|繁中', langLabel: '切換至英文|Switch to Traditional Chinese',
+    mute: '靜音|Mute', unmute: '開啟音效|Unmute',
+    selectHint: '點廚具取材，合成相同料理|Tap a generator, then merge matching dishes',
+    cancel: '取消|Cancel', confirm: '確認|Confirm', infusionTitle: '料理附魔|Infuse dish',
+    infusionDetails: '魔法單賞金 {reward} · 消耗 {cost}% 充能|Magic reward {reward} · Uses {cost}% charge',
+    sellTitle: '出售料理|Sell dish', sellDetails: '出售{dish}可得 {coins} 金幣。|Sell {dish} for {coins} coins.',
+    chest: '翻新寶箱|Renovation chest', offline: '離線獎勵|Welcome back',
+    rewardDetails: '可領取 {coins} 金幣|Collect {coins} coins', claim: '領取 ×1|Claim ×1',
+    claimDouble: '領取 ×2（廣告）|Claim ×2 (ad)', bubble: '複製泡泡|Merge Bubble',
+    bubbleDetails: '觀看廣告複製{dish}。|Watch an ad to duplicate {dish}.',
+    energyAd: '補給 +25|Refill +25', cooldown: '立即冷卻|Cool down now',
+    cooldownDetails: '觀看廣告可立即冷卻{name}。|Watch an ad to cool down {name}.',
+    watch: '觀看廣告|Watch ad', adShield: '激勵廣告播放中…|Rewarded ad playing…',
+    adFailed: '廣告未完成，請再試一次。|Ad interrupted. Try again.',
+    full: '料理盤已滿|The board is full', noEnergy: '體力不足|Out of energy',
+    notCharged: '附魔台尚未充滿|The altar is still charging',
+    notInfusable: '這道料理無法附魔|This dish cannot be infused',
+    invalidMove: '無法移至此格|Cannot move here', noStock: '尚未備妥料理|Dish is still preparing',
+    noReward: '獎勵目前無法領取|Reward unavailable',
+    renovationUnavailable: '目前無法翻新|Renovation unavailable',
+    delivered: '已交付 · +{coins} 金幣|Served · +{coins} coins',
+    renoTitle: '小館翻新|Bistro Renovation',
+    renoNext: '下一階「{name}」：{unlock}|Next “{name}”: {unlock}',
+    'unlock.1': '進階單開放至 Lv.4|Advanced orders up to Lv.4',
+    'unlock.2': '解鎖星茶釀壺|Unlocks the Starlight Brewer',
+    'unlock.3': '解鎖蜜果冰晶皿|Unlocks the Frostberry Press',
+    'unlock.4': '解鎖龍焰炙烤架|Unlocks the Dragonfire Grill',
+    'unlock.5': '魔坊招牌揭幕|Unveils the bistro sign',
+    streakHint: '味蕾連單：連交兩種不同風味 +15|Flavor streak: two different flavors in a row +15',
+    streakOn: '味蕾連單進行中：已交{flavor}|Flavor streak: {flavor} served',
+    bonus: '味蕾連單 · +{coins} 金幣|Flavor streak · +{coins} coins'
+  };
+  Object.entries(strings).forEach(([key, pair]) => add(key, ...pair.split('|')));
+  function t(lang, key, vars = {}) {
+    return (dictionaries[lang]?.[key] ?? dictionaries.en[key] ?? key)
+      .replace(/\{(\w+)\}/g, (match, name) => vars[name] ?? match);
+  }
+  function detect(navigatorLike = {}) {
+    const locale = (navigatorLike.languages?.[0] || navigatorLike.language || '').toLowerCase();
+    return /^(zh-tw|zh-hant|zh-hk|zh-mo)/.test(locale) ? 'zh-TW' : 'en';
+  }
+  function dishName(lang, item) {
+    const dish = t(lang, `dish.${item.chain}.${item.level}`);
+    return item.flavor ? t(lang, 'enchanted', {dish, flavor: t(lang, item.flavor)}) : dish;
+  }
+  const fmt = n => String(n).replace(/^(-?\d+)/, digits => digits.replace(/\B(?=(\d{3})+$)/g, ','));
+  const postcardSummary = (state, lang) => t(lang, 'postcard', {
+    ch: state.chapter, found: state.discovered.length, orders: fmt(state.deliveries)
+  });
+  const api = {STORAGE_KEY, dictionaries, t, detect, dishName, fmt, postcardSummary};
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else window.SpellbistroI18n = api;
+})();
+
+</script><script>
+(function () {
+  'use strict';
+  let sequence = 0;
+  const colors = {
+    A: ['#fff1b4', '#c57439', '#673643'], B: ['#fff0c9', '#48a992', '#205451'],
+    C: ['#f7dbff', '#8d71de', '#42356d'], D: ['#e0f8ff', '#79beda', '#946ca7'],
+    E: ['#ffcc82', '#bf5142', '#502925']
+  };
+  const palettes = {ember: '#ff9a55', frost: '#a9eaff', nectar: '#ffd477'};
+  const star = (x, y, r = 5) => `<path d="M${x} ${y-r}l${r*.28} ${r*.72} ${r*.72} ${r*.28}-${r*.72} ${r*.28}-${r*.28} ${r*.72}-${r*.28}-${r*.72}-${r*.72}-${r*.28} ${r*.72}-${r*.28}z"/>`;
+  const oval = (x, y, rx, ry, fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+  const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+  const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  function flavorMark(flavor) {
+    const symbol = {
+      ember: 'M50 18Q73 42 71 59a21 21 0 1 1-42 0q0-12 10-23l2 16q12-12 9-34z',
+      frost: 'M50 22v56m-24-42 48 28m-48 0 48-28M42 28l8 8 8-8M42 72l8-8 8 8M26 47l11-3-3-11m32 0-3 11 11 3M26 53l11 3-3 11m32 0-3-11 11-3',
+      nectar: 'M50 19q4 13 16 28c16 20-2 31-16 31S18 67 34 47q12-15 16-28z'
+    }[flavor];
+    return path(symbol, flavor === 'frost' ? 'none' : palettes[flavor],
+      `stroke="${palettes[flavor]}" stroke-width="4" stroke-linecap="round"`);
+  }
+  const flavor = name => svg(`<circle cx="50" cy="50" r="39" fill="#302238" stroke="${palettes[name]}" stroke-width="3"/>${flavorMark(name)}`);
+  const line = (d, color, width = 3) => path(d, 'none',
+    `stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`);
+  const gems = (points, color) => `<g fill="${color}">${points.map(point => star(...point)).join('')}</g>`;
+  const flour = '#fff1bf', caramel = '#813d2b', berry = '#a63659';
+  const cream = '#fff4cc', green = '#206f62', gold = '#ffce74';
+  const violet = '#46367c', lilac = '#e7c3ff', ice = '#bcf1ff', pink = '#f69abc';
+  const char = '#502523', ruby = '#b83e39';
+  const dishes = {
+    A: [
+      fill => path('M39 35 30 18Q48 23 67 17L61 36Q82 52 82 72Q80 84 50 84T18 73Q18 52 39 35Z', fill)
+        + line('M37 35Q50 39 64 35M51 38l-8 12m8-12 8 10', caramel)
+        + gems([[49, 62, 11]], flour),
+      fill => path('M12 63C12 43 29 27 50 27s38 16 38 36S69 83 50 83 12 81 12 63Z', fill)
+        + line('M31 53q15-16 35-12M42 61q14-11 29-8', caramel, 4)
+        + line('M28 52q15-17 36-14M40 60q16-12 29-9', flour),
+      fill => path('M10 70Q9 46 31 32Q49 20 68 32Q91 44 91 70L71 63 64 75 50 78 34 75 27 63Z', fill)
+        + line('M31 34q-4 13 4 38M44 28q-3 18 1 47m12-46q5 20-2 46m14-39q6 11-4 35', caramel)
+        + line('M23 48q25-24 52-4', flour, 2),
+      fill => path('M14 54l6-7 7 1 5-7 8 2 10-5 10 5 8-2 5 7 7-1 6 7-3 17-9 9-8-1-6 6-10-2-10 2-6-6-8 1-9-9Z', fill)
+        + oval(50, 58, 31, 15, berry)
+        + oval(39, 55, 8, 6, '#ef6c7c') + oval(54, 52, 8, 6, '#d94e62') + oval(65, 60, 8, 6, '#ef6c7c')
+        + gems([[45, 52, 3], [63, 57, 3]], flour),
+      fill => path('M13 45q10-8 23-5t23-4q13-5 26 4l3 33q-12 9-26 5t-29 3q-11 3-21-3Z', fill)
+        + line('M15 52q12-6 24-3t24-2q11-4 21 0m-69 20q13-6 25-3t25-3q13-3 20 1', flour, 6)
+        + path('M15 45q13-9 26-5t25-6q10-3 19 6l-2 8q-7-4-12 4-5 7-9 1t-13 1q-5 3-8-4t-26-1Z', gold),
+      fill => path('M15 54q11-8 20-7V34q15-8 30 0v13q13 1 20 7v23q-2 8-35 8T15 77Z', fill)
+        + path('M33 32q17-7 34 0v9l-7 5-9-4-9 4-9-4Zm-18 22q34 11 70 0v12l-10 4-9-4-7 7-9-5-10 5-8-6-9 3-8-5Z', flour)
+        + path('M38 17l8 5 4-11 5 11 8-5-4 14H42Z', gold)
+        + gems([[30, 75, 4], [50, 76, 5], [70, 75, 4]], flour)
+    ],
+    B: [
+      fill => path('M39 16h22v9l-4 4q1 8 13 22C86 70 71 86 50 86S14 70 30 51q12-14 13-22l-4-4Z', fill)
+        + path('M34 55Q47 62 68 54q18 27-18 28T34 55Z', '#268c87')
+        + line('M36 64q-3 7 4 11M40 27h20', ice, 4) + path('M40 14h20v10H40Z', '#a47254'),
+      fill => path('M12 47h76Q84 73 66 78H34Q16 73 12 47Z', fill)
+        + oval(50, 47, 38, 12, cream) + oval(50, 48, 33, 8, '#76b877')
+        + path('M29 47q12-7 24 2-16 5-24-2Zm24 0q9-9 21-6-6 10-21 6Z', green)
+        + line('M38 64q12 4 24 0', cream),
+      fill => line('M24 51Q5 45 9 59q3 7 17 9m50-17q19-6 15 8-3 7-17 9', green, 7)
+        + path('M19 46h62q1 31-20 34H39Q18 77 19 46Z', fill)
+        + oval(50, 47, 32, 12, cream) + oval(50, 48, 26, 7, '#e7b978')
+        + path('M34 48l6-3 3 5Zm20 1 5-5 6 4Z', green) + line('M32 67q18 8 36 0', cream),
+      fill => path('M21 48h58l-7 30q-22 11-44 0Z', fill)
+        + path('M12 50q-1-10 12-13 2-15 18-16 8-8 18 0 16 3 17 16 12 3 11 13-37 14-76 0Z', '#df9c57')
+        + line('M19 47q33 10 62 0M30 36q7-10 17-9m9-3q7 2 12 8M34 69q17 5 32 0', cream),
+      fill => path('M34 51q-12-7-6-21 2 10 9 8 7-8 5-19 14 6 14 17 9-5 12-12 9 14-2 28Z', '#ed633d')
+        + path('M45 52q-9-9 4-22 1 12 8 10 6-2 8-6l-2 19Z', gold)
+        + line('M13 57h13m48 0h13', gold, 7)
+        + path('M17 50h66l-5 20-10 9H32L22 70Z', fill)
+        + oval(50, 50, 33, 7, ruby) + line('M21 53q30 8 58 0M31 71q19 5 38 0', gold, 4),
+      fill => line('M20 48q-17-9-17 4 0 10 17 9m60-13q17-9 17 4 0 10-17 9', gold, 5)
+        + path('M23 80l9-13H17Q9 54 16 45h68q7 9-1 22H68l9 13-10 3-8-9H41l-8 9Z', fill)
+        + path('M18 44q8-15 26-16l2-8h8l2 8q18 1 26 16Z', green)
+        + line('M16 45q32 10 68 0M18 65q30 9 64 0', gold, 4)
+        + gems([[30, 58, 4], [50, 60, 7], [70, 58, 4]], cream)
+    ],
+    C: [
+      fill => path('M15 75Q9 39 44 23q16 32-17 54Zm29 5Q48 47 85 38q3 39-41 42Z', fill)
+        + line('M19 80q15-22 20-43m-4 46q23-21 40-32', lilac)
+        + gems([[31, 53, 5], [65, 62, 5]], '#fff1fe'),
+      fill => path('M39 17h22v13l-4 4v7q24 7 23 25-1 19-30 19T20 66q-1-18 23-25v-7l-4-4Z', fill)
+        + path('M41 52a15 15 0 1 0 18 19Q43 71 41 52Z', lilac)
+        + path('M38 17q5-8 24 0v10H38Z', '#b482b9') + line('M45 36h10', lilac),
+      fill => line('M70 41q23-6 20 11-2 12-21 13', violet, 8)
+        + path('M17 37h59l-6 34q-3 10-23 10t-23-10Z', fill)
+        + oval(46, 37, 30, 10, '#d3956a') + oval(46, 37, 26, 7, '#ac6751')
+        + path('M46 42q-23-9-11-10 6-1 11 4 6-5 11-4 12 1-11 10Z', cream),
+      fill => line('M50 49l12-34h14', lilac)
+        + path('M28 27h44l-7 34-10 9v10l15 4v4H30v-4l15-4V70l-10-9Z', fill)
+        + path('M34 42q14 4 33 0l-6 16-11 9-11-9Z', violet)
+        + oval(50, 27, 22, 4, lilac)
+        + oval(45, 50, 3, 3, ice) + oval(55, 58, 4, 4, lilac) + oval(59, 39, 2, 2, ice),
+      fill => path('M40 18h20v13l-5 5v9q25 7 24 24-1 18-29 18T21 69q-1-17 24-24v-9l-5-5Z', fill)
+        + path('M28 62q16-10 44 0 9 21-22 21T28 62Z', '#d58b49')
+        + path('M41 15h18l-2 14H43Z', '#b88167') + line('M40 33h20', lilac)
+        + gems([[50, 68, 11]], gold),
+      fill => oval(50, 77, 45, 10, '#9a9fc5') + oval(50, 75, 41, 7, '#d3d9ef')
+        + line('M63 44q22-6 16 9-3 6-15 7', violet, 6)
+        + path('M30 43 9 32l7 13 11 9q0 17 25 17 24 0 20-19-1-8-9-11l-5-9H41l-4 6Z', fill)
+        + path('M37 39q13-12 27 0ZM46 28h11v4H46Z', lilac)
+        + path('M65 61h25l-3 12q-9 7-19 0Z', violet) + oval(77, 61, 12, 3, lilac)
+        + gems([[47, 53, 8], [59, 60, 4]], lilac)
+    ],
+    D: [
+      fill => path('M50 35q7-15 25-17-3 17-25 21Q35 37 28 25q16-5 22 10Z', '#439782')
+        + oval(34, 49, 16, 15, fill) + oval(64, 47, 15, 15, '#bb699f')
+        + oval(50, 67, 18, 18, '#dc75a3')
+        + oval(30, 43, 5, 3, ice) + oval(61, 41, 5, 3, ice) + oval(45, 60, 5, 3, ice),
+      fill => path('M30 29h40v13l5 7v28q-1 8-25 8t-25-8V49l5-7Z', fill)
+        + path('M30 55q23-8 40 0v22q-19 8-40 0Z', '#b34476')
+        + path('M26 26q21-7 48 0v13H26Z', pink)
+        + line('M28 40h44m-21 0q-17-11-15-2 4 5 15 2 17-11 16-3-3 6-16 3l-7 10m7-10 8 10', '#ffe2aa', 2)
+        + gems([[53, 65, 8]], ice),
+      fill => path('M23 48q-8-11 2-19 2-8 14-8 8-17 23-2 15-2 17 12 9 10-1 17Z', '#f6c1e6')
+        + path('M21 43h58L63 71q-5 6-9 6v6h16v4H30v-4h16v-6q-4 0-9-6Z', fill)
+        + line('M30 47h40m-30 8 7 14', ice, 4) + oval(53, 17, 6, 6, berry),
+      fill => path('M15 52h70l-10 26q-24 10-50 0Z', fill)
+        + oval(50, 52, 35, 12, '#ffcc80') + oval(50, 51, 30, 9, '#b8613e')
+        + line('M28 53l10-4 5 3 8-5 7 6 13-3', gold, 2)
+        + line('M24 61l5 13m8-10 3 13m10-12v14m12-15-3 13m15-16-5 13', ice, 2),
+      fill => path('M13 57h74l-7 19-13 8H33l-13-8Z', '#b77463')
+        + path('M14 57l14-18 14 7 12-24 15 12 6 12 12 11-16 11H30Z', fill)
+        + path('M14 57l14-18 5 23Zm19 5 9-16 12-24 2 36-8 10Zm23-4 13-24 6 12-4 22Z', ice)
+        + path('M33 62l9-16 6 22Zm23-4 15 10-16 4Z', pink),
+      fill => path('M25 29q-1-10 10-12T50 9q15-2 19 10 10 1 8 10Z', pink)
+        + path('M24 27h52L65 64q-3 8-11 10v8l15 3v4H31v-4l15-3v-8q-8-2-11-10Z', fill)
+        + path('M30 36q21 10 40 0l-4 12q-10 7-32 0Zm8 23q10 4 25-1-3 9-13 11Z', ice)
+        + path('M23 52q10-8 27 2 19-14 27-7l-4 10 4 10-10-2-7-6-9 3-10-3-10 8-8-1 5-8Z', '#db73b5')
+    ],
+    E: [
+      fill => line('M16 85l67-68', '#e9c588', 5)
+        + path('M23 64q0-5 12-12l13 10q0 7-12 13Zm17-17 12-13 14 11-12 14Zm17-17 13-11 13 10-12 13Z', fill)
+        + line('M29 64l7 5m11-23 7 6m11-23 7 5', char) + line('M39 55l12 8m6-26 12 10', '#8cb45f'),
+      fill => line('M18 61q-8 11-9 2m71-21q10-8 11-1', gold)
+        + path('M13 62q-1-9 9-11 27 5 47-15 10-10 17 0 6 9-3 19-21 24-57 21-12-1-13-14Z', fill)
+        + line('M31 57l4 12m8-14 5 11m7-16 6 10m5-17 7 9', char, 4),
+      fill => path('M62 56l18 2q5-9 11-4 4 4-2 8 6 7 0 10-6 2-10-6l-19-3Z', cream)
+        + path('M12 63q-5-16 14-31 19-15 35-6 10 6 7 22l7 9-7 12-14-2q-10 14-28 11-13-2-14-15Z', fill)
+        + line('M22 60q1-15 20-22', gold, 4)
+        + line('M29 67l23-12m-17 9-4-8m9 6 1-9m2 8 8 1m-15 3 1 5', '#96ad66', 2),
+      fill => line('M26 64l-4 13m17-10-1 14m14-16 3 13m12-18 5 10m5-17 7 8', cream, 6)
+        + path('M11 56q20-35 59-27 12 2 16 13l-4 16q-35 23-67 12Z', fill)
+        + line('M22 56q18-20 47-19M27 52l5 15m9-21 4 20m10-23 4 18m8-20 5 13', char, 4),
+      fill => path('M17 60q-7-15 6-27-2 12 9 13 4-11-2-21 15 1 21 13 10-7 5-24 21 9 18 26 9-3 10-11 11 17-3 32Z', '#f07143')
+        + path('M26 54q15-19 32-10 9-6 18-1 14 10 7 25-7 18-37 16-26-2-30-14-2-11 10-16Z', fill)
+        + line('M28 58l9 16m4-21 10 24m4-27 9 20m-38-4 47-15m-38 23 42-15', char, 3)
+        + oval(64, 52, 8, 4, '#deb384'),
+      fill => oval(50, 74, 46, 13, '#a55b36') + oval(50, 71, 45, 11, gold)
+        + path('M10 66q2-15 16-17 3-17 18-21 18-8 27 10l10-4 9 8-9 9-10 1q24 4 18 17-18 11-51 6Z', fill)
+        + line('M33 61q7-14 22-16m-16 9 9 12m-1-18 9 13', char, 4)
+        + path('M12 67l5-11 5 5 8-8-1 14Zm53 5 8-10 6 4 8-9-1 12Z', '#96ac64')
+        + gems([[54, 36, 6], [37, 72, 4], [61, 71, 4]], gold)
+    ]
+  };
+
+  function dishSvg(chain, level, options = {}) {
+    const [light, mid, dark] = colors[chain];
+    const shape = dishes[chain][level - 1];
+    if (options.silhouette) {
+      return svg(shape('#21182d').replace(/(fill|stroke)="(?!none")#[\da-f]+"/gi, '$1="#21182d"'));
+    }
+    const id = 'dish-light-' + ++sequence;
+    const {flavor, sealed} = options;
+    const aura = flavor ? `<circle cx="50" cy="51" r="44" stroke="${palettes[flavor]}" stroke-width="3" fill="${palettes[flavor]}" fill-opacity=".15"/>` : '';
+    const badge = flavor ? `<g transform="translate(63 54) scale(.37)"><circle cx="50" cy="50" r="39" fill="#302238" stroke="${palettes[flavor]}" stroke-width="5"/>${flavorMark(flavor)}</g>` : '';
+    const glow = level >= 5 ? `${oval(50, 88, 44, 7, mid)}${oval(50, 87, 33, 4, light)}` : '';
+    const sparkle = level >= 4 ? gems([[14, 28, 5], [86, 20, 6], [86, 37, 3]], light) : '';
+    return svg(`<defs><linearGradient id="${id}" x2=".28" y2="1"><stop stop-color="${light}"/><stop offset=".56" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${aura}${glow}${shape(`url(#${id})`)}${sparkle}${badge}${sealed ? seal() : ''}`);
+  }
+  const dish = (item, options) => dishSvg(item.chain, item.level, {...item, ...options});
+
+  function crest(chapter) {
+    const edge = chapter >= 2 ? '#ffd997' : '#bc866e';
+    return svg(path('M50 92Q15 77 14 44V24l36-12 36 12v20Q85 77 50 92Z', '#3d2943',
+      `stroke="${edge}" stroke-width="5"`)
+      + path('M50 83Q24 71 23 44V31l27-10 27 10v13Q76 71 50 83Z', chapter ? '#864656' : '#503953')
+      + gems([[50, 52, chapter >= 4 ? 21 : 15]], chapter ? gold : edge)
+      + (chapter >= 3 ? gems([[31, 40, 5], [69, 40, 5], [50, 74, 4]], cream) : '')
+      + (chapter === 5 ? path('M28 8l13 6 9-12 9 12 13-6-5 17H33Z', gold) : ''));
+  }
+  function seal() {
+    return `<circle cx="50" cy="50" r="42" fill="#2b1747" fill-opacity=".42" stroke="#c7a1ff" stroke-width="2.5" stroke-dasharray="7 4"/>
+      <path d="M15 29l70 42M17 73l65-44" stroke="#dcc5f4" stroke-width="5" stroke-dasharray="5 3" opacity=".7"/>
+      <g fill="#f2d5ff">${star(50, 11, 8)}${star(11, 50, 6)}${star(89, 50, 6)}${star(50, 88, 7)}</g>`;
+  }
+  const machines = {
+    A: 'M18 77V42q0-18 18-18V14h12v10h16q18 0 18 18v35z',
+    B: 'M20 45h60q9 22-15 30H35Q11 67 20 45zM27 41q22-19 46 0zM41 26h18v8H41zM10 47h15v9H10zm65 0h15v9H75z',
+    C: 'M36 23h29v9l-8 13v9q16 8 18 22H25q2-14 18-22v-9L36 32zM20 76h60v7H20z',
+    D: 'M20 39l13-16h34l14 16-10 38H29zM44 12h12v16H44z',
+    E: 'M19 49h62l6 14-10 13H23L13 63zM26 45q17-13 12-23 18 5 20 18 9-2 11-11 9 5 9 16z'
+  };
+  function generator(chain, locked, hot) {
+    const [light, mid, dark] = colors[chain];
+    const id = 'machine-light-' + ++sequence;
+    const fill = locked ? '#252136' : `url(#${id})`;
+    const window = chain === 'A' ? path('M30 67V51a20 20 0 0 1 40 0v16z', '#613449') :
+      oval(50, 59, 17, 9, '#382b48');
+    return svg(`<defs><radialGradient id="${id}"><stop stop-color="${light}"/><stop offset="1" stop-color="${mid}"/></radialGradient></defs>
+      ${oval(50, 78, 39, 7, '#130f21')}${path(machines[chain], fill, `stroke="${locked ? '#534568' : dark}" stroke-width="3"`)}
+      ${locked ? '<rect x="40" y="48" width="20" height="17" rx="4" fill="#b5a2be"/><path d="M44 49v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#b5a2be" stroke-width="3"/>' :
+      `${window}<g fill="${light}">${star(50, 57, 12)}${star(71, 20, 5)}</g>`}
+      ${hot ? '<path d="M28 28q-9-8 0-14m24 7q-8-8 0-15m22 21q8-9 1-14" fill="none" stroke="#fff3e7" stroke-width="4" stroke-linecap="round"/>' : ''}`);
+  }
+  function altar(charge) {
+    const id = 'altar-glow-' + ++sequence;
+    return svg(`<defs><radialGradient id="${id}"><stop stop-color="#ffda8f" stop-opacity=".8"/><stop offset="1" stop-color="#ffaa66" stop-opacity="0"/></radialGradient></defs>
+      ${charge === 100 ? `<circle cx="50" cy="50" r="49" fill="url(#${id})"/>` : ''}
+      <circle cx="50" cy="49" r="34" fill="#251a38" stroke="#6e527b" stroke-width="4"/>
+      <circle cx="50" cy="49" r="34" fill="none" stroke="#ffd489" stroke-width="4" pathLength="100" stroke-dasharray="${charge} 100" transform="rotate(-90 50 49)"/>
+      <path d="M50 25l15 19-15 24-15-24z" fill="${charge === 100 ? '#ffe3a4' : '#b28cda'}" stroke="#f4d3f7" stroke-width="2"/>
+      <path d="M50 25v43M35 44h30" stroke="#78557d" stroke-width="1.5"/><path d="M33 80h34l7 7H26z" fill="#b18174"/> `);
+  }
+  const api = {dish, dishSvg, crest, generator, altar, flavor, seal};
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else window.SpellbistroArt = api;
+})();
+
+</script><script>
+'use strict';
+window.SpellbistroPlatformAdapter = {
+  showRewarded: () => new Promise(resolve => setTimeout(resolve, 1200, true))
+};
+
+</script><script>
+'use strict';
+(function (root) {
+  function createPlatform(adapter, getStorage, { adTimeout = 90000, sdkTimeout = 5000, sdkLoaded } = {}) {
+    const memory = new Map();
+    const storage = {
+      get(key) {
+        if (memory.has(key)) return memory.get(key);
+        try { return getStorage().getItem(key); } catch { return null; }
+      },
+      set(key, value) {
+        memory.set(key, String(value));
+        try { getStorage().setItem(key, String(value)); } catch {}
+      }
+    };
+    const listeners = new Set();
+    let initialization, ready = false, playing = false, reported = false, ad;
+    async function call(method) {
+      try { return await adapter?.[method]?.(); } catch { return false; }
+    }
+    function sync() {
+      const active = ready && playing && !ad;
+      if (active !== reported) {
+        reported = active;
+        call(active ? 'gameplayStart' : 'gameplayStop');
+      }
+    }
+    function bounded(task, ms) {
+      let timer;
+      return Promise.race([task, new Promise(resolve => { timer = setTimeout(resolve, ms, false); })])
+        .finally(() => clearTimeout(timer));
+    }
+    function show(method) {
+      if (ad) return ad;
+      if (!ready || !adapter?.[method]) return Promise.resolve(false);
+      ad = bounded(Promise.resolve().then(() => call(method)), adTimeout).then(result => result === true).finally(() => {
+        ad = null;
+        notify(false);
+        sync();
+      });
+      sync();
+      notify(true);
+      return ad;
+    }
+    function notify(active) {
+      for (const listener of listeners) {
+        try { listener(active); } catch {}
+      }
+    }
+    return {
+      storage,
+      init: () => initialization ??= (async () => {
+        if (sdkLoaded) await bounded(sdkLoaded, sdkTimeout);
+        await bounded(call('init'), sdkTimeout);
+        await bounded(call('loadingStart'), sdkTimeout);
+        await bounded(call('loadingStop'), sdkTimeout);
+        ready = true;
+        sync();
+      })(),
+      loadingStart: () => call('loadingStart'),
+      loadingStop: () => call('loadingStop'),
+      gameplayStart() { playing = true; sync(); },
+      gameplayStop() { playing = false; sync(); },
+      happytime: () => { if (!ad) return call('happytime'); },
+      showRewarded: () => show('showRewarded'),
+      showInterstitial: () => show('showInterstitial'),
+      isAdPlaying: () => Boolean(ad),
+      onAd(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      }
+    };
+  }
+  if (typeof module === 'object' && module.exports) module.exports = createPlatform;
+  else {
+    const script = root.document.getElementById('portal-sdk');
+    const sdkLoaded = script && !script.dataset.loaded ? new Promise(resolve => {
+      script.addEventListener('load', resolve, { once: true });
+      script.addEventListener('error', resolve, { once: true });
+    }) : null;
+    root.SpellbistroPlatform = createPlatform(root.SpellbistroPlatformAdapter, () => root.localStorage, { sdkLoaded });
+  }
+})(globalThis);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const logic = SpellbistroLogic, i18n = SpellbistroI18n, art = SpellbistroArt, platform = SpellbistroPlatform;
+  const $ = id => document.getElementById(id);
+  const saveKey = 'spellbistro-v1.0-save';
+  const themeKey = 'spellbistro-v1.0-theme';
+  const {fmt, postcardSummary} = i18n;
+  let theme = platform.storage.get(themeKey) || 'midnight';
+  const muteKey = 'spellbistro-v0.1-muted';
+  const storedLang = platform.storage.get(i18n.STORAGE_KEY);
+  let lang = ['zh-TW', 'en'].includes(storedLang) ? storedLang : i18n.detect(navigator);
+  let muted = platform.storage.get(muteKey) === 'yes';
+  let adMuted = false, context, masterGain, selected = null, modal = null, pointer = null;
+  let overrideNow = null, toastTimer, toastMessage, modalStamp, orderStamp;
+  const now = () => typeof overrideNow === 'function' ? overrideNow() : overrideNow ?? Date.now();
+  let state, hintPair = null, idleMs = 5000;
+  let lastInteraction = performance.now();
+  let crestChapter, inspectorIconStamp;
+  try {
+    const saved = platform.storage.get(saveKey) ?? platform.storage.get('spellbistro-v0.2-save') ??
+      platform.storage.get('spellbistro-v0.1-save');
+    state = saved ? logic.restore(saved, now()) : logic.create(now(), now());
+  } catch {
+    state = logic.create(now(), now());
+  }
+  let reportedDiscoveries = logic.discoveredCount(state);
+  const t = (key, vars) => i18n.t(lang, key, vars);
+  const dish = item => i18n.dishName(lang, item);
+  const level = item => t('level', {level: item.level});
+  const seconds = ms => t('seconds', {seconds: Math.max(0, Math.ceil(ms / 1000))});
+  const remaining = expires => seconds(expires - (state.pausedAt ?? now()));
+  const text = (id, value) => { if ($(id).textContent !== String(value)) $(id).textContent = value; };
+  const save = () => platform.storage.set(saveKey, logic.serialize(state));
+  const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const button = (name, action, style = '', disabled = false) => `<button type="button" data-action="${action}" class="${style}" ${disabled ? 'disabled' : ''}>${esc(name)}</button>`;
+  const cells = Array.from({length: 42}, (_, index) => {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.dataset.cell = index;
+    $('board').append(cell);
+    return cell;
+  });
+
+  function fit() {
+    const {clientWidth: width, clientHeight: height} = $('board-wrap');
+    const gap = height < 310 ? 2 : 5;
+    const cell = Math.max(1, Math.min(82, Math.floor((width - 22 - 5 * gap) / 6), Math.floor((height - 22 - 6 * gap) / 7)));
+    document.documentElement.style.setProperty('--cell', cell + 'px');
+    document.documentElement.style.setProperty('--gap', gap + 'px');
+  }
+  new ResizeObserver(fit).observe($('board-wrap'));
+
+  function renderBoard() {
+    const guided = !modal && !adMuted ? logic.ftueTarget(state) : -1;
+    cells.forEach((cell, index) => {
+      const item = state.board[index];
+      const id = logic.FACILITIES[index];
+      const locked = id && id !== 'altar' && !logic.isUnlocked(state, id);
+      const hot = (state.generators[id]?.overheatUntil || 0) > now();
+      const badge = id === 'altar' ? state.charge + '%' : hot ? seconds(state.generators[id].overheatUntil - now()) : item?.level ? level(item) : '';
+      const name = id === 'altar' ? t('facility', {name: t('altar'), status: badge}) :
+        id ? (locked || hot ? t('facility', {name: t('gen.' + id), status: locked ? t('locked') : t('overheated') + ' · ' + badge}) : t('gen.' + id)) :
+        item ? (item.sealed ? t('sealedName', {dish: dish(item)}) : dish(item)) + ' · ' + badge : t('empty', {number: index + 1});
+      const stamp = JSON.stringify([item, id === 'altar' && state.charge, locked, hot, badge]);
+      if (cell.dataset.stamp !== stamp) {
+        cell.dataset.stamp = stamp;
+        const icon = id === 'altar' ? art.altar(state.charge) : id ? art.generator(id, locked, hot) : item ? art.dish(item) : '';
+        cell.innerHTML = icon + (badge ? `<span class="badge">${esc(badge)}</span>` : '');
+      }
+      cell.className = ['cell', id && 'facility', id === 'altar' && 'altar', locked && 'locked',
+        !item && !id && 'empty', item?.sealed && 'sealed', selected === index && 'selected',
+        pointer?.dragging && pointer.from === index && 'held', index === guided && 'ftue-pulse', hintPair?.includes(index) && 'hint-pulse'].filter(Boolean).join(' ');
+      cell.setAttribute('aria-label', name);
+      cell.title = name;
+      cell.setAttribute('aria-pressed', String(selected === index || (id === 'altar' && state.charge === 100)));
+    });
+  }
+  function renderOrders() {
+    const orders = logic.SLOTS.map(slot => {
+      const order = state.orders[slot];
+      return {slot, order, stock: logic.readiness(state, order), timer: order.expiresAt ? remaining(order.expiresAt) : ''};
+    });
+    const stamp = JSON.stringify([lang, orders]);
+    if (stamp === orderStamp) return;
+    orderStamp = stamp;
+    $('orders').innerHTML = orders.map(({slot, order, stock, timer}) => `
+      <article class="order" data-order="${slot}" data-kind="${order.kind}">
+        <div class="order-icon">${art.dish(order)}</div>
+        <div class="order-meta">
+          <div class="order-type">${esc(t(order.kind))} · ◉${fmt(order.reward)}${timer ? '<br><span class="craving-timer">' + esc(timer) + '</span>' : ''}</div>
+          <strong class="order-name">${esc(dish(order))} <small>${esc(level(order))}</small></strong>
+          <span class="order-status ${stock.ready ? 'ready' : ''}">${esc(t(stock.ready ? 'ready' : stock.infusable ? 'infusable' : 'waiting'))}</span>
+        </div>
+        <div class="order-actions">${button(t('deliver'), 'deliver-' + slot, stock.ready ? 'primary' : '', !stock.ready)}
+          ${timer ? button(t('skip'), 'skip') : ''}</div>
+      </article>`).join('');
+  }
+  async function postcardCanvas() {
+    const css = getComputedStyle(document.documentElement);
+    const color = name => css.getPropertyValue('--' + name).trim();
+    const board = state.board.map((item, index) => {
+      const facility = logic.FACILITIES[index];
+      const icon = facility === 'altar' ? art.altar(state.charge) :
+        facility ? (logic.isUnlocked(state, facility) ? art.generator(facility) : '') :
+        item ? art.dish(item) : '';
+      return `<g transform="translate(${261 + index % 6 * 64} ${93 + Math.floor(index / 6) * 64})">
+        <rect width="58" height="58" rx="10" fill="${color(item?.sealed ? 'seal-bottom' : 'cell-bottom')}"
+          stroke="${color(item?.sealed ? 'seal-edge' : 'cell-edge')}"/>
+        ${icon.replace('<svg ', '<svg x="3" y="3" width="52" height="52" ')}</g>`;
+    }).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+      <defs><radialGradient id="postcard-sky"><stop stop-color="${color('sky-warm')}"/>
+        <stop offset="1" stop-color="${color('page')}"/></radialGradient></defs>
+      <rect width="900" height="620" fill="url(#postcard-sky)"/>
+      <rect x="18" y="18" width="864" height="584" rx="28" fill="none" stroke="${color('chapter-border')}" stroke-width="2"/>
+      <g fill="none" stroke="${color('chapter-border')}" opacity=".28">
+        <circle cx="450" cy="312" r="258"/><circle cx="450" cy="312" r="242"/>
+        <path d="M450 55 674 442H226ZM450 569 226 182h448Z"/>
+      </g>
+      ${board}
+      <rect x="62" y="552" width="776" height="38" rx="19" fill="${color('panel-bottom')}"/>
+      <g fill="${color('gold')}" text-anchor="middle"
+        font-family="'Noto Serif TC','PingFang TC','Noto Sans TC','Microsoft JhengHei',Georgia,serif">
+        <text x="450" y="71" font-size="38" font-weight="bold">${esc(t('title'))}</text>
+        <text x="450" y="577" font-size="19">${esc(postcardSummary(state, lang))}</text>
+      </g>
+    </svg>`;
+    const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'}));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 620;
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return canvas;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  async function copyCard() {
+    const summary = $('share-summary');
+    try {
+      try {
+        await navigator.clipboard.writeText(summary.value);
+      } catch {
+        summary.select();
+        if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+      }
+      toast('copied');
+    } catch {
+      toast('cardFailed');
+    }
+  }
+  async function downloadCard() {
+    try {
+      const canvas = await postcardCanvas();
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('PNG unavailable');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'spellbistro-postcard.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      toast('cardFailed');
+    }
+  }
+  function renderModal() {
+    const dialog = $('modal');
+    dialog.hidden = !modal;
+    const isAlmanac = modal?.type === 'almanac';
+    const panel = dialog.querySelector('.dialog');
+    panel.id = isAlmanac ? 'almanac-modal' : modal?.type === 'share' ? 'share-modal' : '';
+    const stamp = JSON.stringify([lang, modal, theme, isAlmanac && state.discovered]);
+    if (!modal) {
+      modalStamp = null;
+      return;
+    }
+    if (stamp === modalStamp) return;
+    modalStamp = stamp;
+    let heading, content, choices = '', actions;
+    const cancel = button(t('cancel'), 'cancel');
+    if (isAlmanac) {
+      heading = t('almanacTitle', {count: logic.discoveredCount(state)});
+      choices = logic.CHAINS.map(chain => `<section class="recipe-row"><h3>${esc(t('chain.' + chain))}</h3>${
+        Array.from({length: 6}, (_, index) => {
+          const level = index + 1;
+          const known = state.discovered.includes(chain + ':' + level);
+          const name = known ? dish({chain, level}) : t('unknownDish');
+          return `<div class="recipe" title="${esc(name)}">${art.dishSvg(chain, level, {silhouette: !known})}<span>${esc(name)}</span></div>`;
+        }).join('')
+      }</section>`).join('');
+      actions = button(t('shareCard'), 'share-card') + button(t('newBistro'), 'new-bistro') + button(t('close'), 'cancel', 'primary');
+    } else if (modal.type === 'theme') {
+      heading = t('themes');
+      choices = '<div class="theme-list">' + logic.THEMES.map(id => {
+        const allowed = logic.themeUnlocked(state, id);
+        const hint = id === 'starlight' ? {count: 10, chapter: 2} : {count: 20, chapter: 4};
+        return `<button type="button" data-action="theme-${id}" aria-pressed="${theme === id}" ${allowed ? '' : 'disabled'}>
+          ${esc(t('theme.' + id))}${allowed ? '' : '<small>' + esc(t('themeUnlock', hint)) + '</small>'}</button>`;
+      }).join('') + '</div>';
+      actions = button(t('close'), 'cancel');
+    } else if (modal.type === 'share') {
+      heading = t('shareCard');
+      choices = `<textarea id="share-summary" aria-label="${esc(heading)}" readonly>${esc(postcardSummary(state, lang))}</textarea>`;
+      actions = button(t('close'), 'almanac') + button(t('copyCard'), 'copy-card') +
+        button(t('downloadCard'), 'download-card', 'primary');
+    } else if (modal.type === 'reset') {
+      heading = t('newBistro');
+      content = t('newBistroDetails');
+      actions = button(t('cancel'), 'almanac') + button(t('confirm'), 'reset', 'primary');
+    } else if (modal.type === 'infusion') {
+      heading = t('infusionTitle');
+      content = dish({...modal.preview, flavor: modal.flavor});
+      choices = `<div class="flavors">${logic.FLAVORS.map(flavor => `<button type="button" data-action="flavor-${flavor}" aria-pressed="${flavor === modal.flavor}">${art.flavor(flavor)}${esc(t(flavor))}</button>`).join('')}</div>
+        <p>${esc(t('infusionDetails', {reward: fmt(modal.preview.rewardIfMagic), cost: modal.preview.chargeCost}))}</p>`;
+      actions = cancel + button(t('confirm'), 'infuse', 'primary');
+    } else if (modal.type === 'sell') {
+      heading = t('sellTitle');
+      content = t('sellDetails', {dish: t('quote', {dish: dish(modal.item)}), coins: fmt(logic.SELL[modal.item.level])});
+      actions = cancel + button(t('confirm'), 'sell-confirm', 'primary');
+    } else if (modal.type === 'chest' || modal.type === 'offline') {
+      heading = t(modal.type);
+      content = t('rewardDetails', {coins: fmt(modal.coins)});
+      actions = button(t('claim'), 'claim', 'primary') + button(t('claimDouble'), 'double');
+    } else {
+      heading = t('bubble');
+      content = t('bubbleDetails', {dish: t('quote', {dish: dish(modal.item)})});
+      actions = cancel + button(t('watch'), 'bubble-ad', 'primary');
+    }
+    panel.innerHTML = `<h2 id="dialog-title">${esc(heading)}</h2>${content ? '<p>' + esc(content) + '</p>' : ''}${choices}<div class="dialog-buttons">${actions}</div>`;
+  }
+  function render() {
+    if (!logic.themeUnlocked(state, theme)) theme = 'midnight';
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant-TW' : 'en';
+    document.title = t('title');
+    text('title', t('title'));
+    text('coin-label', t('coins')); text('coin-value', fmt(state.coins));
+    text('energy-label', t('energy')); text('energy-value', state.energy + '/100');
+    $('game').dataset.chapter = state.chapter;
+    if (crestChapter !== state.chapter) {
+      crestChapter = state.chapter;
+      $('crest').innerHTML = art.crest(state.chapter);
+    }
+    const next = logic.CHAPTERS[state.chapter];
+    const affordable = !!next && state.coins >= next.cost && !state.pendingChest;
+    text('renovate-btn', next ? t('renovate', {cost: fmt(next.cost)}) : t('complete'));
+    $('renovate-btn').disabled = !affordable;
+    $('renovate-btn').classList.toggle('affordable', affordable);
+    $('almanac-btn').setAttribute('aria-label', t('almanac'));
+    $('almanac-btn').title = t('almanac');
+    text('lang', t('lang')); $('lang').setAttribute('aria-label', t('langLabel'));
+    text('mute', muted ? t('unmute') : t('mute'));
+    $('mute').setAttribute('aria-pressed', String(muted));
+    $('board').setAttribute('aria-label', t('board'));
+    text('orders-label', t('orders'));
+    text('altar-title', t('altar') + ' · ' + state.charge + '%');
+    $('altar-bar').style.width = state.charge + '%';
+    text('altar-status', t(state.charge === 100 ? 'altarReady' : 'altarHint'));
+    text('streak-status', state.streak && state.lastFlavor ? t('streakOn', {flavor: t(state.lastFlavor)}) : t('streakHint'));
+    text('reno-title', t('chapter.' + state.chapter));
+    text('reno-next', next ? t('renoNext', {name: t('chapter.' + (state.chapter + 1)), unlock: t('unlock.' + (state.chapter + 1))}) : t('complete'));
+    const progress = next ? Math.min(100, Math.round(state.coins / next.cost * 100)) : 100;
+    $('reno-bar').style.width = progress + '%';
+    $('reno-progress').setAttribute('aria-label', t('renoTitle'));
+    $('reno-progress').setAttribute('aria-valuenow', progress);
+    $('energy-ad').hidden = !logic.canAdEnergy(state, now());
+    $('energy-ad').disabled = !!modal;
+    text('energy-ad', t('refillCompact'));
+    $('energy-ad').setAttribute('aria-label', t('energyAd'));
+    $('bubble').hidden = !state.bubble;
+    text('bubble', state.bubble ? t('bubble') + ' · ' + remaining(state.bubble.expiresAt) : '');
+    $('ad-shield').querySelector('p').textContent = t('adShield');
+    renderInspector();
+    if (modal || adMuted) clearIdleHint();
+    $('board-wrap').inert = !!modal;
+    $('side').inert = !!modal;
+    $('actions').inert = !!modal;
+    $('game').inert = !!modal || adMuted;
+    $('modal').inert = adMuted;
+    if (document.hidden || modal || adMuted) platform.gameplayStop();
+    else platform.gameplayStart();
+    renderBoard(); renderOrders(); renderModal();
+    if (toastMessage) text('toast', t(...toastMessage));
+    fit();
+  }
+  function renderInspector() {
+    const item = state.board[selected];
+    const chain = logic.FACILITIES[selected];
+    const generator = state.generators[chain];
+    const movable = !!item?.level && !item.sealed;
+    const cooling = generator && generator.overheatUntil > now();
+    let label;
+    if (generator && !logic.isUnlocked(state, chain)) {
+      label = t('generatorUnlock', {chapter: logic.CHAPTERS.findIndex(entry => entry.unlock === chain) + 1});
+    } else if (cooling) {
+      label = t('generatorCooling', {seconds: Math.ceil((generator.overheatUntil - now()) / 1000)});
+    } else if (generator) {
+      label = t('generatorUses', {name: t('gen.' + chain), count: 12 - generator.count});
+    } else if (chain === 'altar') {
+      label = t('altar') + ' · ' + state.charge + '%';
+    } else if (item) {
+      label = (item.sealed ? t('sealedName', {dish: dish(item)}) : dish(item)) + ' · ' + level(item);
+    } else {
+      const ready = logic.SLOTS.some(slot => logic.readiness(state, state.orders[slot]).ready);
+      label = state.ftue < 2 && !ready ? '' : t(ready ? 'serveHint' : state.charge === 100 ? 'altarReady' :
+        state.board.some(dish => dish?.sealed) ? 'sealHint' : 'selectHint');
+    }
+    const stamp = JSON.stringify(item?.level ? item : null);
+    if (stamp !== inspectorIconStamp) {
+      inspectorIconStamp = stamp;
+      $('inspector-icon').hidden = !item?.level;
+      $('inspector-icon').innerHTML = item?.level ? art.dish(item) : '';
+    }
+    text('inspector-label', label);
+    $('quick-sell').hidden = !movable;
+    if (movable) text('quick-sell', t('sell', {coins: fmt(logic.SELL[item.level])}));
+    $('quick-infuse').hidden = !logic.previewInfusion(state, selected).ok;
+    text('quick-infuse', t('infuse'));
+    $('quick-cool').hidden = !cooling;
+    text('quick-cool', t('quickCool'));
+  }
+  function clearIdleHint() {
+    lastInteraction = performance.now();
+    if (!hintPair) return;
+    for (const index of hintPair) cells[index].classList.remove('hint-pulse');
+    hintPair = null;
+  }
+  function checkIdleHint(force = false) {
+    if (modal || adMuted || pointer || (state.ftue < 2 && !force) || (!force && performance.now() - lastInteraction < idleMs)) return;
+    const pair = logic.findIdlePair(state);
+    if (String(pair) === String(hintPair)) return;
+    hintPair = pair;
+    renderBoard();
+  }
+  for (const event of ['pointerdown', 'pointermove', 'pointerup', 'click', 'keydown', 'wheel']) {
+    document.addEventListener(event, clearIdleHint, {capture: true, passive: true});
+  }
+  function toast(key, vars) {
+    toastMessage = [key, vars];
+    text('toast', t(key, vars));
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; toastMessage = null; }, 1700);
+  }
+  function sound(kind) {
+    if (muted || adMuted || !$('ad-shield').hidden) return;
+    const notes = {tap:[262], spawn:[330], merge:[392,523,659], unseal:[180,440,740],
+      infuse:[523,659,784,1047], deliver:[659,880], renovate:[392,523,659,784,1047]};
+    if (!notes[kind]) return;
+    try {
+      if (!context) {
+        context = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = context.createGain();
+        masterGain.connect(context.destination);
+      }
+      if (context.state === 'suspended') context.resume().catch(() => {});
+      notes[kind].forEach((frequency, index) => {
+        const oscillator = context.createOscillator(), gain = context.createGain();
+        const start = context.currentTime + index * (kind === 'infuse' ? .014 : .045);
+        oscillator.type = kind === 'unseal' && index === 0 ? 'triangle' : 'sine';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.001, start);
+        gain.gain.exponentialRampToValueAtTime(kind === 'tap' ? .025 : .08, start + .015);
+        gain.gain.exponentialRampToValueAtTime(.001, start + .17);
+        oscillator.connect(gain).connect(masterGain);
+        oscillator.start(start); oscillator.stop(start + .18);
+      });
+    } catch { /* Gameplay does not depend on audio availability. */ }
+  }
+  function result(outcome, kind) {
+    if (!outcome.ok && outcome.reason) toast(outcome.reason);
+    if (outcome.ok) sound(kind || outcome.kind);
+    const discoveries = logic.discoveredCount(state);
+    if (discoveries > reportedDiscoveries || outcome.kind === 'craving' || kind === 'renovate' && outcome.ok) {
+      platform.happytime();
+    }
+    reportedDiscoveries = discoveries;
+    save(); render();
+    return outcome;
+  }
+  function openReward() {
+    if (state.pendingOffline) modal = {type: 'offline', coins: state.pendingOffline};
+    else if (state.pendingChest) modal = {type: 'chest', coins: state.pendingChest.coins};
+  }
+  function drop(from, to) {
+    if (to === 2) {
+      const preview = logic.previewInfusion(state, from);
+      if (preview.ok) {
+        selected = from;
+        modal = {type: 'infusion', cell: from, preview, flavor: preview.flavor};
+      }
+      result(preview);
+      return;
+    }
+    const outcome = logic.move(state, from, to, now());
+    if (outcome.ok) selected = to;
+    result(outcome);
+  }
+  function tap(index) {
+    if (modal || adMuted) return;
+    const id = logic.FACILITIES[index];
+    if (id === 'altar') {
+      if (state.board[selected]?.level) drop(selected, index);
+      else { selected = index; sound('tap'); render(); }
+    } else if (id) {
+      selected = index;
+      if (logic.isUnlocked(state, id) && state.generators[id].overheatUntil <= now()) {
+        result(logic.spawn(state, id, now()));
+      } else { sound('tap'); render(); }
+    } else {
+      const source = state.board[selected], target = state.board[index];
+      const related = source && target && !source.flavor && !target.flavor &&
+        source.chain === target.chain && source.level === target.level && source.level < 6;
+      if (selected !== index && source?.level && !source.sealed && (!target || related)) {
+        drop(selected, index);
+      } else {
+        selected = selected === index || !target ? null : index;
+        sound('tap');
+        render();
+      }
+    }
+  }
+  const board = $('board');
+  board.addEventListener('pointerdown', event => {
+    const cell = event.target.closest('[data-cell]');
+    if (!cell || event.button !== 0 || pointer || modal || adMuted) return;
+    const from = Number(cell.dataset.cell);
+    pointer = {id: event.pointerId, from, x: event.clientX, y: event.clientY, dragging: false};
+    board.setPointerCapture(event.pointerId);
+  });
+  board.addEventListener('pointermove', event => {
+    if (pointer?.id !== event.pointerId) return;
+    const item = state.board[pointer.from];
+    if (!item?.level || item.sealed) return;
+    if (!pointer.dragging && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 6) {
+      pointer.dragging = true;
+      $('ghost').innerHTML = art.dish(item);
+      $('ghost').hidden = false;
+      renderBoard();
+    }
+    $('ghost').style.left = event.clientX + 'px';
+    $('ghost').style.top = event.clientY + 'px';
+  });
+  function endPointer(event) {
+    if (pointer?.id !== event.pointerId) return;
+    const {from, dragging} = pointer;
+    pointer = null;
+    $('ghost').hidden = true;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cell]');
+    if (event.type !== 'pointercancel' && target) {
+      const to = Number(target.dataset.cell);
+      if (dragging && to !== from) drop(from, to);
+      else if (!dragging && to === from) tap(from);
+    }
+    renderBoard();
+  }
+  board.addEventListener('pointerup', endPointer);
+  board.addEventListener('pointercancel', endPointer);
+  board.addEventListener('click', event => {
+    const cell = event.target.closest('[data-cell]');
+    if (cell && event.detail === 0) tap(Number(cell.dataset.cell));
+  });
+  function setLang(value) {
+    if (!['zh-TW', 'en'].includes(value)) return;
+    lang = value;
+    platform.storage.set(i18n.STORAGE_KEY, lang);
+    render();
+  }
+  $('lang').onclick = () => setLang(lang === 'zh-TW' ? 'en' : 'zh-TW');
+  $('mute').onclick = () => {
+    muted = !muted;
+    if (muted) context?.suspend().catch(() => {});
+    platform.storage.set(muteKey, muted ? 'yes' : 'no');
+    render();
+  };
+  async function rewarded(placement, action) {
+    if (platform.isAdPlaying()) return;
+    if (await platform.showRewarded(placement)) action();
+    else toast('adFailed');
+    render();
+  }
+  platform.onAd(active => {
+    adMuted = active;
+    $('ad-shield').hidden = !active;
+    $('game').dataset.adMuted = String(active);
+    if (masterGain) masterGain.gain.value = active ? 0 : 1;
+    if (active) {
+      pointer = null;
+      $('ghost').hidden = true;
+      context?.suspend().catch(() => {});
+      logic.pauseTimers(state, now());
+    } else {
+      if (!muted) context?.resume().catch(() => {});
+      logic.resumeTimers(state, now());
+      save();
+    }
+    render();
+  });
+  function setTheme(id) {
+    if (!logic.themeUnlocked(state, id)) return false;
+    theme = id;
+    platform.storage.set(themeKey, theme);
+    render();
+    return true;
+  }
+  $('theme-btn').onclick = () => {
+    if (modal || adMuted) return;
+    modal = {type: 'theme'};
+    render();
+  };
+  $('almanac-btn').onclick = () => {
+    if (modal) return;
+    modal = {type: 'almanac'};
+    render();
+  };
+  $('energy-ad').onclick = () => rewarded('energy', () => result(logic.adEnergy(state, now())));
+  $('bubble').onclick = () => {
+    if (state.bubble) modal = {type: 'bubble', item: {...state.bubble}};
+    render();
+  };
+  $('renovate-btn').onclick = () => {
+    if (modal) return;
+    const outcome = logic.renovate(state);
+    if (outcome.ok) openReward();
+    result(outcome, 'renovate');
+  };
+  function sell(confirmed) {
+    const outcome = logic.sell(state, selected, {confirmed});
+    if (outcome.needsConfirm) modal = {type: 'sell', item: state.board[selected]};
+    if (outcome.ok) { selected = null; modal = null; }
+    result(outcome);
+  }
+  $('quick-sell').onclick = () => sell(false);
+  $('quick-infuse').onclick = () => drop(selected, 2);
+  $('quick-cool').onclick = () => {
+    const chain = logic.FACILITIES[selected];
+    rewarded('cooldown-' + chain, () => result(logic.adCooldown(state, chain, now())));
+  };
+  $('orders').onclick = event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (modal || !action) return;
+    if (action === 'skip') { result(logic.skipCraving(state)); return; }
+    const outcome = logic.deliver(state, action.slice('deliver-'.length), now());
+    if (outcome.ok) {
+      if (!state.board[selected]) selected = null;
+      toast(outcome.bonus ? 'bonus' : 'delivered', {coins: fmt(outcome.bonus || outcome.coins)});
+    }
+    result(outcome, 'deliver');
+  };
+  function claim(doubled) {
+    const outcome = (modal.type === 'chest' ? logic.claimChest : logic.claimOffline)(state, doubled);
+    modal = null;
+    openReward();
+    result(outcome);
+  }
+  $('modal').onclick = event => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (!modal || !action || adMuted) return;
+    if (action.startsWith('theme-')) {
+      if (setTheme(action.slice(6))) modal = null;
+    } else if (action === 'share-card') modal = {type: 'share'};
+    else if (action === 'copy-card') void copyCard();
+    else if (action === 'download-card') void downloadCard();
+    else if (action.startsWith('flavor-')) modal.flavor = action.slice(7);
+    else if (action === 'cancel') modal = null;
+    else if (action === 'new-bistro') modal = {type: 'reset'};
+    else if (action === 'almanac') modal = {type: 'almanac'};
+    else if (action === 'reset') {
+      state = logic.create(now(), now());
+      reportedDiscoveries = logic.discoveredCount(state);
+      selected = null;
+      modal = null;
+      save();
+    } else if (action === 'infuse') {
+      const outcome = logic.confirmInfusion(state, modal.cell, modal.flavor);
+      if (outcome.ok) modal = null;
+      result(outcome, 'infuse');
+    } else if (action === 'sell-confirm') sell(true);
+    else if (action === 'claim') claim(false);
+    else if (action === 'double') rewarded(modal.type, () => claim(true));
+    else if (action === 'bubble-ad') rewarded('bubble', () => {
+      const outcome = logic.claimBubble(state, now());
+      if (outcome.ok || !state.bubble) modal = null;
+      result(outcome);
+    });
+    render();
+  };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && modal && !adMuted && !['chest', 'offline'].includes(modal.type)) {
+      modal = null; render();
+    }
+  });
+  let lastSave = now();
+  const timer = setInterval(() => {
+    logic.tick(state, now());
+    if (now() - lastSave >= 5000) { save(); lastSave = now(); }
+    render();
+    checkIdleHint();
+  }, 250);
+  document.addEventListener('visibilitychange', render);
+  window.addEventListener('pagehide', () => { platform.gameplayStop(); logic.tick(state, now()); save(); });
+  window.addEventListener('pageshow', render);
+  
+  platform.init();
+  openReward();
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
