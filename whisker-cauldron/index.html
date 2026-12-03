@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Whisker Cauldron</title>
+<title></title>
 <style>
 :root{color-scheme:dark;--cream:#f9e6bc;--muted:#cbb19b;--gold:#f5bf72;--line:#684943;--panel:#302121;--board:min(49dvh,78vw,410px)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 35%,#512f30,#261a20 64%,#1c151a);color:var(--cream);font:14px system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#512f30,#261a20 64%,#1c151a);color:var(--cream);font:14px system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:#432d2b;cursor:pointer}
 button:hover:not(:disabled),button:focus-visible{border-color:var(--gold);outline:none}
 button:disabled{opacity:.48;cursor:default}
 h1,h2,p{margin:0}
-h1,h2{font-family:Georgia,serif;font-weight:normal}
+h1,h2{font-family:"Noto Serif TC","Songti TC",Georgia,serif;font-weight:normal}
 h1{font-size:clamp(23px,4vw,38px);letter-spacing:-.04em}
 h2{font-size:20px}
 small{color:var(--muted)}
@@ -146,10 +146,13 @@ button{background:var(--button)}
 .upgrade{gap:7px;padding:7px;background:var(--button);border:1px solid var(--line);border-radius:9px}
 .upgrade strong,.upgrade small{display:block}
 .upgrade button{white-space:nowrap}
+html[lang="zh-Hant"] h1{letter-spacing:0}
+html[lang="zh-Hant"] .brand small{font-size:11px;letter-spacing:.12em}
+#lang,[data-lang]{white-space:nowrap;font-size:12px;padding:5px 7px;min-height:34px}
 #theme{padding:5px 7px;min-height:34px}
 .toast{top:calc(4px + env(safe-area-inset-top));bottom:auto;max-height:54px;overflow:hidden;pointer-events:auto;cursor:pointer;background:var(--panel);transition:opacity .25s}
 .toast.fading{opacity:0;pointer-events:none}
-.toast small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast span,.toast small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-guide="1"] #recruits [data-recruit=Luna],[data-guide="2"] .bubble{animation:guide-glow 1s ease-in-out 4 alternate;outline:2px solid #ffcf78}
 [data-guide="1"] #recruits [data-recruit=Luna]{animation-iteration-count:infinite}
 [data-guide="2"] .link{animation:link-glow .8s ease-in-out 4 alternate;stroke-width:3}
@@ -159,7 +162,12 @@ button{background:var(--button)}
 #ad-shield[open]{display:grid;place-items:center}
 @media(max-width:780px) {
  :root{--board:min(39dvh,79vw,420px)}
- .app{height:100dvh}
+ .balance{gap:4px;flex-shrink:0}
+ .brand{min-width:0}
+ .recruit-list button,.footer button{white-space:nowrap}
+ .tools button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .guest>div{min-width:0}
+ .app{min-height:100dvh}
  main{grid-template-columns:1fr;align-content:center;gap:7px}
  .hearth{grid-row:1;justify-self:center;gap:4px}
 }
@@ -170,26 +178,26 @@ button{background:var(--button)}
 <body>
 <div class="app">
 <header>
-  <div class="brand"><small>The midnight kitchen</small><h1>Whisker Cauldron</h1></div>
-  <div class="balance"><div><strong id="wallet"></strong><small id="income"></small></div><button id="theme" aria-label="Kitchen themes" title="Kitchen themes">◐</button><button id="mute" aria-label="Mute sound" aria-pressed="false">🔊</button></div>
+  <div class="brand"><small data-i18n="subtitle"></small><h1 data-i18n="title"></h1></div>
+  <div class="balance"><div><strong id="wallet"></strong><small id="income"></small></div><button id="lang" data-lang></button><button id="theme" data-i18n-aria="themeBtnAria">◐</button><button id="mute" aria-pressed="false">🔊</button></div>
 </header>
 <main>
-  <section class="panel recruit" aria-label="Recruit cats"><h2>Kitchen crew</h2><div id="recruits" class="recruit-list"></div></section>
-  <section class="hearth" aria-label="Magic cauldron">
+  <section class="panel recruit" data-i18n-aria="crewAria"><h2 data-i18n="crewTitle"></h2><div id="recruits" class="recruit-list"></div></section>
+  <section class="hearth" data-i18n-aria="hearthAria">
     <div class="board-meta"><span id="board-label"></span><strong id="prediction"></strong></div>
-    <div id="board" class="board" aria-label="Cat workstations"></div>
+    <div id="board" class="board" data-i18n-aria="boardAria"></div>
     <div id="upgrade" class="upgrade"></div>
   </section>
-  <section class="panel aside" aria-label="Midnight travelers and boosts">
+  <section class="panel aside" data-i18n-aria="asideAria">
     <div id="guest" class="guest"></div>
-    <div class="meter" id="meter" role="progressbar" aria-label="Magic Boil" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    <div class="meter" id="meter" role="progressbar" data-i18n-aria="meterAria" aria-valuemin="0" aria-valuemax="100"><span></span></div>
     <div id="tools" class="tools"></div>
   </section>
 </main>
 <div class="footer"><button id="book"></button><button id="expand" class="primary"></button></div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
-<dialog id="ad-shield" aria-label="Advertisement"><span>Advertisement</span></dialog>
+<dialog id="ad-shield" data-i18n-aria="adShield"><span data-i18n="adShield"></span></dialog>
 <dialog id="dialog"></dialog>
 <script>
 'use strict';
@@ -567,6 +575,374 @@ button{background:var(--button)}
 </script>
 <script>
 'use strict';
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.WhiskerI18n = factory();
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  const langs = ['en', 'zh-TW'];
+  const dict = {
+    "en": {
+      "title": "Whisker Cauldron",
+      "subtitle": "The midnight kitchen",
+      "langSwitch": "繁中",
+      "langSwitchAria": "切換為繁體中文",
+      "themeBtnAria": "Kitchen themes",
+      "muteAria": "Mute sound",
+      "unmuteAria": "Unmute sound",
+      "crewTitle": "Kitchen crew",
+      "crewAria": "Recruit cats",
+      "hearthAria": "Magic cauldron",
+      "boardAria": "Cat workstations",
+      "perSec": "{n}/s",
+      "boilTag": " · Boil ×{x}",
+      "boardLabel": "{size} × {size} · {count} links",
+      "levelShort": "Lv. {level}",
+      "resonance": "Resonance ×{mult}",
+      "grandFeast": " · Grand Feast",
+      "upgradeBtn": "Upgrade · {cost}",
+      "maxLevel": "Max level",
+      "selectCatPrompt": "Select a cat to upgrade.",
+      "emptyCellAria": "Empty workstation",
+      "lockedCellAria": "Unlock workstation for {cost} coins",
+      "catCellAria": "{name}, level {level}{tier}{feast}",
+      "cellCoordAria": "{label}, row {row}, column {col}",
+      "popBubbleAria": "Pop bubble",
+      "asideAria": "Midnight travelers and boosts",
+      "travelersTitle": "Midnight travelers",
+      "nextArrival": "Next arrival in {s}s",
+      "secondsShort": "{s}s",
+      "claimOrder": "Claim Order",
+      "served": "Served",
+      "meterAria": "Magic Boil",
+      "meterActiveTitle": "Magic Boil · {s}s",
+      "meterChargeTitle": "Magic Boil · {pct}%",
+      "rewardedTitle": "Rewarded video",
+      "bookBtn": "Recipe book · {n}/10",
+      "expandLocked": "Expand · {n}/6 recipes",
+      "expandReady": "Expand · 1,400",
+      "recipes": [
+        {
+          "name": "Moonfire Soufflé",
+          "quote": "It tastes like moonlight rising over a warm hearth."
+        },
+        {
+          "name": "Comet Crust Tart",
+          "quote": "The crust crackles like a comet skipping across the sky."
+        },
+        {
+          "name": "Hearthcap Skewers",
+          "quote": "One bite brings back the smell of rain on a campfire trail."
+        },
+        {
+          "name": "Amber Glaze Buns",
+          "quote": "The glaze keeps the warmth of the oven long after the first bite."
+        },
+        {
+          "name": "Starlit Dew Jelly",
+          "quote": "Each spoonful shimmers like a star caught in a drop of dew."
+        },
+        {
+          "name": "Mooncap Broth",
+          "quote": "The broth is as gentle as fog settling under the pines."
+        },
+        {
+          "name": "Mooncomb Custard",
+          "quote": "The custard melts as slowly as moonlight crossing the table."
+        },
+        {
+          "name": "Stardust Truffle Risotto",
+          "quote": "It smells like the forest just before the first stars appear."
+        },
+        {
+          "name": "Meteor Honey Brittle",
+          "quote": "The first snap sends a little shower of sweetness across my tongue."
+        },
+        {
+          "name": "Honeycap Dumplings",
+          "quote": "The filling tastes like wild honey gathered after the rain."
+        }
+      ],
+      "guests": [
+        {
+          "name": "Pip Lanternpaw",
+          "story": "Pip lights one lantern on every bridge so the next traveler can find the way."
+        },
+        {
+          "name": "Juniper Drift",
+          "story": "Juniper traded her last train ticket for a seed and planted it where the tracks ended."
+        },
+        {
+          "name": "Captain Mallow",
+          "story": "Mallow once steered a ferry by following the reflection of a single star."
+        },
+        {
+          "name": "Fig Mapwhisker",
+          "story": "Fig leaves a corner blank on every map for places that only appear after midnight."
+        },
+        {
+          "name": "Nettle Nightstep",
+          "story": "Nettle carries a silver bell for the friend who taught him how to walk through fog."
+        },
+        {
+          "name": "Clover Crumb",
+          "story": "Clover saves the last crumb of each meal to share with the birds at dawn."
+        }
+      ],
+      "themesTitle": "Kitchen themes",
+      "themeUnlockGoal": " · {goal} recipes",
+      "bookTitle": "Recipe book",
+      "hintPrefix": "Hint · {pair}",
+      "undiscovered": "Undiscovered",
+      "storiesTitle": "Traveler stories",
+      "noStories": "No stories collected yet.",
+      "shareCardBtn": "Share Kitchen Card",
+      "newKitchenBtn": "New Kitchen",
+      "closeBtn": "Close",
+      "resetTitle": "Start a new kitchen?",
+      "resetBody": "This replaces your current kitchen.",
+      "resetConfirm": "Start over",
+      "resetCancel": "Keep playing",
+      "offlineTitle": "Welcome back",
+      "offlineBody": "Your crew earned ◈ {amount} while you were away.",
+      "offlineClaim": "Claim",
+      "offlineDouble": "Double Claim",
+      "postcardTitle": "Kitchen postcard",
+      "copyBtn": "Copy text",
+      "copiedBtn": "Copied",
+      "downloadBtn": "Download PNG",
+      "postcardFilename": "whisker-cauldron-postcard.png",
+      "backBookBtn": "Recipe Book",
+      "postcardSummary": "Whisker Cauldron • Peak/s {peak} • Recipes {recipes}/10 • Traveler stories {stories}/6",
+      "postcardSvgStats": "Peak/s {peak}  ·  Recipes {recipes}/10  ·  Traveler stories {stories}/6",
+      "postcardSummaryAria": "Kitchen summary",
+      "toastOrderServed": "Order served",
+      "toastVideoUnavailable": "Video unavailable",
+      "toastOfflineReady": "Your offline earnings are ready to claim.",
+      "toastTryLater": "Please try again later.",
+      "adShield": "Advertisement",
+      "quoteWrap": "“{text}”",
+      "elements": {
+        "Ember": "Ember",
+        "Luna": "Luna",
+        "Nova": "Nova",
+        "Moss": "Moss",
+        "Honey": "Honey"
+      },
+      "tiers": {
+        "Copper": "Copper",
+        "Silver": "Silver",
+        "Gold": "Gold",
+        "Amethyst": "Amethyst",
+        "Stellar": "Stellar"
+      },
+      "ad": {
+        "boil": "Magic Boil",
+        "gift": "Guest Gift Box",
+        "hint": "Recipe Hint"
+      },
+      "theme": {
+        "midnight": "Midnight Plum",
+        "starlight": "Starlight Tea",
+        "sunlit": "Sunlit Bakery"
+      },
+      "cellTier": ", {badge}",
+      "cellFeast": ", Grand Feast ×{mult}",
+      "dishTitle": "{name} — {quote}",
+      "recipeDiscovered": "{names}  +{reward}"
+    },
+    "zh-TW": {
+      "title": "星鍋貓館",
+      "subtitle": "午夜魔法廚房",
+      "langSwitch": "EN",
+      "langSwitchAria": "Switch to English",
+      "themeBtnAria": "切換廚房主題",
+      "muteAria": "靜音",
+      "unmuteAria": "開啟音效",
+      "crewTitle": "廚房夥伴",
+      "crewAria": "招募貓咪夥伴",
+      "hearthAria": "魔法陣工坊",
+      "boardAria": "貓咪工位棋盤",
+      "perSec": "{n}/秒",
+      "boilTag": " · 沸騰 ×{x}",
+      "boardLabel": "{size} × {size} · {count} 條共鳴",
+      "levelShort": "Lv. {level}",
+      "resonance": "共鳴 ×{mult}",
+      "grandFeast": " · 大鍋盛宴",
+      "upgradeBtn": "升級 · {cost}",
+      "maxLevel": "已滿級",
+      "selectCatPrompt": "點選一隻貓咪即可升級",
+      "emptyCellAria": "空白工位",
+      "lockedCellAria": "花費 {cost} 金幣解鎖工位",
+      "catCellAria": "{name}，等級 {level}{tier}{feast}",
+      "cellCoordAria": "{label}，第 {row} 列第 {col} 行",
+      "popBubbleAria": "戳破靈感氣泡",
+      "asideAria": "午夜旅人與魔法加成",
+      "travelersTitle": "午夜旅人",
+      "nextArrival": "{s} 秒後下一位來訪",
+      "secondsShort": "{s} 秒",
+      "claimOrder": "上菜領賞",
+      "served": "已上菜",
+      "meterAria": "魔力沸騰",
+      "meterActiveTitle": "魔力沸騰 · {s} 秒",
+      "meterChargeTitle": "魔力沸騰 · {pct}%",
+      "rewardedTitle": "觀看獎勵影片",
+      "bookBtn": "食譜書 · {n}/10",
+      "expandLocked": "擴建 · {n}/6 道食譜",
+      "expandReady": "擴建 · 1,400",
+      "recipes": [
+        {
+          "name": "月火舒芙蕾",
+          "quote": "像一縷月光，在溫暖爐火上輕輕升起的滋味。"
+        },
+        {
+          "name": "彗星酥皮塔",
+          "quote": "塔皮清脆作響，宛如彗星劃過夜空的微光。"
+        },
+        {
+          "name": "爐香野菇串",
+          "quote": "咬下一口，就像聞到營火小徑上剛落過雨的草木香。"
+        },
+        {
+          "name": "琥珀蜜釉包",
+          "quote": "金黃糖釉封住了剛出爐的餘溫，越嚼越暖心。"
+        },
+        {
+          "name": "星露水晶凍",
+          "quote": "每一匙都閃著微光，像把星星收進了清晨的露珠裡。"
+        },
+        {
+          "name": "月傘清菇湯",
+          "quote": "湯頭溫潤柔和，像松林間緩緩落下的薄霧。"
+        },
+        {
+          "name": "月巢布丁",
+          "quote": "細緻綿密，在舌尖慢慢融化，像月色流過餐桌。"
+        },
+        {
+          "name": "星塵松露燉飯",
+          "quote": "散發著第一顆星亮起前，整座森林的靜謐香氣。"
+        },
+        {
+          "name": "流星蜂蜜脆糖",
+          "quote": "輕輕咬碎的瞬間，一陣細碎的甘甜在嘴裡綻開。"
+        },
+        {
+          "name": "蜜菇湯餃",
+          "quote": "內餡帶著雨後採集的野花蜜香，暖進心底。"
+        }
+      ],
+      "guests": [
+        {
+          "name": "提燈爪皮普",
+          "story": "皮普會在每座橋上點亮一盞燈，好讓下一位旅人找到回家的路。"
+        },
+        {
+          "name": "漂流貓杜松",
+          "story": "杜松拿最後一張車票換了顆種子，種在鐵軌盡頭的泥土裡。"
+        },
+        {
+          "name": "棉糖船長",
+          "story": "棉糖船長曾順著一顆星星在水面的倒影，穩穩駛過整片夜海。"
+        },
+        {
+          "name": "繪圖鬚無花果",
+          "story": "無花果總在每張地圖留下一角空白，專門留給午夜後才現身的地方。"
+        },
+        {
+          "name": "夜行貓蕁麻",
+          "story": "蕁麻隨身帶著一只銀鈴，紀念曾教會他穿越濃霧的老朋友。"
+        },
+        {
+          "name": "碎屑貓幸運草",
+          "story": "幸運草每餐都會留下一小塊麵包屑，天亮時分給窗邊的小鳥。"
+        }
+      ],
+      "themesTitle": "廚房主題",
+      "themeUnlockGoal": " · 需 {goal} 道食譜",
+      "bookTitle": "魔法食譜書",
+      "hintPrefix": "靈感提示 · {pair}",
+      "undiscovered": "尚未發現",
+      "storiesTitle": "旅人故事集",
+      "noStories": "尚未收集到旅人故事。",
+      "shareCardBtn": "分享廚房明信片",
+      "newKitchenBtn": "重開新廚房",
+      "closeBtn": "關閉",
+      "resetTitle": "要重新開張嗎？",
+      "resetBody": "這會覆蓋目前的廚房進度。",
+      "resetConfirm": "重新開始",
+      "resetCancel": "繼續經營",
+      "offlineTitle": "歡迎回來",
+      "offlineBody": "你離開期間，貓咪夥伴們共賺了 ◈ {amount}。",
+      "offlineClaim": "直接領取",
+      "offlineDouble": "雙倍領取",
+      "postcardTitle": "廚房明信片",
+      "copyBtn": "複製文字",
+      "copiedBtn": "已複製",
+      "downloadBtn": "下載明信片",
+      "postcardFilename": "星鍋貓館-廚房明信片.png",
+      "backBookBtn": "返回食譜書",
+      "postcardSummary": "星鍋貓館 • 最高秒產 {peak}/秒 • 食譜 {recipes}/10 • 旅人故事 {stories}/6",
+      "postcardSvgStats": "最高秒產 {peak}/秒  ·  食譜 {recipes}/10  ·  旅人故事 {stories}/6",
+      "postcardSummaryAria": "廚房摘要",
+      "toastOrderServed": "委託完成",
+      "toastVideoUnavailable": "影片暫時無法播放",
+      "toastOfflineReady": "你可以直接領取離線收益。",
+      "toastTryLater": "請稍後再試。",
+      "adShield": "廣告播放中",
+      "quoteWrap": "「{text}」",
+      "elements": {
+        "Ember": "暖爐",
+        "Luna": "月露",
+        "Nova": "星塵",
+        "Moss": "青苔",
+        "Honey": "蜜糖"
+      },
+      "tiers": {
+        "Copper": "赤銅",
+        "Silver": "銀輝",
+        "Gold": "流金",
+        "Amethyst": "紫晶",
+        "Stellar": "星辰"
+      },
+      "ad": {
+        "boil": "魔力沸騰",
+        "gift": "旅人禮盒",
+        "hint": "食譜靈感"
+      },
+      "theme": {
+        "midnight": "午夜梅紫",
+        "starlight": "星光茶屋",
+        "sunlit": "晨光烘焙坊"
+      },
+      "cellTier": "，{badge}",
+      "cellFeast": "，大鍋盛宴 ×{mult}",
+      "dishTitle": "{name} — {quote}",
+      "recipeDiscovered": "{names}  +{reward}"
+    }
+  };
+
+  function detectLang(languages, fallback) {
+    const first = Array.isArray(languages) && languages.find(value => typeof value === 'string' && value.trim());
+    const locale = first || fallback;
+    return typeof locale === 'string' && /^zh-(tw|hant|hk)/i.test(locale.trim()) ? 'zh-TW' : 'en';
+  }
+
+  function format(template, params = {}) {
+    return template.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(params, key) ? params[key] : token);
+  }
+
+  function t(lang, key, params) {
+    const template = key.split('.').reduce((value, part) => value[part], dict[lang] ?? dict.en);
+    return format(template, params);
+  }
+
+  const quote = (lang, text) => t(lang, 'quoteWrap', { text });
+  return { langs, dict, detectLang, t, format, quote };
+});
+
+</script>
+<script>
+'use strict';
 (function (root) {
   const colors = {
     Ember: ['#e99574','#873e3d','♨'], Luna: ['#b9b9ec','#5a5387','☾'],
@@ -698,6 +1074,45 @@ window.WhiskerPlatformAdapter = {};
   const $ = id => document.getElementById(id);
   const platform = WhiskerPlatform;
   const key = 'whisker-cauldron-v1.0';
+  const i18n = WhiskerI18n;
+  const langKey = key + '-lang';
+  let savedLang;
+  try { savedLang = platform.storage.get(langKey); } catch {}
+  let language = i18n.langs.includes(savedLang) ? savedLang : i18n.detectLang(navigator.languages, navigator.language);
+  const t = (id, params) => i18n.t(language, id, params);
+  const quote = text => i18n.quote(language, text);
+  const recipeName = index => t(`recipes.${index}.name`);
+  const recipeQuote = index => quote(t(`recipes.${index}.quote`));
+  const guestName = index => t(`guests.${index}.name`);
+  const guestStory = index => t(`guests.${index}.story`);
+  const elementName = id => t(`elements.${id}`);
+  const tierName = id => t(`tiers.${id}`);
+  const levelText = level => t('levelShort', { level });
+  const secondsText = s => t('secondsShort', { s });
+  const langButtonLabel = button => {
+    button.textContent = t('langSwitch');
+    button.title = t('langSwitchAria');
+    button.setAttribute('aria-label', button.title);
+  };
+  function renderLanguage() {
+    document.documentElement.lang = language === 'zh-TW' ? 'zh-Hant' : 'en';
+    document.title = t('title');
+    document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(node => {
+      node.setAttribute('aria-label', t(node.dataset.i18nAria));
+    });
+    $('theme').title = t('themeBtnAria');
+    langButtonLabel($('lang'));
+  }
+  function setLang(lang) {
+    if (!i18n.langs.includes(lang) || language === lang) return;
+    language = lang;
+    try { platform.storage.set(langKey, language); } catch {}
+    renderLanguage();
+    render();
+    if (dialog.open && dialogContent) renderDialog();
+    if (!$('toast').hidden) renderToast();
+  }
   const read = () => platform.storage.get(key) ?? platform.storage.get('whisker-cauldron-v0.2') ??
     platform.storage.get('whisker-cauldron-v0.1');
   let state = r.load(read(), Date.now());
@@ -739,15 +1154,36 @@ window.WhiskerPlatformAdapter = {};
       });
     } catch {}
   }
-  const adNames = { boil: 'Magic Boil', gift: 'Guest Gift Box', hint: 'Recipe Hint' };
+  const adIds = Object.keys(i18n.dict.en.ad);
   const money = units => Math.floor(units / r.UNIT).toLocaleString('en-US');
-  const perSecond = rate => rate.toFixed(2) + '/s';
+  const perSecond = rate => t('perSec', { n: rate.toFixed(2) });
   const save = () => platform.storage.set(key, r.save(state, Date.now()));
   const affordable = cost => state.balance >= cost * r.UNIT;
   const dialog = $('dialog');
-  function modal(html) {
-    dialog.innerHTML = html;
+  let dialogContent;
+  function renderDialog() {
+    const controls = 'button, textarea';
+    const focused = [...dialog.querySelectorAll(controls)].indexOf(document.activeElement);
+    const scroll = dialog.scrollTop;
+    const copyField = dialog.querySelector('textarea');
+    const copied = dialog.querySelector('[data-copy]')?.dataset.copied;
+    dialog.innerHTML = dialogContent() + '<button type="button" data-lang></button>';
+    langButtonLabel(dialog.querySelector('[data-lang]'));
+    if (copied) markCopied();
+    if (copyField) {
+      copyField.value = postcardText();
+      copyField.setAttribute('aria-label', t('postcardSummaryAria'));
+      dialog.append(copyField);
+    }
+    dialog.querySelectorAll(controls)[focused]?.focus({ preventScroll: true });
+    dialog.scrollTop = scroll;
+  }
+  function modal(content) {
+    dialogContent = content;
+    dialog.innerHTML = '';
+    renderDialog();
     if (!dialog.open) dialog.showModal();
+    else dialog.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
     gameplay();
   }
   function renderBoard() {
@@ -764,13 +1200,15 @@ window.WhiskerPlatformAdapter = {};
         const unlockable = r.canUnlockCorner(state, i);
         const feast = stations[i].multiplier > 1;
         const badge = cat ? r.tier(cat.level).badge : null;
-        const label = cat ? cat.element + ', level ' + cat.level + (badge ? ', ' + badge : '') +
-          (feast ? ', Grand Feast ×' + stations[i].multiplier : '') :
-          open ? 'Empty workstation' : 'Unlock workstation for ' + r.cornerCost(i) + ' coins';
+        const label = cat ? t('catCellAria', {
+          name: elementName(cat.element), level: cat.level,
+          tier: badge ? t('cellTier', { badge: tierName(badge) }) : '',
+          feast: feast ? t('cellFeast', { mult: stations[i].multiplier }) : ''
+        }) : open ? t('emptyCellAria') : t('lockedCellAria', { cost: r.cornerCost(i) });
         const contents = cat ? (feast ? aura : '') + avatar(cat.element) + cookware(cat.element) +
-          `<span class="level" data-tier="${badge ?? ''}">Lv. ${cat.level}</span>` :
+          `<span class="level" data-tier="${badge ?? ''}">${levelText(cat.level)}</span>` :
           open ? '·' : lock + `<span class="lock-price">${r.cornerCost(i)}</span>`;
-        markup.push(`<button class="cell ${open ? '' : 'locked'} ${unlockable ? 'unlockable' : ''} ${i === selected ? 'selected' : ''} ${i === target && projected ? 'target' : ''}" data-cell="${i}" data-tier="${badge ?? ''}" aria-label="${label}, row ${y+1}, column ${x+1}" ${!open && !unlockable ? 'disabled' : ''}>${contents}</button>`);
+        markup.push(`<button class="cell ${open ? '' : 'locked'} ${unlockable ? 'unlockable' : ''} ${i === selected ? 'selected' : ''} ${i === target && projected ? 'target' : ''}" data-cell="${i}" data-tier="${badge ?? ''}" aria-label="${t('cellCoordAria', { label, row: y + 1, col: x + 1 })}" ${!open && !unlockable ? 'disabled' : ''}>${contents}</button>`);
       }
     }
     const cellWidth = (board.clientWidth - 18 - (size - 1) * 8) / size;
@@ -784,8 +1222,8 @@ window.WhiskerPlatformAdapter = {};
     const dishes = activeLinks.map(({from,to,recipe}) => {
       const x = 9 + (center(from % 4) + center(to % 4)) / 2;
       const y = 9 + (center(Math.floor(from / 4)) + center(Math.floor(to / 4))) / 2;
-      const dish = r.recipes[recipe];
-      return `<button class="dish" data-dish="${recipe}" data-edge="${from}-${to}" aria-label="${dish.name}" title="${dish.name} — ${dish.quote}" style="left:${x}px;top:${y}px">${dishIcons[recipe]}</button>`;
+      const name = recipeName(recipe);
+      return `<button class="dish" data-dish="${recipe}" data-edge="${from}-${to}" aria-label="${name}" title="${t('dishTitle', { name, quote: recipeQuote(recipe) })}" style="left:${x}px;top:${y}px">${dishIcons[recipe]}</button>`;
     }).join('');
     const lines = (projected?.links ?? activeLinks).map(link => line(link, !!projected)).join('');
     const bubbles = state.bubbles.map((bubble, index) => {
@@ -793,7 +1231,7 @@ window.WhiskerPlatformAdapter = {};
       const offset = index > 0 && state.bubbles[0].cat === bubble.cat ? 24 : 0;
       const left = 9 + center(i % 4) + cellWidth / 2 - 26 - offset;
       const top = 9 + center(Math.floor(i / 4)) - cellWidth / 2 + 4;
-      return `<button class="bubble" data-bubble="${bubble.id}" aria-label="Pop bubble" style="left:${left}px;top:${top}px"></button>`;
+      return `<button class="bubble" data-bubble="${bubble.id}" aria-label="${t('popBubbleAria')}" style="left:${left}px;top:${top}px"></button>`;
     }).join('');
     const html = watermark + dust + markup.join('') + '<svg class="resonance" aria-hidden="true">' + lines + '</svg>' + (projected ? '' : dishes + bubbles);
     if (board.dataset.markup !== html) {
@@ -805,9 +1243,9 @@ window.WhiskerPlatformAdapter = {};
       board.dataset.markup = html;
       if (selector) board.querySelector(selector)?.focus({preventScroll:true});
     }
-    $('board-label').textContent = size + ' × ' + size + ' · ' + (projected?.links ?? activeLinks).length + ' links';
+    $('board-label').textContent = t('boardLabel', { size, count: (projected?.links ?? activeLinks).length });
     const delta = projected?.liveDelta ?? 0;
-    $('prediction').textContent = projected ? (delta < 0 ? '−' : '+') + Math.abs(delta).toFixed(1) + '/s' : '';
+    $('prediction').textContent = projected ? t('perSec', { n: (delta < 0 ? '−' : '+') + Math.abs(delta).toFixed(1) }) : '';
     $('prediction').classList.toggle('negative', delta < 0);
   }
   function render() {
@@ -816,46 +1254,56 @@ window.WhiskerPlatformAdapter = {};
     document.documentElement.dataset.guide = state.guidance === 2 ? '' : state.guidance + 1;
     $('board').classList.toggle('boiling', active);
     $('wallet').textContent = '◈ ' + money(state.balance);
-    $('income').textContent = perSecond(normal * r.boilFactor(state)) + (active ? ' · Boil ×' + r.boilFactor(state) : '');
+    $('income').textContent = perSecond(normal * r.boilFactor(state)) + (active ? t('boilTag', { x: r.boilFactor(state) }) : '');
     $('mute').textContent = muted ? '🔇' : '🔊';
+    $('mute').setAttribute('aria-label', t(muted ? 'unmuteAria' : 'muteAria'));
     $('mute').setAttribute('aria-pressed', String(muted));
     renderBoard();
     const hasRoom = state.board.some((cat, i) => !cat && r.isOpen(state, i));
     $('recruits').innerHTML = Object.keys(r.cats).map(element => {
       const cost = r.recruitCost(state, element);
-      return `<button data-recruit="${element}" ${hasRoom && affordable(cost) ? '' : 'disabled'}><span class="swatch" style="--tint:${colors[element][0]}">${colors[element][2]}</span>${element}<b>${cost.toLocaleString('en-US')}</b></button>`;
+      return `<button data-recruit="${element}" ${hasRoom && affordable(cost) ? '' : 'disabled'}><span class="swatch" style="--tint:${colors[element][0]}">${colors[element][2]}</span>${elementName(element)}<b>${cost.toLocaleString('en-US')}</b></button>`;
     }).join('');
     const cat = state.board[selected], cost = r.upgradeCost(cat);
     const station = cat ? r.station(state, selected) : null;
-    $('upgrade').innerHTML = cat ? `<div><strong>${cat.element} · Lv. ${cat.level}${r.tier(cat.level).badge ? ' · ' + r.tier(cat.level).badge : ''}</strong><small>${perSecond(station.rate)} · Resonance ×${station.multiplier}${station.multiplier > 1 ? ' · Grand Feast' : ''}</small></div><button id="level-up" class="primary" ${affordable(cost) ? '' : 'disabled'}>${Number.isFinite(cost) ? 'Upgrade · ' + cost.toLocaleString('en-US') : 'Max level'}</button>` :
-      '<span>Select a cat to upgrade.</span>';
+    const badge = cat && r.tier(cat.level).badge;
+    $('upgrade').innerHTML = cat ? `<div><strong>${elementName(cat.element)} · ${levelText(cat.level)}${badge ? ' · ' + tierName(badge) : ''}</strong><small>${perSecond(station.rate)} · ${t('resonance', { mult: station.multiplier })}${station.multiplier > 1 ? t('grandFeast') : ''}</small></div><button id="level-up" class="primary" ${affordable(cost) ? '' : 'disabled'}>${Number.isFinite(cost) ? t('upgradeBtn', { cost: cost.toLocaleString('en-US') }) : t('maxLevel')}</button>` :
+      `<span>${t('selectCatPrompt')}</span>`;
     const o = state.order;
     const recipeReady = r.claimable(state);
     $('guest').classList.toggle('awaiting', !!o && !o.claimed && !recipeReady);
     $('guest').classList.toggle('ready', recipeReady);
     const icons = o ? r.recipes[o.recipe].pair.map(element =>
-      `<span class="order-element" role="img" aria-label="${element}" title="${element}" style="--tint:${colors[element][0]}">${colors[element][2]}</span>`).join('') : '';
-    $('guest').innerHTML = o ? `<div><h2>${r.guests[o.guest][0]}</h2><p>${r.recipes[o.recipe].name}<span class="order-elements">${icons}</span> · ${o.until-state.time}s</p></div><button id="order" class="primary" ${r.claimable(state) ? '' : 'disabled'}>${o.claimed ? 'Served' : 'Claim Order'}</button>` :
-      `<div><h2>Midnight travelers</h2><p>Next arrival in ${45-state.time%45}s</p></div>`;
+      `<span class="order-element" role="img" aria-label="${elementName(element)}" title="${elementName(element)}" style="--tint:${colors[element][0]}">${colors[element][2]}</span>`).join('') : '';
+    $('guest').innerHTML = o ? `<div><h2>${guestName(o.guest)}</h2><p>${recipeName(o.recipe)}<span class="order-elements">${icons}</span> · ${secondsText(o.until - state.time)}</p></div><button id="order" class="primary" ${r.claimable(state) ? '' : 'disabled'}>${t(o.claimed ? 'served' : 'claimOrder')}</button>` :
+      `<div><h2>${t('travelersTitle')}</h2><p>${t('nextArrival', { s: 45 - state.time % 45 })}</p></div>`;
     $('meter').setAttribute('aria-valuenow', state.charge);
-    $('meter').title = active ? 'Magic Boil · ' + (state.boilUntil - state.time) + 's' : 'Magic Boil · ' + state.charge + '%';
+    $('meter').title = active ? t('meterActiveTitle', { s: state.boilUntil - state.time }) : t('meterChargeTitle', { pct: state.charge });
     $('meter').firstElementChild.style.width = (active ? (state.boilUntil-state.time)/r.boilDuration(state)*100 : state.charge) + '%';
-    $('tools').innerHTML = Object.entries(adNames).map(([id,name]) => {
+    $('tools').innerHTML = adIds.map(id => {
       const remaining = state.ready[id] - state.time;
-      return `<button data-ad="${id}" title="Rewarded video" ${r.adAvailable(state,id) ? '' : 'disabled'}>${name}${remaining > 0 ? ' · ' + remaining + 's' : ''}</button>`;
+      return `<button data-ad="${id}" title="${t('rewardedTitle')}" ${r.adAvailable(state,id) ? '' : 'disabled'}>${t('ad.' + id)}${remaining > 0 ? ' · ' + secondsText(remaining) : ''}</button>`;
     }).join('');
-    $('book').textContent = 'Recipe book · ' + state.discovered.length + '/10';
+    $('book').textContent = t('bookBtn', { n: state.discovered.length });
     $('expand').disabled = !r.canExpand(state);
     $('expand').hidden = state.stage !== 4;
     $('expand').textContent = state.discovered.length < 6 ?
-      `Expand · ${state.discovered.length}/6 recipes` : 'Expand · 1,400';
+      t('expandLocked', { n: state.discovered.length }) : t('expandReady');
   }
-  function notice(title, message) {
+  let toastContent;
+  function renderToast() {
+    const [title, message] = toastContent();
     const toast = $('toast');
-    toast.replaceChildren(document.createTextNode(title));
+    const heading = document.createElement('span');
+    heading.textContent = title;
     const detail = document.createElement('small');
     detail.textContent = message;
-    toast.append(detail);
+    toast.replaceChildren(heading, detail);
+  }
+  function notice(content) {
+    toastContent = content;
+    renderToast();
+    const toast = $('toast');
     toast.hidden = false;
     toast.classList.remove('fading');
     clearTimeout(toastTimer);
@@ -868,14 +1316,19 @@ window.WhiskerPlatformAdapter = {};
     const prior = new Set(state.discovered);
     const priorStage = state.stage;
     const value = fn();
-    const fresh = state.discovered.filter(i => !prior.has(i)).map(i => r.recipes[i]);
+    const fresh = state.discovered.filter(i => !prior.has(i));
     fresh.forEach(() => platform.happytime());
     if ((fresh.length && state.discovered.length === 10) || (priorStage !== 5 && state.stage === 5)) platform.happytime();
     if (fresh.length) sound('recipe');
     else if (value && cue) sound(cue);
     else if (value && r.links(state).some(link => !priorLinks.has(JSON.stringify(link)))) sound('link');
-    if (fresh.length) notice(fresh.map(recipe => recipe.name).join(' · ') + '  +' + fresh.reduce((sum, recipe) => sum + recipe.reward, 0),
-      '“' + fresh.at(-1).quote + '”');
+    if (fresh.length) notice(() => [
+      t('recipeDiscovered', {
+        names: fresh.map(recipeName).join(' · '),
+        reward: fresh.reduce((sum, i) => sum + r.recipes[i].reward, 0)
+      }),
+      recipeQuote(fresh.at(-1))
+    ]);
     save();
     render();
     return value;
@@ -932,51 +1385,73 @@ window.WhiskerPlatformAdapter = {};
     if (!adPaused && e.detail === 0 && e.target.closest('[data-cell]')) tap(Number(e.target.closest('[data-cell]').dataset.cell));
   });
   function openBook() {
-    modal('<h2>Recipe book</h2><ol>' + r.recipes.map((recipe,i) => {
-      if (state.discovered.includes(i)) return '<li><strong>' + recipe.name + '</strong><br><small>' + recipe.pair.join(' + ') + ' · “' + recipe.quote + '”</small></li>';
-      return '<li>' + (state.hints.includes(i) ? 'Hint · ' + recipe.pair.join(' + ') : 'Undiscovered') + '</li>';
-    }).join('') + '</ol><h2>Traveler stories</h2>' + (state.stories.length ? state.stories.map(i => '<p><strong>' + r.guests[i][0] + '</strong><br><small>' + r.guests[i][1] + '</small></p>').join('') : '<p>No stories collected yet.</p>') + '<button data-share>Share Kitchen Card</button><button data-reset>New Kitchen</button><button data-close>Close</button>');
+    modal(() => {
+      const recipes = r.recipes.map((recipe, i) => {
+        const pair = recipe.pair.map(elementName).join(' + ');
+        if (state.discovered.includes(i)) {
+          return `<li><strong>${recipeName(i)}</strong><br><small>${pair} · ${recipeQuote(i)}</small></li>`;
+        }
+        return `<li>${state.hints.includes(i) ? t('hintPrefix', { pair }) : t('undiscovered')}</li>`;
+      }).join('');
+      const stories = state.stories.length ? state.stories.map(i =>
+        `<p><strong>${guestName(i)}</strong><br><small>${guestStory(i)}</small></p>`).join('') :
+        `<p>${t('noStories')}</p>`;
+      return `<h2>${t('bookTitle')}</h2><ol>${recipes}</ol><h2>${t('storiesTitle')}</h2>${stories}
+        <button data-share>${t('shareCardBtn')}</button><button data-reset>${t('newKitchenBtn')}</button><button data-close>${t('closeBtn')}</button>`;
+    });
   }
   function offlineModal() {
     if (!state.offline || state.offline.claimed) return;
-    modal('<h2>Welcome back</h2><p>Your crew earned ◈ ' + money(state.offline.amount) +
-      ' while you were away.</p><button data-offline="single">Claim</button><button class="primary" data-offline="double">Double Claim</button>');
+    modal(() => `<h2>${t('offlineTitle')}</h2><p>${t('offlineBody', { amount: money(state.offline.amount) })}</p>
+      <button data-offline="single">${t('offlineClaim')}</button><button class="primary" data-offline="double">${t('offlineDouble')}</button>`);
   }
   async function reward(type) {
     const token = action(() => r.startAd(state, type));
     if (token === null) return;
     const success = await platform.showRewarded();
-    if (!action(() => r.finishAd(state, token, success))) notice('Video unavailable', 'Please try again later.');
+    if (!action(() => r.finishAd(state, token, success))) notice(() => [t('toastVideoUnavailable'), t('toastTryLater')]);
   }
   function openThemes() {
-    modal('<h2>Kitchen themes</h2>' + Object.entries(r.themes).map(([id,[name, goal]]) =>
-      `<p><button data-theme-choice="${id}" ${r.themeAvailable(state,id) ? '' : 'disabled'}>${name}</button>${state.theme === id ? ' ✓' : !r.themeAvailable(state,id) ? ' · ' + goal + ' recipes' : ''}</p>`).join('') +
-      '<button data-close>Close</button>');
+    modal(() => `<h2>${t('themesTitle')}</h2>` + Object.entries(r.themes).map(([id, [, goal]]) => {
+      const available = r.themeAvailable(state, id);
+      return `<p><button data-theme-choice="${id}" ${available ? '' : 'disabled'}>${t('theme.' + id)}</button>${state.theme === id ? ' ✓' : available ? '' : t('themeUnlockGoal', { goal })}</p>`;
+    }).join('') + `<button data-close>${t('closeBtn')}</button>`);
   }
-  function openShare() {
-    modal('<h2>Kitchen postcard</h2><p id="card-summary"></p><button data-copy>Copy text</button><button data-download>Download PNG</button><button data-back>Recipe Book</button>');
-    $('card-summary').textContent = r.postcard(state).text;
+  function postcardStats() {
+    const { peak, recipes, stories } = r.postcard(state);
+    return { peak: peak.toFixed(2), recipes, stories };
+  }
+  const postcardText = () => t('postcardSummary', postcardStats());
+  function shareContent() {
+    return `<h2>${t('postcardTitle')}</h2><p id="card-summary" aria-label="${t('postcardSummaryAria')}">${postcardText()}</p>
+      <button data-copy>${t('copyBtn')}</button><button data-download>${t('downloadBtn')}</button><button data-back>${t('backBookBtn')}</button>`;
+  }
+  function markCopied() {
+    const button = dialog.querySelector('[data-copy]');
+    button.dataset.copied = 'true';
+    button.textContent = t('copiedBtn');
   }
   async function copyCard() {
-    const summary = r.postcard(state).text;
+    const summary = postcardText();
+    const copyLanguage = language;
     try {
       await navigator.clipboard.writeText(summary);
     } catch {
+      if (!dialog.open || dialogContent !== shareContent) return;
       const field = dialog.querySelector('textarea') ?? document.createElement('textarea');
-      field.value = summary;
+      field.value = copyLanguage === language ? summary : postcardText();
       dialog.append(field);
       field.select();
       let copied = false;
       try { copied = document.execCommand('copy'); } catch {}
       if (!copied) {
-        field.setAttribute('aria-label', 'Kitchen summary');
+        field.setAttribute('aria-label', t('postcardSummaryAria'));
         field.readOnly = true;
         return;
       }
       field.remove();
     }
-    const button = dialog.querySelector('[data-copy]');
-    if (button) button.textContent = 'Copied';
+    if (dialog.open && dialogContent === shareContent) markCopied();
   }
   function downloadCard() {
     const size = state.stage === 5 ? 4 : 3;
@@ -1008,15 +1483,15 @@ window.WhiskerPlatformAdapter = {};
       };
     });
     nodes.push(...cardLinks.map(link => link.line), ...cardLinks.map(link => link.dish));
-    const {peak,recipes,stories} = r.postcard(state);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620"><rect width="900" height="620" rx="32" fill="${defs.getPropertyValue('--room')}"/><rect x="15" y="15" width="870" height="590" rx="25" fill="none" stroke="#ce9f68"/><g fill="${defs.getPropertyValue('--cream')}" font-family="Georgia" text-anchor="middle"><text x="450" y="85" font-size="48">Whisker Cauldron</text>${nodes.join('')}<text x="450" y="570" font-size="24">Peak/s ${peak.toFixed(2)}  ·  Recipes ${recipes}/10  ·  Traveler stories ${stories}/6</text></g></svg>`;
+    const filename = t('postcardFilename');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xml:lang="${document.documentElement.lang}" width="900" height="620"><rect width="900" height="620" rx="32" fill="${defs.getPropertyValue('--room')}"/><rect x="15" y="15" width="870" height="590" rx="25" fill="none" stroke="#ce9f68"/><g fill="${defs.getPropertyValue('--cream')}" font-family="'Noto Serif TC','Songti TC',Georgia,'PingFang TC','Noto Sans TC','Microsoft JhengHei',serif" text-anchor="middle"><text x="450" y="85" font-size="48">${t('title')}</text>${nodes.join('')}<text x="450" y="570" font-size="24" xml:space="preserve">${t('postcardSvgStats', postcardStats())}</text></g></svg>`;
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = 900; canvas.height = 620;
       canvas.getContext('2d').drawImage(image,0,0);
       const link = document.createElement('a');
-      link.download = 'whisker-cauldron-postcard.png';
+      link.download = filename;
       link.href = canvas.toDataURL('image/png');
       link.click();
     };
@@ -1045,24 +1520,25 @@ window.WhiskerPlatformAdapter = {};
     if (!b || b.disabled || adPaused) return;
     const d = b.dataset;
     if (d.dish != null) {
-      const dish = r.recipes[Number(d.dish)];
-      notice(dish.name, dish.quote);
+      const index = Number(d.dish);
+      notice(() => [recipeName(index), recipeQuote(index)]);
     }
     if (b.id === 'mute') {
       muted = !muted;
-      $('mute').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
       platform.storage.set(key + '-muted', muted);
       if (output) output.gain.value = muted ? 0 : 1;
       render();
       if (!muted) sound('click');
     }
+    if ('lang' in d) setLang(language === 'en' ? 'zh-TW' : 'en');
     if (d.recruit) action(() => r.recruit(state,d.recruit));
     if (b.id === 'level-up') action(() => r.upgrade(state,selected), 'upgrade');
     if (b.id === 'expand') action(() => r.expand(state));
     if (b.id === 'order') action(() => {
       if (r.claimOrder(state)) {
         sound('order');
-        notice('Order served', r.guests[state.order.guest][1]);
+        const guest = state.order.guest;
+        notice(() => [t('toastOrderServed'), guestStory(guest)]);
       }
     });
     if (b.id === 'book') openBook();
@@ -1071,11 +1547,12 @@ window.WhiskerPlatformAdapter = {};
     if (d.bubble != null) action(() => r.popBubble(state, Number(d.bubble)), 'click');
     if (d.ad) reward(d.ad);
     if ('close' in d) dialog.close();
-    if ('share' in d) openShare();
+    if ('share' in d) modal(shareContent);
     if ('back' in d) openBook();
     if ('copy' in d) copyCard();
     if ('download' in d) downloadCard();
-    if ('reset' in d) modal('<h2>Start a new kitchen?</h2><p>This replaces your current kitchen.</p><button data-confirm-reset>Start over</button><button data-back>Keep playing</button>');
+    if ('reset' in d) modal(() => `<h2>${t('resetTitle')}</h2><p>${t('resetBody')}</p>
+      <button data-confirm-reset>${t('resetConfirm')}</button><button data-back>${t('resetCancel')}</button>`);
     if ('confirmReset' in d) {
       platform.showInterstitial().then(() => {
         const completedGuide = state.guidance === 2;
@@ -1089,7 +1566,7 @@ window.WhiskerPlatformAdapter = {};
     }
     if (d.offline === 'double') platform.showRewarded().then(success => {
       if (success && action(() => r.claimOffline(state, true))) dialog.close();
-      else notice('Video unavailable', 'Your offline earnings are ready to claim.');
+      else notice(() => [t('toastVideoUnavailable'), t('toastOfflineReady')]);
     });
     if (d.offline === 'single') {
       action(() => r.claimOffline(state,false));
@@ -1134,7 +1611,7 @@ window.WhiskerPlatformAdapter = {};
   addEventListener('resize', renderBoard);
   setInterval(sync, 200);
   
-  $('mute').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+  renderLanguage();
   render();
   offlineModal();
   gameplay();
