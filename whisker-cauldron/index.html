@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whisker Cauldron</title>
+<style>
+:root{color-scheme:dark;--cream:#f9e6bc;--muted:#cbb19b;--gold:#f5bf72;--line:#684943;--panel:#302121;--board:min(49dvh,78vw,410px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#512f30,#261a20 64%,#1c151a);color:var(--cream);font:14px system-ui,sans-serif}
+button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:#432d2b;cursor:pointer}
+button:hover:not(:disabled),button:focus-visible{border-color:var(--gold);outline:none}
+button:disabled{opacity:.48;cursor:default}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(23px,4vw,38px);letter-spacing:-.04em}
+h2{font-size:20px}
+small{color:var(--muted)}
+.app{height:100dvh;max-width:1060px;margin:auto;padding:clamp(10px,2.5dvh,24px) clamp(10px,3vw,32px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+header,.footer,.board-meta,.balance,.guest,.upgrade{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:1px solid var(--line);padding-bottom:9px}
+.brand small{color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:9px}
+.balance{text-align:right}
+.balance strong{font-size:clamp(20px,3vw,30px);color:var(--gold);font-variant-numeric:tabular-nums;display:block}
+main{min-height:0;display:grid;grid-template-columns:minmax(155px,1fr) auto minmax(175px,1fr);align-items:center;gap:clamp(12px,3vw,32px)}
+.panel{background:linear-gradient(150deg,#392826,#2b1e22);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 12px 28px #1b121449}
+.recruit,.aside,.hearth{display:grid;gap:8px;min-width:0}
+.recruit-list{display:grid;gap:5px}
+.recruit-list button{display:flex;align-items:center;gap:7px;padding:5px 8px;text-align:left;min-width:0}
+.recruit-list b{margin-left:auto;color:var(--gold);font-weight:600}
+.swatch{color:var(--tint)}
+.board-meta{min-height:22px;font-size:12px;color:var(--muted)}
+.board-meta strong{color:var(--gold)}
+.board{position:relative;width:var(--board);height:var(--board);display:grid;gap:8px;padding:9px;border:1px solid #a17751;border-radius:22px;background:radial-gradient(#62403b,#362528);box-shadow:inset 0 0 0 4px #281b23,0 15px 35px #170f17;touch-action:none;user-select:none}
+.cell{position:relative;min-width:0;min-height:0;padding:0;background:#3d2a2d;border-color:#75534a;touch-action:none;opacity:1!important}
+.cell.locked{background:#32252b;color:#a47f72;border:1px dashed #654947}
+.cell.selected{border-color:#ffd48a;box-shadow:inset 0 0 9px #ffb65780}
+.cell.target{background:#755347}
+.cell svg{display:block;width:74%;height:75%;margin:auto;overflow:visible;animation:breathe 3.4s ease-in-out infinite;pointer-events:none}
+.cell:nth-child(even) svg{animation-delay:-1.5s}
+.level{position:absolute;font-size:9px;bottom:4px;right:5px;color:#fbe9c9}
+.resonance{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);pointer-events:none;z-index:2;overflow:visible}
+.link{stroke:#ffda99;stroke-width:1.5;filter:drop-shadow(0 0 3px #ffaf4b);stroke-linecap:round}
+.bubble{position:absolute;top:4px;right:5px;width:17px;height:17px;border:1px solid #ffdc9e;border-radius:50%;background:#a86a4c;box-shadow:0 0 10px #ffbd71;z-index:3}
+@keyframes breathe{50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.guest{align-items:flex-start;flex-wrap:wrap;min-height:62px}
+.guest p{font-size:12px;color:var(--muted);margin-top:4px}
+.guest button,.upgrade button,.footer button,.tools button{padding:6px 9px}
+.primary{background:#80523b;border-color:#bd8955}
+.tools{display:grid;gap:5px}
+.tools button{text-align:left}
+.upgrade{min-height:31px;font-size:12px}
+.meter{height:5px;border-radius:8px;background:#291c25;overflow:hidden=
+.meter span{display:block;height:100%;background:linear-gradient(90deg,#cf7860,#ffe098)}
+.footer{font-size:12px;border-top:1px solid var(--line);padding-top:8px}
+.footer span{color:var(--muted)}
+.toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:#493029;border:1px solid #ca9265;border-radius:12px;padding:10px 13px;z-index:4;pointer-events:none;box-shadow:0 8px 24px #1c1119}
+.toast small{display:block;margin-top:4px}
+dialog{color:var(--cream);background:#352529;border:1px solid #a77958;border-radius:16px;padding:17px;width:min(420px,calc(100vw - 24px));max-height:82dvh;overflow:auto}
+dialog::backdrop{background:#140f17c9}
+dialog h2{margin-bottom:10px}
+dialog p{margin:8px 0}
+dialog button{padding:7px 10px;margin:4px 3px 0 0}
+dialog ol{padding-left:22px}
+dialog li{padding:4px 0}
+@media(max-width:780px){
+ :root{--board:min(39dvh,79vw)}
+ .app{gap:6px;padding:9px 11px}
+ main{grid-template-columns:1fr;align-content:center;gap:7px}
+ .hearth{grid-row:1;justify-self:center;gap:4px}
+ .panel{padding:7px 8px;border-radius:11px}
+ .recruit,.aside{gap:5px}
+ .recruit h2{font-size:15px}
+ .recruit-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .recruit-list button{display:grid;justify-items:center;gap:0;padding:3px 0;font-size:11px}
+ .recruit-list b{margin:0}
+ .swatch{display:none}
+ .guest{min-height:39px;align-items:center}
+ .guest h2{font-size:16px}
+ .guest p{margin-top:1px;font-size:11px}
+ .tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .tools button{text-align:center;padding:5px 1px;font-size:10px}
+ .upgrade{min-height:26px}
+ .upgrade button,.footer button{padding:4px 6px;font-size:11px}
+ .footer{padding-top:5px;font-size:10px}
+}
+
+#mute{width:36px;height:34px;padding:0}
+.cell .cat-face{position:absolute;width:61%;height:62%;top:1%;left:19.5%}
+.cell .cookware{position:absolute;width:62%;height:39%;bottom:6%;left:19%;animation:none}
+.cookware .magic{animation:simmer 2.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+.cell:nth-child(even) .magic{animation-delay:-1s}
+@keyframes simmer{50%{transform:translateY(-3px) scale(1.13);pacity:.65}}
+.cell .feast-aura{position:absolute;inset:4%;width:92%;height:92%;animation:none;color:#ffd77e;filter:drop-shadow(0 0 4px #ffb138)}
+.cell .lock-icon{width:16px;height:16px;animation:none;margin:0 auto 3px}
+.cell.unlockable{color:#ffdc9b;border-color:#d69c5d;background:#4e3430;box-shadow:inset 0 0 15px #f6b66b30}
+.lock-price{font-size:11px;font-variant-numeric:tabular-nums}
+.level{background:#312329;border-radius:4px;padding:1px 3px;line-height:1.1}
+.level[data-tier="Copper"]{background:#924e32}
+.level[data-tier="Silver"]{bocalor:#25303b;background:#a9bfce}
+.level[data-tier="Gold"]{background:#ffcf70;color:#482417}
+.level[data-tier="Amethyst"]{background:#80469b}
+.level[data-tier="Stellar"]{background:#34306b;color:#e5dfff;box-shadow:0 0 5px #beaaff}
+.link.preview{stroke:#a7edc2;stroke-dasharray:4 3}
+#prediction:not(:empty){border-radius:20px;padding:2px 8px;background:#243c34;color:#aef2bd}
+#prediction.negative{background:#523134;color:#ffb0a8}
+.dish{width:23px;height:23px;font-size:14px;line-height:1;padding:0;border-radius:50%;background:#704435;border-color:#f6c68a;box-shadow:0 0 9px #efad68;transform:translate(-50%,-50%);display:grid;place-items:center;z-index:3}
+.guest.awaiting{box-shadow:inset 2px 0 #bd875681;padding-left:7px}
+.guest.ready{box-shadow:inset 2px 0 #ffd48a,0 0 12px #efad6825;padding-left:7px}
+.order-elements{display:inline-flex;gap:3px;margin-left:5px;vertical-align:biddle}
+.order-element{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#492f37;color:var(--tint);border:1px solid currentColor}
+#expand:enabled{box-shadow:0 0 12px #f8ad6570}
+/* Launch themes share the same layout and readable controls. */
+:root{--room-glow:#512f30;--room:#261a20;--room-edge:#1c151a;--button:#432d2b;--board-glow:#62403b;--board-edge:#362528;--cell:#3d2a2d}
+:root[data-theme=starlight]{--cream:#e9eeff;--muted:#b7c7df;--gold:#ecd08e;--line:#536d95;--panel:#1d2b48;--room-glow:#354e76;--room:#18223b;--room-edge:#10162a;--button:#293c60;--board-glow:#485d86;--board-edge:#203150;--cell:#293958}
+:root[data-theme=sunlit]{color-scheme:light;--cream:#472b22;--muted:#664638;--gold:#874a22;--line:#b48c62;--panel:#f6dfb9;--room-glow:#fff3d3;--room:#ebca99;--room-edge:#dda977;--button:#f8e5c4;--board-glow:#e7bb82;--board-edge:#bb8456;--cell:#f3d7aa}
+body{background:radial-gradient(ellipse at 50% 35, var(--room-glow),var(--room) 64%,var(--room-edge))}
+.app{height:auto;min-height:100dvh;grid-template-rows:auto 1fr auto;padding-top:calc(62px + env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom))}
+button{aackground:var(--button)}
+.panel,dialog{background:var(--panel)}
+.primary{background:color-mix(in srgb,var(--button),var(--gold) 28%);border-color:var(--gold)}
+.board{background:radial-gradient(var(--board-glow),var(--board-edge));isolation:isolate}
+.cell{background:color-mix(in srgb,var(--cell) 76%,transparent)}
+.cell[data-tier=Copper]{border-color:#c38160}
+.cell{data-tier=Silver]{border-color:#cadce4;}
+.cell[data-tier=Gold]{border-color:#ffd475}
+.cell[data-tier=Amethyst]{border-color:#c885ece}
+.cell[data-tier=Stellar]{border-color:#cebbfe;box-shadow:inset 0 0 11px #ad9ae88a}
+.cell.selected{outline:1px solid #ffdb8c;outline-offset:-3px}
+.watermark,.stardust{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none;z-index:-1}
+.watermark{color:#ffdb92;opacity:.28}
+.stardust{color:#ffdc9d}
+.stardust circle{animation:drift 8s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateY(-20px);opacity:.24}}
+.board.boiling{outline:2px solid #ffba45;box-shadow:0 0 25px #ffa02fad,inset 0 0 21px #ffae536e;animation:boil-glow 1.3s ease-in-out infinite alternate}
+.board.boiling .stardust{z-index:1;color:#ffe18a}
+.board.boiling .stardust circle{animation:nold-rise 1.8s linear infinite}
+@keyframes boil-glow{to{ box-shadow:0 0 40px #ff8b26,inset 0 0 28px #ffd870}}
+@keyframes gold-rise{to{ transform:translateY(-28px);opacity:.15}}
+.board .bubble{width:22px;height:22px;top:4px;right:4px;padding:0;background:radial-gradient(circle at 32% 22%,#fff7c0,#bd6a36 60%,#5c3138);transition:box-shadow .15s}
+.board.boiling .bubble{border-color:#fff1ae;box-shadow:0 0 14px #ffbc44}
+.board .bubble:focus-visible{outline:2px solid #fff}
+.dish{width:20px;height:20px;font-size:12px}
+.level{bottom:5px;right:7px}
+.upgrade{gap:7px;padding:7px;background:var(--button);border:1px solid var(--line);border-radius:9px}
+.upgrade strong,.upgrade small{display:block}
+.upgrade button{white-space:nowrap}
+#theme{padding:5px 7px;min-height:34px}
+.toast{top:calc(4px + env(safe-area-inset-top));bottom:auto;max-height:54px;overflow:hidden;pointer-events:auto;cursor:pointer;background:var(--panel;transition:opacity .25s}
+.toast.fading{opacity:0;pointer-events:none}
+.toast small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-guide="1"] #recruits [data-recruit=Luna],[data-guide="2"] .bubblee{animation:guide-glow 1s ease-in-out 4 alternate;outline:2px solid #ffcf78}
+[data-guide="1"] #recruits [data-recruit=Luna]{animation-iteration-count:infinite}
+[data-guide="2"] .link{animation:link-glow .8s ease-in-out 4 alternate;stroke-width:3}
+@keyframes guide-glow{to{box-shadow:0 0 15px #ffd183}}
+@keyframes link-glow{to{stroke:#fff8dc;stroke-width:5}}
+#ad-shield{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;margin:0;background:#160e1bdc;text-align:center}
+#ad-shield[open]{display:grid;place-items:center}
+@media(max-width:780px) {
+ :root{--board:min(39dvh,79vw,420px)}
+ .app{height:100dvh}
+ main{grid-template-columns:1fr;align-content:center;gap:7px}
+ .hearth{grid-row:1;justify-self:center;gap:4px}
+}
+@media(max-width:660px){#theme{font-size:11px}.brand small{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><small>The midnight kitchen</small><h1>Whisker Cauldron</h1></div>
+  <div class="balance"><div><strong id="wallet"></strong><small id="income"></small></div><button id="theme" aria-label="Kitchen themes" title="Kitchen themes">◐</button><button id="mute" aria-label="Mute sound" aria-pressed="false">🔊</button></div>
+</header>
+<main>
+  <section class="panel recruit" aria-label="Recruit cats"><h2>Kitchen crew</h2><div id="recruits" class="recruit-list"></div></section>
+  <section class="hearth" aria-label="Magic cauldron">
+    <div class="board-meta"><span id="board-label"></span><strong id="prediction"></strong></div>
+    <div id="board" class="board" aria-label="Cat workstations"></div>
+    <div id="upgrade" class="upgrade"></div>
+  </section>
+  <section class="panel aside" aria-label="Midnight travelers and boosts">
+    <div id="guest" class="guest"></div>
+    <div class="meter" id="meter" role="progressbar" aria-label="Magic Boil" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+    <div id="tools" class="tools"></div>
+  </section>
+</main>
+<div class="footer"><button id="book"></button><button id="expand" class="primary"></button></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="ad-shield" aria-label="Advertisement"><span>Advertisement</span></dialog>
+<dialog id="dialog"></dialog>
+<script>
+'use strict';
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.WhiskerRules = factory();
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  const UNIT = 10240000;
+  const RATE_SCALE = 512000;
+  const TICK_UNITS = UNIT / RATE_SCALE;
+  const MAX_LEVEL = 25;
+  const tierNames = ['Copper', 'Silver', 'Gold', 'Amethyst', 'Stellar'];
+  const cats = {
+    Ember: { base: 20, cost: 12 }, Luna: { base: 24, cost: 10 },
+    Nova: { base: 30, cost: 48 }, Moss: { base: 40, cost: 125 },
+    Honey: { base: 50, cost: 260 }
+  };
+  const recipes = [
+    ['Moonfire Soufflé', 'Ember', 'Luna', 30, 'It tastes like moonlight rising over a warm hearth.'],
+    ['Comet Crust Tart', 'Ember', 'Nova', 40, 'The crust crackles like a comet skipping across the sky.'],
+    ['Hearthcap Skewers', 'Ember', 'Moss', 50, 'One bite brings back the smell of rain on a campfire trail.'],
+    ['Amber Glaze Buns', 'Ember', 'Honey', 60, 'The glaze keeps the warmth of the oven long after the first bite.'],
+    ['Starlit Dew Jelly', 'Luna', 'Nova', 50, 'Each spoonful shimmers like a star caught in a drop of dew.'],
+    ['Mooncap Broth', 'Luna', 'Moss', 60, 'The broth is as gentle as fog settling under the pines.'],
+    ['Mooncomb Custard', 'Luna', 'Honey', 70, 'The custard melts as slowly as moonlight crossing the table.'],
+    ['Stardust Truffle Risotto', 'Nova', 'Moss', 70, 'It smells like the forest just before the first stars appear.'],
+    ['Meteor Honey Brittle', 'Nova', 'Honey', 80, 'The first snap sends a little shower of sweetness across my tongue.'],
+    ['Honeycap Dumplings', 'Moss', 'Honey', 90, 'The filling tastes like wild honey gathered after the rain.']
+  ].map(([name, a, b, reward, quote]) => ({ name, pair: [a, b], reward, quote }));
+  const guests = [
+    ['Pip Lanternpaw', 'Pip lights one lantern on every bridge so the next traveler can find the way.'],
+    ['Juniper Drift', 'Juniper traded her last train ticket for a seed and planted it where the tracks ended.'],
+    ['Captain Mallow', 'Mallow once steered a ferry by following the reflection of a single star.'],
+    ['Fig Mapwhisker', 'Fig leaves a corner blank on every map for places that only appear after midnight.'],
+    ['Nettle Nightstep', 'Nettle carries a silver bell for the friend who taught him how to walk through fog.'],
+    ['Clover Crumb', 'Clover saves the last crumb of each meal to share with the birds at dawn.']
+  ];
+  // Index cells by a fixed four-column stride so expansion preserves coordinates.
+  const corners = [0, 2, 10, 8];
+  const prices = [160, 250, 380, 560, 1400];
+  const cross = [1, 4, 5, 6, 9];
+  const cooldown = { boil: 120, gift: 300, hint: 180 };
+  const themes = { midnight: ['Midnight Plum', 0], starlight: ['Starlight Tea', 5], sunlit: ['Sunlit Bakery', 10] };
+  function create() {
+    return {
+      board: Array.from({ length: 16 }, (_, i) => i === 5 ? { element: 'Ember', level: 1, id: 0 } : null),
+      stage: 0, nextId: 1, time: 0, balance: 10 * UNIT, earned: 0, discovered: [], hints: [], stories: [],
+      charge: 0, boilUntil: 0, boilMultiplier: 2.5, lastClick: -500, bubbles: [], nextBubble: 4, nextBubbleId: 0,
+      theme: 'midnight', guidance: 0, peak: RATE_SCALE, order: null, lastRecipe: -1,
+      ready: { boil: 0, gift: 0, hint: 0 }, pending: null, nextAd: 1, offline: null
+    };
+  }
+  function isOpen(s, i) {
+    return Number.isInteger(i) && i >= 0 && i < 16 &&
+      (s.stage === 5 || cross.includes(i) || corners.slice(0, s.stage).includes(i));
+  }
+  function links(s) {
+    const result = [];
+    s.board.forEach((cat, from) => {
+      if (!cat) return;
+      for (const to of [from % 4 === 3 ? -1 : from + 1, from + 4]) {
+        const other = s.board[to];
+        if (!other || cat.element === other.element) continue;
+        const recipe = recipes.findIndex(r => r.pair.includes(cat.element) && r.pair.includes(other.element));
+        result.push({ from, to, recipe });
+      }
+    });
+    return result;
+  }
+  function resonance(s, activeLinks = links(s)) {
+    const neighbors = s.board.map(() => []);
+    for (const { from, to } of activeLinks) {
+      neighbors[from].push(s.board[to].element);
+      neighbors[to].push(s.board[from].element);
+    }
+    return neighbors.map(elements => {
+      const distinct = new Set(elements).size;
+      return { degree: elements.length, distinct, multiplier: distinct === 4 ? 1.8 : distinct === 3 ? 1.5 : 1 };
+    });
+  }
+  function tier(level) {
+    const milestones = Math.floor(level / 5);
+    return { milestones, badge: tierNames[milestones - 1] ?? null, multiplier: 1.5 ** milestones };
+  }
+  // The normal rate scale retains every tier and Feast factor as an integer.
+  function rateUnits(s, legacy = false) {
+    const statuses = resonance(s);
+    return s.board.reduce((sum, cat, i) => sum + stationUnits(s, i, statuses[i], legacy), 0);
+  }
+  function stationUnits(s, i, status, legacy = false) {
+    const cat = s.board[i];
+    if (!cat) return 0;
+    const { degree, multiplier } = status;
+    const base = cats[cat.element].base * (cat.level + 3) * (2 + degree);
+    return base * (legacy ? 1 : tier(cat.level).multiplier * Math.round(multiplier * 10) * 32) *
+      (10 + s.discovered.length);
+  }
+  function station(s, i) {
+    const status = resonance(s)[i];
+    return { ...status, rate: stationUnits(s, i, status) * boilFactor(s) / RATE_SCALE };
+  }
+  function trackPeak(s) {
+    s.peak = Math.max(s.peak, rateUnits(s) * boilFactor(s));
+  }
+  const themeAvailable = (s, id) => Object.hasOwn(themes, id) && s.discovered.length >= themes[id][1];
+  function selectTheme(s, id) {
+    if (!themeAvailable(s, id)) return false;
+    s.theme = id;
+    return true;
+  }
+  function postcard(s) {
+    const peak = s.peak / RATE_SCALE;
+    return { peak, recipes: s.discovered.length, stories: s.stories.length,
+      text: `Whisker Cauldron • Peak/s ${peak.toFixed(2)} • Recipes ${s.discovered.length}/10 • Traveler stories ${s.stories.length}/6` };
+  }
+  const rate = s => rateUnits(s) / RATE_SCALE;
+  const boiling = s => s.time < s.boilUntil;
+  const boilFactor = s => boiling(s) ? s.boilMultiplier : 1;
+  const boilDuration = s => s.boilMultiplier === 2 ? 15 : 20;
+  function bubbleCell(s, bubble) {
+    return s.board.findIndex(cat => cat?.id === bubble.cat);
+  }
+  function spawnBubble(s) {
+    const cats = s.board.filter(Boolean);
+    const free = cats.find(cat => !s.bubbles.some(bubble => bubble.cat === cat.id)) ?? cats[0];
+    s.bubbles.push({ id: s.nextBubbleId++, cat: free.id });
+  }
+  const held = (s, element) => s.board.filter(cat => cat?.element === element).length;
+  const possible = (s, i) => recipes[i].pair.every(element => held(s, element));
+  function recruitCost(s, element) {
+    return Object.hasOwn(cats, element) ? Math.ceil(cats[element].cost * 3 ** held(s, element) / 2 ** held(s, element)) : Infinity;
+  }
+  function upgradeCost(cat) {
+    if (!cat || cat.level >= MAX_LEVEL) return Infinity;
+    const exponent = BigInt(cat.level - 1);
+    const denominator = 5n ** exponent;
+    const numerator = BigInt(6 * cats[cat.element].base) * 8n ** exponent;
+    return Number((numerator + denominator - 1n) / denominator);
+  }
+  function credit(s, amount) { s.balance += amount; s.earned += amount; }
+  function spend(s, coins) {
+    const amount = coins * UNIT;
+    if (!Number.isFinite(amount) || s.balance < amount) return false;
+    s.balance -= amount;
+    return true;
+  }
+  function discover(s) {
+    const active = new Set(links(s).map(link => link.recipe));
+    recipes.forEach((recipe, i) => {
+      if (active.has(i) && !s.discovered.includes(i)) {
+        s.discovered.push(i);
+        credit(s, recipe.reward * UNIT);
+      }
+    });
+    if (s.guidance === 0 && s.discovered.length) s.guidance = 1;
+    trackPeak(s);
+  }
+  function claimable(s) {
+    return !!s.order && !s.order.claimed && s.time < s.order.until &&
+      links(s).some(link => link.recipe === s.order.recipe);
+  }
+  function tick(s, seconds = 1) {
+    if (!Number.isSafeInteger(seconds) || seconds < 0) return;
+    for (let i = 0; i < seconds; i++) {
+      credit(s, rateUnits(s) * TICK_UNITS * boilFactor(s));
+      s.time++;
+      if (s.time >= s.nextBubble && s.bubbles.length < 2) {
+        spawnBubble(s);
+        s.nextBubble = s.time + 4;
+      }
+      if (s.order && s.time >= s.order.until) s.order = null;
+      if (s.time % 45 !== 0) continue;
+      let recipe = s.time === 45 ? 0 : -1;
+      if (s.time !== 45) {
+        const start = (s.lastRecipe + 1) % recipes.length;
+        for (let offset = 0; offset < recipes.length; offset++) {
+          const candidate = (start + offset) % recipes.length;
+          if (possible(s, candidate)) { recipe = candidate; break; }
+        }
+      }
+      if (recipe === -1) continue;
+      s.lastRecipe = recipe;
+      s.order = { guest: (s.time / 45 - 1) % guests.length, recipe, until: s.time + 30, claimed: false, gifted: false };
+    }
+  }
+  function recruit(s, element, i = s.board.findIndex((cat, index) => !cat && isOpen(s, index))) {
+    if (!isOpen(s, i) || s.board[i] || !spend(s, recruitCost(s, element))) return false;
+    s.board[i] = { element, level: 1, id: s.nextId++ };
+    discover(s);
+    return true;
+  }
+  function move(s, from, to) {
+    if (!isOpen(s, from) || !isOpen(s, to) || !s.board[from] || from === to) return false;
+    [s.board[from], s.board[to]] = [s.board[to], s.board[from]];
+    discover(s);
+    return true;
+  }
+  function preview(s, from, to) {
+    const copy = { ...s, board: s.board.slice(), discovered: s.discovered.slice() };
+    if (!move(copy, from, to)) return null;
+    const projected = rateUnits(copy);
+    const difference = projected - rateUnits(s);
+    return {
+      rate: projected / RATE_SCALE,
+      delta: difference / RATE_SCALE,
+      liveDelta: difference * boilFactor(s) / RATE_SCALE,
+      links: links(copy)
+    };
+  }
+  function upgrade(s, i) {
+    const cat = isOpen(s, i) ? s.board[i] : null;
+    if (!spend(s, upgradeCost(cat))) return false;
+    cat.level++;
+    trackPeak(s);
+    return true;
+  }
+  const cornerCost = i => prices[corners.indexOf(i)] ?? Infinity;
+  const canUnlockCorner = (s, i) => s.stage < corners.length &&
+    corners[s.stage] === i && s.balance >= cornerCost(i) * UNIT;
+  function unlockCorner(s, i) {
+    if (!canUnlockCorner(s, i)) return false;
+    spend(s, cornerCost(i));
+    s.stage++;
+    return true;
+  }
+  const canExpand = s => s.stage === 4 && s.discovered.length >= 6 && s.balance >= prices[4] * UNIT;
+  function expand(s) {
+    if (!canExpand(s)) return false;
+    spend(s, prices[4]);
+    s.stage++;
+    return true;
+  }
+  function chargeBoil(s, amount) {
+    if (boiling(s)) return;
+    s.charge += amount;
+    if (s.charge < 100) return;
+    s.charge = 0;
+    s.boilMultiplier = 2.5;
+    s.boilUntil = s.time + 20;
+    trackPeak(s);
+  }
+  function click(s, i, ms = s.time * 1000) {
+    if (!isOpen(s, i) || !s.board[i] || !Number.isSafeInteger(ms) ||
+        ms < s.time * 1000 || ms >= (s.time + 1) * 1000 || ms - s.lastClick < 500) return false;
+    credit(s, rateUnits(s) * TICK_UNITS / 2);
+    s.lastClick = ms;
+    if (s.guidance === 1) s.guidance = 2;
+    chargeBoil(s, 4);
+    return true;
+  }
+  function popBubble(s, id) {
+    const index = s.bubbles.findIndex(bubble => bubble.id === id);
+    if (index === -1) return false;
+    s.bubbles.splice(index, 1);
+    credit(s, 4 * rateUnits(s) * TICK_UNITS);
+    if (s.guidance === 1) s.guidance = 2;
+    chargeBoil(s, 12);
+    return true;
+  }
+  function claimOrder(s) {
+    if (!claimable(s)) return false;
+    credit(s, 30 * rateUnits(s) * TICK_UNITS);
+    s.order.claimed = true;
+    s.guidance = 2;
+    chargeBoil(s, 35);
+    if (!s.stories.includes(s.order.guest)) s.stories.push(s.order.guest);
+    return true;
+  }
+  function hint(s) {
+    const unknown = recipes.map((_, i) => i).filter(i => !s.discovered.includes(i) && !s.hints.includes(i));
+    return unknown.find(i => possible(s, i)) ?? unknown[0];
+  }
+  function adAvailable(s, type) {
+    if (!Object.hasOwn(cooldown, type) || s.pending || s.time < s.ready[type]) return false;
+    if (type === 'boil') return !boiling(s);
+    if (type === 'gift') return !!s.order?.claimed && !s.order.gifted && s.time < s.order.until;
+    return hint(s) !== undefined;
+  }
+  function startAd(s, type) {
+    if (!adAvailable(s, type)) return null;
+    const token = s.nextAd++;
+    s.pending = { token, type, orderUntil: s.order?.until ?? null };
+    return token;
+  }
+  function finishAd(s, token, success) {
+    if (!s.pending || s.pending.token !== token) return false;
+    const { type, orderUntil } = s.pending;
+    s.pending = null;
+    if (!success || !adAvailable(s, type) || (type === 'gift' && s.order.until !== orderUntil)) return false;
+    if (type === 'boil') {
+      s.boilMultiplier = 2.5;
+      s.boilUntil = s.time + 20;
+      trackPeak(s);
+    }
+    if (type === 'hint') s.hints.push(hint(s));
+    if (type === 'gift') {
+      credit(s, 120 * rateUnits(s) * TICK_UNITS);
+      s.order.gifted = true;
+    }
+    s.ready[type] = s.time + cooldown[type];
+    return true;
+  }
+  function claimOffline(s, double = false) {
+    if (!s.offline || s.offline.claimed) return false;
+    credit(s, s.offline.amount * (double ? 2 : 1));
+    s.offline.claimed = true;
+    return true;
+  }
+  function save(s, now) {
+    return JSON.stringify({ version: 3, at: now, exitRate: rateUnits(s), state: s });
+  }
+  const int = (value, min = 0, max = Number.MAX_SAFE_INTEGER) =>
+    Number.isSafeInteger(value) && value >= min && value <= max;
+  const entries = (list, max) => Array.isArray(list) && new Set(list).size === list.length &&
+    list.every(i => int(i, 0, max));
+  function valid(s, version = 3) {
+    const legacy = version === 1;
+    if (!s || !int(s.stage, 0, 5) || !int(s.nextId, 1, 16) || !Array.isArray(s.board) || s.board.length !== 16) return false;
+    const occupied = s.board.filter(Boolean);
+    return occupied.length === s.nextId && entries(occupied.map(cat => cat.id), s.nextId - 1) &&
+      s.board.every((cat, i) => cat === null || (cat && isOpen(s, i) && Object.hasOwn(cats, cat.element) && int(cat.level, 1, legacy ? 10 : MAX_LEVEL))) &&
+      ['time', 'balance', 'earned', 'boilUntil'].every(key => int(s[key])) &&
+      (legacy || [2, 2.5].includes(s.boilMultiplier)) &&
+      int(s.lastRecipe, -1, 9) &&
+      (version < 3 ? int(s.bubbleUntil) && int(s.lastClick, -1, s.time) && int(s.charge, 0, 9) :
+        themeAvailable(s, s.theme) && int(s.guidance, 0, 2) && int(s.peak, rateUnits(s) * boilFactor(s)) &&
+        int(s.lastClick, -500, s.time * 1000 + 999) && int(s.charge, 0, 99) &&
+        int(s.nextBubble) && int(s.nextBubbleId) && Array.isArray(s.bubbles) && s.bubbles.length <= 2 &&
+        entries(s.bubbles.map(bubble => bubble.id), s.nextBubbleId - 1) &&
+        s.bubbles.every(bubble => bubbleCell(s, bubble) >= 0)) &&
+      entries(s.discovered, 9) && entries(s.hints, 9) && entries(s.stories, 5) &&
+      links(s).every(link => s.discovered.includes(link.recipe)) &&
+      Object.keys(cooldown).every(key => int(s.ready?.[key])) && int(s.nextAd, 1) &&
+      (s.order === null || (int(s.order?.guest, 0, 5) && int(s.order.recipe, 0, 9) &&
+        int(s.order.until, s.time + 1, s.time + 30) && typeof s.order.claimed === 'boolean' && typeof s.order.gifted === 'boolean')) &&
+      (s.offline === null || (int(s.offline?.amount, 1, (legacy ? 780 * 3200000 : 16 * 2.5 * 7 * 1.5 ** 5 * 3 * 1.8 * 2 * UNIT) * 7200) &&
+        int(s.offline.ms, 1, 14400000) && typeof s.offline.claimed === 'boolean'));
+  }
+  function load(snapshot, now) {
+    try {
+      const { version, at, exitRate, state: s } = JSON.parse(snapshot);
+      const legacy = version === 1;
+      if (![1, 2, 3].includes(version) || !int(now) || !int(at) || !valid(s, version) ||
+          exitRate !== rateUnits(s, legacy)) return create();
+      const migrateUnits = amount => Math.round(amount / 5 * 16);
+      if (legacy) {
+        s.balance = migrateUnits(s.balance);
+        s.earned = migrateUnits(s.earned);
+        if (s.offline) s.offline.amount = migrateUnits(s.offline.amount);
+        s.boilMultiplier = 2;
+
+      }
+      if (version < 3) {
+        delete s.bubbleUntil;
+        Object.assign(s, { theme: 'midnight', guidance: 2, bubbles: [], nextBubbleId: 0,
+          nextBubble: s.time + 4, peak: 0, charge: s.charge * 10,
+          lastClick: s.lastClick < 0 ? -500 : s.lastClick * 1000 });
+        trackPeak(s);
+        if (!valid(s)) return create();
+      }
+      s.pending = null;
+      const ms = Math.min(14400000, Math.max(0, now - at));
+      if (ms && (!s.offline || s.offline.claimed)) {
+        const amount = legacy ? migrateUnits(exitRate * ms) : Math.round(exitRate * ms / 100);
+        s.offline = { ms, amount, claimed: false };
+      }
+      return s;
+    } catch { return create(); }
+  }
+  return { UNIT, MAX_LEVEL, tier, resonance, cats, recipes, guests, prices, create, isOpen, links, rate, boiling, boilFactor, boilDuration, bubbleCell, popBubble, station, themes, themeAvailable, selectTheme, postcard,
+    recruitCost, upgradeCost, claimable, tick, recruit, move, preview, upgrade, canExpand, expand, cornerCost, canUnlockCorner, unlockCorner,
+    click, claimOrder, adAvailable, startAd, finishAd, claimOffline, save, load };
+});
+
+</script>
+<script>
+'use strict';
+(function (root) {
+  const colors = {
+    Ember: ['#e99574','#873e3d','♨'], Luna: ['#b9b9ec','#5a5387','☾'],
+    Nova: ['#d69cda','#733f76','✦'], Moss: ['#9abc8a','#4e674b','♣'],
+    Honey: ['#edbb67','#8b573a','✿']
+  };
+  function avatar(element) {
+    const [fur, shade, motif] = colors[element];
+    return `<svg class="cat-face" viewBox="0 0 80 72" aria-hidden="true">
+      <path d="M18 53Q8 42 16 28L16 10Q17 5 32 16Q41 13 48 16Q62 5 64 10L65 28Q73 42 62 53Q52 64 40 63Q28 64 18 53Z" fill="${fur}" stroke="${shade}" stroke-width="2.5"/>
+      <path d="m20 14 8 6-8 5zm40 0-8 6 8 5z" fill="#f7d0aa" opacity=".7"/>
+      <path d="M23 39q4-5 8 0m18 0q4-5 8 0m-20 8 3 2 3-2m-3 2q-3 5-6 3m6-3q3 5 6 3M8 43l12 3M8 49l12 1m52-7-12 3m12 3-12 1" fill="none" stroke="#472b35" stroke-width="1.7" stroke-linecap="round"/>
+      <text x="40" y="33" text-anchor="middle" fill="${shade}" font-size="17">${motif}</text>
+    </svg>`;
+  }
+  const cookwareShapes = {
+    Ember: ['<path d="M10 20h40q-4 15-20 15T10 20Zm39 2 14-5" /><path d="M13 18h35" />', '<path d="M23 19q-4-5 4-12 0 5 5 7 5-5 4-9 9 9 1 14Z" fill="#ffab61"/>'],
+    Luna: ['<path d="M16 16h34l-4 6q7 13-13 14-21 0-14-14Z"/><path d="m22 34-3 4m24-4 3 4"/>', '<path d="M25 14q-8-5 1-9m11 9q9-5 2-11" fill="none" stroke="#d5cbff"/>'],
+    Nova: ['<path d="M14 20h38q-1 14-19 15-16-1-19-15ZM30 20 46 8q5-3 5 2L37 22"/>', '<path d="m19 4 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#f7baf0"/>'],
+    Moss: ['<path d="M12 22h42l-5 13H17Zm0-1q4-11 21-11t21 11Z"/><path d="M19 28h28M30 9q0-5 6-5"/>', '<path d="M10 17q-7-7 1-11 7 7-1 11Zm45 0q-3-8 6-8 0 7-6 8Z" fill="#c5ed91"/>'],
+    Honey: ['<path d="M19 17q5-6 15-6t14 6l-1 3q11 17-14 17-24 0-12-17Zm2 9-11-8-4 1 12 12m31-9q13-7 12 1-1 9-12 7M30 9h8"/>', '<path d="M11 3q8 9 0 10-8-1 0-10Z" fill="#ffdb74"/>']
+  };
+  function cookware(element) {
+    const [fur, shade] = colors[element];
+    const [vessel, magic] = cookwareShapes[element];
+    return `<svg class="cookware" viewBox="0 0 66 40" aria-hidden="true"><g fill="${shade}" stroke="${fur}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${vessel}<g class="magic">${magic}</g></g></svg>`;
+  }
+  const aura = `<svg class="feast-aura" viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="31" stroke-dasharray="2 4"/><path d="M40 5 75 40 40 75 5 40Z" opacity=".7"/></g></svg>`;
+  const lock = `<svg class="lock-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2M3 7h10v7H3Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+  const dishIcons = ['🥧','🍰','🍢','🥮','🍮','🥣','🍮','🍚','🍯','🥟'];
+  const watermark = '<svg class="watermark" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="150" cy="150" r="144"/><circle cx="150" cy="150" r="133" stroke-dasharray="3 6"/><circle cx="150" cy="150" r="107"/><path d="M150 7 274 221 26 221ZM150 293 26 79 274 79Z"/></g></svg>';
+  const dust = '<svg class="stardust" viewBox="0 0 300 300" aria-hidden="true">' +
+    Array.from({length:32}, (_, i) => `<circle cx="${7 + i * 53 % 285}" cy="${12 + i * 71 % 276}" r="${i % 4 ? 1 : 2.4}" fill="currentColor" opacity=".65" style="animation-delay:-${i / 4}s"/>`).join('') + '</svg>';
+  const artwork = { colors, avatar, cookware, aura, lock, dishIcons, watermark, dust };
+  if (typeof module === 'object' && module.exports) module.exports = artwork;
+  else root.WhiskerArtwork = artwork;
+})(globalThis);
+
+</script>
+<script>
+'use strict';
+window.WhiskerPlatformAdapter = {};
+
+</script>
+<script>
+'use strict';
+(function (root) {
+  function createPlatform(adapter, getStorage, { adTimeout = 90000, sdkTimeout = 5000, sdkLoaded } = {}) {
+    const memory = new Map();
+    const storage = {
+      get(key) {
+        if (memory.has(key)) return memory.get(key);
+        try { return getStorage().getItem(key); } catch { return null; }
+      },
+      set(key, value) {
+        memory.set(key, String(value));
+        try { getStorage().setItem(key, String(value)); } catch {}
+      }
+    };
+    const listeners = new Set();
+    let initialization, ready = false, playing = false, reported = false, ad;
+    async function call(method) {
+      try { return await adapter?.[method]?.(); } catch { return false; }
+    }
+    function sync() {
+      const active = ready && playing && !ad;
+      if (active !== reported) {
+        reported = active;
+        call(active ? 'gameplayStart' : 'gameplayStop');
+      }
+    }
+    function bounded(task, ms) {
+      let timer;
+      return Promise.race([task, new Promise(resolve => { timer = setTimeout(resolve, ms, false); })])
+        .finally(() => clearTimeout(timer));
+    }
+    function show(method) {
+      if (ad || !ready || !adapter?.[method]) return Promise.resolve(false);
+      ad = true;
+      sync();
+      notify(true);
+      return bounded(call(method), adTimeout).then(result => result === true).finally(() => {
+        ad = false;
+        notify(false);
+        sync();
+      });
+    }
+    function notify(active) {
+      for (const listener of listeners) {
+        try { listener(active); } catch {}
+      }
+    }
+    return {
+      storage,
+      init: () => initialization ??= (async () => {
+        if (sdkLoaded) await bounded(sdkLoaded, sdkTimeout);
+        await bounded(call('init'), sdkTimeout);
+        await bounded(call('loadingStart'), sdkTimeout);
+        await bounded(call('loadingStop'), sdkTimeout);
+        ready = true;
+        sync();
+      })(),
+      loadingStart: () => call('loadingStart'),
+      loadingStop: () => call('loadingStop'),
+      gameplayStart() { playing = true; sync(); },
+      gameplayStop() { playing = false; sync(); },
+      happytime: () => { if (!ad) return call('happytime'); },
+      showRewarded: () => show('showRewarded'),
+      showInterstitial: () => show('showInterstitial'),
+      isAdPlaying: () => Boolean(ad),
+      onAd: listener => listeners.add(listener)
+    };
+  }
+  if (typeof module === 'object' && module.exports) module.exports = createPlatform;
+  else {
+    const script = root.document.getElementById('portal-sdk');
+    const sdkLoaded = script && !script.dataset.loaded ? new Promise(resolve => {
+      script.addEventListener('load', resolve, { once: true });
+      script.addEventListener('error', resolve, { once: true });
+    }) : null;
+    root.WhiskerPlatform = createPlatform(root.WhiskerPlatformAdapter, () => root.localStorage, { sdkLoaded });
+  }
+})(globalThis);
+
+</script>
+<script>
+(() => {
+  const r = WhiskerRules;
+  const $ = id => document.getElementById(id);
+  const platform = WhiskerPlatform;
+  const key = 'whisker-cauldron-v1.0';
+  const read = () => platform.storage.get(key) ?? platform.storage.get('whisker-cauldron-v0.2') ??
+    platform.storage.get('whisker-cauldron-v0.1');
+  let state = r.load(read(), Date.now());
+  let selected = state.board[5] ? 5 : state.board.findIndex(Boolean);
+  let target = -1, pointer = null, clock = Date.now(), toastTimer, toastEnd;
+  let paused = document.hidden, adPaused = false;
+  const shield = $('ad-shield');
+  let auto = true;
+  const { colors, avatar, cookware, aura, lock, dishIcons, watermark, dust } = WhiskerArtwork;
+  let muted = false, audio, output;
+  muted = (platform.storage.get(key + '-muted') ??
+    platform.storage.get('whisker-cauldron-v0.2-muted')) === 'true';
+  const melodies = {
+    click: [659], link: [523,659,784], recipe: [523,659,784,1047],
+    order: [784,1047,1319], upgrade: [440,587,880]
+  };
+  function sound(kind) {
+    if (muted || adPaused) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio || !navigator.userActivation?.hasBeenActive) return;
+      if (!audio) {
+        audio = new Audio();
+        output = audio.createGain();
+        output.connect(audio.destination);
+      }
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      melodies[kind].forEach((frequency, i) => {
+        const start = audio.currentTime + i * (kind === 'link' ? .015 : .07);
+        const voice = audio.createOscillator(), envelope = audio.createGain();
+        voice.type = kind === 'click' || kind === 'upgrade' ? 'sine' : 'triangle';
+        voice.frequency.value = frequency;
+        envelope.gain.setValueAtTime(.001, start);
+        envelope.gain.exponentialRampToValueAtTime(.065, start + .014);
+        envelope.gain.exponentialRampToValueAtTime(.001, start + .32);
+        voice.connect(envelope).connect(output);
+        voice.start(start);
+        voice.stop(start + .33);
+      });
+    } catch {}
+  }
+  const adNames = { boil: 'Magic Boil', gift: 'Guest Gift Box', hint: 'Recipe Hint' };
+  const money = units => Math.floor(units / r.UNIT).toLocaleString('en-US');
+  const perSecond = rate => rate.toFixed(2) + '/s';
+  const save = () => platform.storage.set(key, r.save(state, Date.now()));
+  const affordable = cost => state.balance >= cost * r.UNIT;
+  const dialog = $('dialog');
+  function modal(html) {
+    dialog.innerHTML = html;
+    if (!dialog.open) dialog.showModal();
+    gameplay();
+  }
+  function renderBoard() {
+    const size = state.stage === 5 ? 4 : 3;
+    const board = $('board');
+    board.style.gridTemplate = `repeat(${size},1fr) / repeat(${size},1fr)`;
+    const activeLinks = r.links(state);
+    const stations = r.resonance(state, activeLinks);
+    const projected = pointer?.dragged ? r.preview(state, selected, target) : null;
+    const markup = [];
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = y * 4 + x, cat = state.board[i], open = r.isOpen(state, i);
+        const unlockable = r.canUnlockCorner(state, i);
+        const feast = stations[i].multiplier > 1;
+        const badge = cat ? r.tier(cat.level).badge : null;
+        const label = cat ? cat.element + ', level ' + cat.level + (badge ? ', ' + badge : '') +
+          (feast ? ', Grand Feast ×' + stations[i].multiplier : '') :
+          open ? 'Empty workstation' : 'Unlock workstation for ' + r.cornerCost(i) + ' coins';
+        const contents = cat ? (feast ? aura : '') + avatar(cat.element) + cookware(cat.element) +
+          `<span class="level" data-tier="${badge ?? ''}">Lv. ${cat.level}</span>` :
+          open ? '·' : lock + `<span class="lock-price">${r.cornerCost(i)}</span>`;
+        markup.push(`<button class="cell ${open ? '' : 'locked'} ${unlockable ? 'unlockable' : ''} ${i === selected ? 'selected' : ''} ${i === target && projected ? 'target' : ''}" data-cell="${i}" data-tier="${badge ?? ''}" aria-label="${label}, row ${y+1}, column ${x+1}" ${!open && !unlockable ? 'disabled' : ''}>${contents}</button>`);
+      }
+    }
+    const cellWidth = (board.clientWidth - 18 - (size - 1) * 8) / size;
+    const center = n => n * (cellWidth + 8) + cellWidth / 2;
+    const line = ({from,to}, preview) => {
+      const x = center(from % 4), y = center(Math.floor(from / 4));
+      const dx = from + 1 === to ? 1 : 0, dy = 1 - dx;
+      const inset = cellWidth * .29, end = cellWidth + 8 - inset;
+      return `<line class="link${preview ? ' preview' : ''}" x1="${x+dx*inset}" y1="${y+dy*inset}" x2="${x+dx*end}" y2="${y+dy*end}"/>`;
+    };
+    const dishes = activeLinks.map(({from,to,recipe}) => {
+      const x = 9 + (center(from % 4) + center(to % 4)) / 2;
+      const y = 9 + (center(Math.floor(from / 4)) + center(Math.floor(to / 4))) / 2;
+      const dish = r.recipes[recipe];
+      return `<button class="dish" data-dish="${recipe}" data-edge="${from}-${to}" aria-label="${dish.name}" title="${dish.name} — ${dish.quote}" style="left:${x}px;top:${y}px">${dishIcons[recipe]}</button>`;
+    }).join('');
+    const lines = (projected?.links ?? activeLinks).map(link => line(link, !!projected)).join('');
+    const bubbles = state.bubbles.map((bubble, index) => {
+      const i = r.bubbleCell(state, bubble);
+      const offset = index > 0 && state.bubbles[0].cat === bubble.cat ? 24 : 0;
+      const left = 9 + center(i % 4) + cellWidth / 2 - 26 - offset;
+      const top = 9 + center(Math.floor(i / 4)) - cellWidth / 2 + 4;
+      return `<button class="bubble" data-bubble="${bubble.id}" aria-label="Pop bubble" style="left:${left}px;top:${top}px"></button>`;
+    }).join('');
+    const html = watermark + dust + markup.join('') + '<svg class="resonance" aria-hidden="true">' + lines + '</svg>' + (projected ? '' : dishes + bubbles);
+    if (board.dataset.markup !== html) {
+      const focused = document.activeElement.dataset;
+      const selector = focused.cell != null ? `[data-cell="${focused.cell}"]` :
+        focused.edge ? `[data-edge="${focused.edge}"]` :
+        focused.bubble != null ? `[data-bubble="${focused.bubble}"]` : null;
+      board.innerHTML = html;
+      board.dataset.markup = html;
+      if (selector) board.querySelector(selector)?.focus({preventScroll:true});
+    }
+    $('board-label').textContent = size + ' × ' + size + ' · ' + (projected?.links ?? activeLinks).length + ' links';
+    const delta = projected?.liveDelta ?? 0;
+    $('prediction').textContent = projected ? (delta < 0 ? '−' : '+') + Math.abs(delta).toFixed(1) + '/s' : '';
+    $('prediction').classList.toggle('negative', delta < 0);
+  }
+  function render() {
+    const normal = r.rate(state), active = r.boiling(state);
+    document.documentElement.dataset.theme = state.theme;
+    document.documentElement.dataset.guide = state.guidance === 2 ? '' : state.guidance + 1;
+    $('board').classList.toggle('boiling', active);
+    $('wallet').textContent = '◈ ' + money(state.balance);
+    $('income').textContent = perSecond(normal * r.boilFactor(state)) + (active ? ' · Boil ×' + r.boilFactor(state) : '');
+    $('mute').textContent = muted ? '🔇' : '🔊';
+    $('mute').setAttribute('aria-pressed', String(muted));
+    renderBoard();
+    const hasRoom = state.board.some((cat, i) => !cat && r.isOpen(state, i));
+    $('recruits').innerHTML = Object.keys(r.cats).map(element => {
+      const cost = r.recruitCost(state, element);
+      return `<button data-recruit="${element}" ${hasRoom && affordable(cost) ? '' : 'disabled'}><span class="swatch" style="--tint:${colors[element][0]}">${colors[element][2]}</span>${element}<b>${cost.toLocaleString('en-US')}</b></button>`;
+    }).join('');
+    const cat = state.board[selected], cost = r.upgradeCost(cat);
+    const station = cat ? r.station(state, selected) : null;
+    $('upgrade').innerHTML = cat ? `<div><strong>${cat.element} · Lv. ${cat.level}${r.tier(cat.level).badge ? ' · ' + r.tier(cat.level).badge : ''}</strong><small>${perSecond(station.rate)} · Resonance ×${station.multiplier}${station.multiplier > 1 ? ' · Grand Feast' : ''}</small></div><button id="level-up" class="primary" ${affordable(cost) ? '' : 'disabled'}>${Number.isFinite(cost) ? 'Upgrade · ' + cost.toLocaleString('en-US') : 'Max level'}</button>` :
+      '<span>Select a cat to upgrade.</span>';
+    const o = state.order;
+    const recipeReady = r.claimable(state);
+    $('guest').classList.toggle('awaiting', !!o && !o.claimed && !recipeReady);
+    $('guest').classList.toggle('ready', recipeReady);
+    const icons = o ? r.recipes[o.recipe].pair.map(element =>
+      `<span class="order-element" role="img" aria-label="${element}" title="${element}" style="--tint:${colors[element][0]}">${colors[element][2]}</span>`).join('') : '';
+    $('guest').innerHTML = o ? `<div><h2>${r.guests[o.guest][0]}</h2><p>${r.recipes[o.recipe].name}<span class="order-elements">${icons}</span> · ${o.until-state.time}s</p></div><button id="order" class="primary" ${r.claimable(state) ? '' : 'disabled'}>${o.claimed ? 'Served' : 'Claim Order'}</button>` :
+      `<div><h2>Midnight travelers</h2><p>Next arrival in ${45-state.time%45}s</p></div>`;
+    $('meter').setAttribute('aria-valuenow', state.charge);
+    $('meter').title = active ? 'Magic Boil · ' + (state.boilUntil - state.time) + 's' : 'Magic Boil · ' + state.charge + '%';
+    $('meter').firstElementChild.style.width = (active ? (state.boilUntil-state.time)/r.boilDuration(state)*100 : state.charge) + '%';
+    $('tools').innerHTML = Object.entries(adNames).map(([id,name]) => {
+      const remaining = state.ready[id] - state.time;
+      return `<button data-ad="${id}" title="Rewarded video" ${r.adAvailable(state,id) ? '' : 'disabled'}>${name}${remaining > 0 ? ' · ' + remaining + 's' : ''}</button>`;
+    }).join('');
+    $('book').textContent = 'Recipe book · ' + state.discovered.length + '/10';
+    $('expand').disabled = !r.canExpand(state);
+    $('expand').hidden = state.stage !== 4;
+    $('expand').textContent = state.discovered.length < 6 ?
+      `Expand · ${state.discovered.length}/6 recipes` : 'Expand · 1,400';
+  }
+  function notice(title, message) {
+    const toast = $('toast');
+    toast.replaceChildren(document.createTextNode(title));
+    const detail = document.createElement('small');
+    detail.textContent = message;
+    toast.append(detail);
+    toast.hidden = false;
+    toast.classList.remove('fading');
+    clearTimeout(toastTimer);
+    clearTimeout(toastEnd);
+    toastTimer = setTimeout(() => toast.classList.add('fading'), 3250);
+    toastEnd = setTimeout(() => { toast.hidden = true; }, 3500);
+  }
+  function action(fn, cue) {
+    const priorLinks = new Set(r.links(state).map(link => JSON.stringify(link)));
+    const prior = new Set(state.discovered);
+    const priorStage = state.stage;
+    const value = fn();
+    const fresh = state.discovered.filter(i => !prior.has(i)).map(i => r.recipes[i]);
+    fresh.forEach(() => platform.happytime());
+    if ((fresh.length && state.discovered.length === 10) || (priorStage !== 5 && state.stage === 5)) platform.happytime();
+    if (fresh.length) sound('recipe');
+    else if (value && cue) sound(cue);
+    else if (value && r.links(state).some(link => !priorLinks.has(JSON.stringify(link)))) sound('link');
+    if (fresh.length) notice(fresh.map(recipe => recipe.name).join(' · ') + '  +' + fresh.reduce((sum, recipe) => sum + recipe.reward, 0),
+      '“' + fresh.at(-1).quote + '”');
+    save();
+    render();
+    return value;
+  }
+  function tap(i) {
+    sync();
+    if (!r.isOpen(state, i)) {
+      action(() => r.unlockCorner(state, i));
+      return;
+    }
+    action(() => {
+      if (!state.board[i]) {
+        if (r.move(state, selected, i)) selected = i;
+        return;
+      }
+      selected = i;
+      if (r.click(state, i, state.time * 1000 + Math.max(0, Math.min(999, Date.now() - clock)))) sound('click');
+    });
+  }
+  const board = $('board');
+  const cellAt = (x,y) => Number(document.elementFromPoint(x,y)?.closest('[data-cell]')?.dataset.cell ?? -1);
+  board.addEventListener('pointerdown', e => {
+    if (adPaused) return;
+    const i = Number(e.target.closest('[data-cell]')?.dataset.cell ?? -1);
+    if ((!r.isOpen(state,i) && !r.canUnlockCorner(state,i)) || e.button !== 0 || pointer) return;
+    pointer = { id:e.pointerId, x:e.clientX, y:e.clientY, i, dragged:false };
+    board.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  board.addEventListener('pointermove', e => {
+    if (pointer?.id === e.pointerId && Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y) > 7 && state.board[pointer.i]) {
+      pointer.dragged = true;
+      selected = pointer.i;
+    }
+    if (pointer?.dragged) {
+      const i = cellAt(e.clientX,e.clientY);
+      if (target === i) return;
+      target = i;
+      renderBoard();
+    }
+  });
+  board.addEventListener('pointerleave', () => { if (!pointer) { target = -1; renderBoard(); } });
+  board.addEventListener('pointerup', e => {
+    if (pointer?.id !== e.pointerId) return;
+    const {i,dragged} = pointer;
+    const to = cellAt(e.clientX,e.clientY);
+    pointer = null;
+    target = -1;
+    if (dragged) action(() => { if (r.move(state,i,to)) { selected = to; return true; } });
+    else tap(i);
+  });
+  board.addEventListener('pointercancel', () => { pointer = null; target = -1; renderBoard(); });
+  board.addEventListener('click', e => {
+    if (!adPaused && e.detail === 0 && e.target.closest('[data-cell]')) tap(Number(e.target.closest('[data-cell]').dataset.cell));
+  });
+  function openBook() {
+    modal('<h2>Recipe book</h2><ol>' + r.recipes.map((recipe,i) => {
+      if (state.discovered.includes(i)) return '<li><strong>' + recipe.name + '</strong><br><smallr' + recipe.pair.join(' + ') + ' · “' + recipe.quote + '”</small></li>';
+      return '<li>' + (state.hints.includes(i) ? 'Hint · ' + recipe.pair.join(' + ') : 'Undiscovered') + '</li>';
+    }).join('') + '</ol><h2>Traveler stories</h2>' + (state.stories.length ? state.stories.map(i => '<p><strong>' + r.guests[i][0] + '</strong><br><small>' + r.guests[i][1] + '</small></p>').join('') : '<p>No stories collected yet.</p>') + '<button data-share>Share Kitchen Card</button><button data-reset>New Kitchen</button><button data-close>Close</button>');
+  }
+  function offlineModal() {
+    if (!state.offline || state.offline.claimed) return;
+    modal('<h2>Welcome back</h2><p>Your crew earned ◈ ' + money(state.offline.amount) +
+      ' while you were away.</p><button data-offline="single">Claim</button><button class="primary" data-offline="double">Double Claim</button>');
+  }
+  async function reward(type) {
+    const token = action(() => r.startAd(state, type));
+    if (token === null) return;
+    const success = await platform.showRewarded();
+    if (!action(() => r.finishAd(state, token, success))) notice('Video unavailable', 'Please try again later.');
+  }
+  function openThemes() {
+    modal('<h2>Kitchen themes</h2>' + Object.entries(r.themes).map(([id,[name, goal]]) =>
+      `<p><button data-theme-choice="${id}" ${r.themeAvailable(state,id) ? '' : 'disabled'}>${name}</button>${state.theme === id ? ' ✓' : !r.themeAvailable(state,id) ? ' · ' + goal + ' recipes' : ''}</p>`).join('') +
+      '<button data-close>Close</button>');
+  }
+  function openShare() {
+    modal('<h2>Kitchen postcard</h2><p id="card-summary"></p><button data-copy>Copy text</button><button data-download>Download PNG</button><button data-back>Recipe Book</button>');
+    $('card-summary').textContent = r.postcard(state).text;
+  }
+  async function copyCard() {
+    const summary = r.postcard(state).text;
+    try {
+      await navigator.clipboard.writeText(summary);
+    } catch {
+      const field = dialog.querySelector('textarea') ?? document.createElement('textarea');
+      field.value = summary;
+      dialog.append(field);
+      field.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      if (!copied) {
+        field.setAttribute('aria-label', 'Kitchen summary');
+        field.readOnly = true;
+        return;
+      }
+      field.remove();
+    }
+    const button = dialog.querySelector('[data-copy]');
+    if (button) button.textContent = 'Copied';
+  }
+  function downloadCard() {
+    const size = state.stage === 5 ? 4 : 3;
+    const step = 412 / size;
+    const at = i => [244 + i % 4 * step, 126 + Math.floor(i / 4) * step];
+    const defs = getComputedStyle(document.documentElement);
+    const nodes = [];
+    state.board.forEach((cat,i) => {
+      if (i % 4 >= size || Math.floor(i / 4) >= size) return;
+      const [x,y] = at(i);
+      nodes.push(`<rect x="${x}" y="${y}" width="${step-6}" height="${step-6}" rx="13" fill="${defs.getPropertyValue('--cell')}" stroke="#c18a60"/>`);
+      if (!cat) return;
+      const art = (r.station(state, i).multiplier > 1 ? aura.replace('<svg ', '<svg color="#ffd77e" ') : '') +
+        avatar(cat.element) + cookware(cat.element);
+      nodes.push(art.replace(/<svg class="([^"]+)"|<svg color="#ffd77e" class="([^"]+)"/g, (_, regular, golden) => {
+        const type = regular || golden;
+        if (type === 'feast-aura') return `<svg color="#ffd77e" x="${x+4}" y="${y+4}" width="${step-14}" height="${step-14}"`;
+        const pot = type === 'cookware';
+        return `<svg x="${x+step*.18}" y="${y+step*(pot?.57:.06)}" width="${step*.6}" height="${step*(pot?.34:.56)}"`;
+      }));
+    });
+    const cardLinks = r.links(state).map(({ from,to,recipe }) => {
+      const [x,y] = at(from), [u,v] = at(to);
+      const cx = (x+u+step-6)/2, cy = (y+v+step-6)/2;
+      const dx = (u-x) * .22, dy = (v-y) * .22;
+      return {
+        line: `<path d="M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}" stroke="#ffd285" stroke-width="2"/>`,
+        dish: `<circle cx="${cx}" cy="${cy}" r="13" fill="#674332" stroke="#fbc57d"/><text x="${cx}" y="${cy+6}" font-size="17" text-anchor="middle">${dishIcons[recipe]}</text>`
+      };
+    });
+    nodes.push(...cardLinks.map(link => link.line), ...cardLinks.map(link => link.dish));
+    const {peak,recipes,stories} = r.postcard(state);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620"><rect width="900" height="620" rx="32" fill="${defs.getPropertyValue('--room')}"/><rect x="15" y="15" width="870" height="590" rx="25" fill="none" stroke="#ce9f68"/><g fill="${defs.getPropertyValue('--cream')}" font-family="Georgia" text-anchor="middle"><text x="450" y="85" font-size="48">Whisker Cauldron</text>${nodes.join('')}<text x="450" y="570" font-size="24">Peak/s ${peak.toFixed(2)}  ·  Recipes ${recipes}/10  ·  Traveler stories ${stories}/6</text></g></svg>`;
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900; canvas.height = 620;
+      canvas.getContext('2d').drawImage(image,0,0);
+      const link = document.createElement('a');
+      link.download = 'whisker-cauldron-postcard.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  $('toast').addEventListener('click', () => { $('toast').hidden = true; });
+  platform.onAd(active => {
+    adPaused = active;
+    pointer = null;
+    target = -1;
+    if (output) output.gain.value = active || muted ? 0 : 1;
+    if (active) shield.showModal();
+    else {
+      shield.close();
+      clock = Date.now();
+    }
+  });
+  shield.addEventListener('cancel', event => event.preventDefault());
+  function gameplay() {
+    if (document.hidden || dialog.open) platform.gameplayStop();
+    else platform.gameplayStart();
+  }
+  dialog.addEventListener('close', gameplay);
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || adPaused) return;
+    const d = b.dataset;
+    if (d.dish != null) {
+      const dish = r.recipes[Number(d.dish)];
+      notice(dish.name, dish.quote);
+    }
+    if (b.id === 'mute') {
+      muted = !muted;
+      $('mute').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+      platform.storage.set(key + '-muted', muted);
+      if (output) output.gain.value = muted ? 0 : 1;
+      render();
+      if (!muted) sound('click');
+    }
+    if (d.recruit) action(() => r.recruit(state,d.recruit));
+    if (b.id === 'level-up') action(() => r.upgrade(state,selected), 'upgrade');
+    if (b.id === 'expand') action(() => r.expand(state));
+    if (b.id === 'order') action(() => {
+      if (r.claimOrder(state)) {
+        sound('order');
+        notice('Order served', r.guests[state.order.guest][1]);
+      }
+    });
+    if (b.id === 'book') openBook();
+    if (b.id === 'theme') openThemes();
+    if (d.themeChoice && action(() => r.selectTheme(state, d.themeChoice))) dialog.close();
+    if (d.bubble != null) action(() => r.popBubble(state, Number(d.bubble)), 'click');
+    if (d.ad) reward(d.ad);
+    if ('close' in d) dialog.close();
+    if ('share' in d) openShare();
+    if ('back' in d) openBook();
+    if ('copy' in d) copyCard();
+    if ('download' in d) downloadCard();
+    if ('reset' in d) modal('<h2>Start a new kitchen?</h2><p>This replaces your current kitchen.</p><button data-confirm-reset>Start over</button><button data-back>Keep playing</button>');
+    if ('confirmReset' in d) {
+      platform.showInterstitial().then(() => {
+        const completedGuide = state.guidance === 2;
+        state = r.create();
+        if (completedGuide) state.guidance = 2;
+        selected = 5;
+        clock = Date.now();
+        dialog.close();
+        action(() => true);
+      });
+    }
+    if (d.offline === 'double') platform.showRewarded().then(success => {
+      if (success && action(() => r.claimOffline(state, true))) dialog.close();
+      else notice('Video unavailable', 'Your offline earnings are ready to claim.');
+    });
+    if (d.offline === 'single') {
+      action(() => r.claimOffline(state,false));
+      dialog.close();
+    }
+  });
+  dialog.addEventListener('cancel', e => {
+    if (state.offline && !state.offline.claimed) { e.preventDefault(); offlineModal(); }
+    if (state.pending) action(() => r.finishAd(state,state.pending.token,false));
+  });
+  function sync() {
+    if (!auto || paused || adPaused) return;
+    const seconds = Math.floor((Date.now()-clock)/1000);
+    if (seconds > 0) {
+      clock += seconds * 1000;
+      action(() => r.tick(state,seconds));
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !paused) { sync(); save(); paused = true; }
+    else if (!document.hidden && paused) {
+      if (!adPaused) state = r.load(read(),Date.now());
+      clock = Date.now();
+      paused = false;
+      if (!state.board[selected]) selected = state.board[5] ? 5 : state.board.findIndex(Boolean);
+      if (!adPaused && dialog.open) dialog.close();
+      render();
+      if (!adPaused) offlineModal();
+      save();
+    }
+    gameplay();
+  });
+  addEventListener('pagehide', () => { if (!paused) { sync(); save(); } });
+  const compact = matchMedia('(max-width:780px)');
+  function placeInspector() {
+    const inspector = $('upgrade');
+    (compact.matches ? document.querySelector('.hearth') : document.querySelector('.aside')).prepend(inspector);
+    if (compact.matches) $('board').after(inspector);
+  }
+  compact.addEventListener('change', placeInspector);
+  placeInspector();
+  addEventListener('resize', renderBoard);
+  setInterval(sync, 200);
+  
+  $('mute').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+  render();
+  offlineModal();
+  gameplay();
+  platform.init();
+  save();
+})();
+</script>
+</body>
+</html>
