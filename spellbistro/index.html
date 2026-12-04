@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spellbistro</title>
+<link rel="icon" href="data:,">
 <style>
 :root{color-scheme:dark;--cell:42px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--page);color:var(--ink);
   --ink:#fff0dc;--muted:#cdb5ce;--gold:#ffd391;--line:#665066;
@@ -96,7 +97,27 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 .cell.locked{background:var(--locked-bg);border-color:var(--locked-edge)}
 .cell.sealed{border-color:var(--seal-edge);background:radial-gradient(ellipse,var(--seal-top),var(--seal-bottom))}
 .cell.selected,.cell.altar[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 10px var(--chapter-glow),0 0 10px var(--chapter-glow)}
-.cell.held{opacity:.55}
+.cell.held > *{opacity:.35}
+.cell.concealed > *{visibility:hidden}
+#fly-layer,#ghost{position:fixed;inset:0;pointer-events:none;z-index:9}
+#fly-layer{overflow:hidden}
+#ghost,.fx{position:absolute;inset:0 auto auto 0}
+.fx.dish,#ghost{width:calc(var(--cell) * .91);height:calc(var(--cell) * .91)}
+#ghost{position:fixed;z-index:10;filter:drop-shadow(0 7px 10px var(--shadow))}
+.fx svg,#ghost svg{display:block;width:100%;height:100%}
+.fx.ring{width:var(--cell);aspect-ratio:1;border:2px solid currentColor;border-radius:50%;background:radial-gradient(transparent 45%,currentColor)}
+.fx.spark{color:var(--gold);font-weight:bold;text-shadow:0 0 5px var(--shadow);white-space:nowrap}
+.cell.merge-target::after{content:"";position:absolute;inset:0;border:2px solid var(--gold);border-radius:inherit;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .cell > svg{transition:scale 100ms ease-out}
+  .cell.selected:not(.facility) > svg{scale:1.08;transition-duration:140ms}
+  .cell.merge-target::after{animation:merge-frame .65s ease-in-out infinite alternate}
+  .cell.merge-target{scale:1.08;z-index:1}
+  #bubble.anchored{position:fixed;z-index:4;animation:bubble-float 2s ease-in-out infinite}
+}
+@keyframes merge-frame{to{opacity:.45}}
+@keyframes bubble-float{50%{translate:0 -5px}}
+
 .cell .badge{position:absolute;bottom:2px;right:3px;background:var(--badge-bg);border-radius:4px;color:var(--gold);padding:1px 3px;font-size:clamp(8px,1.35vh,11px);white-space:nowrap}
 .cell svg{width:91%;height:91%;pointer-events:none}
 #side{grid-column:2;grid-row:1 / 3;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:0}
@@ -177,7 +198,6 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #ad-shield{z-index:12}
 #ad-shield p{background:var(--shield-bg);border:1px solid var(--shield-edge);border-radius:14px;padding:15px;color:var(--gold)}
 #toast{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:11;background:var(--toast-bg);color:var(--gold);border:1px solid var(--toast-edge);border-radius:10px;padding:6px 10px;font-size:13px;pointer-events:none;text-align:center}
-#ghost{position:fixed;z-index:9;width:var(--cell);height:var(--cell);pointer-events:none;transform:translate(-50%,-55%);filter:drop-shadow(0 7px 10px var(--shadow))}
 @media(max-width:700px),(orientation:portrait) and (min-width:701px) and (max-width:1024px) and (min-height:900px){
   #game{gap:6px}
   header{grid-template-columns:1fr auto;gap:5px}
@@ -304,7 +324,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     </div>
   </main>
 </div>
-<div id="ghost" hidden></div>
+<div id="fly-layer" aria-hidden="true"></div>
+<div id="ghost" aria-hidden="true" hidden></div>
 <div id="toast" role="status" hidden></div>
 <div id="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section></div>
 <div id="ad-shield" role="status" hidden><p></p></div>
@@ -805,7 +826,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   const star = (x, y, r = 5) => `<path d="M${x} ${y-r}l${r*.28} ${r*.72} ${r*.72} ${r*.28}-${r*.72} ${r*.28}-${r*.28} ${r*.72}-${r*.28}-${r*.72}-${r*.72}-${r*.28} ${r*.72}-${r*.28}z"/>`;
   const oval = (x, y, rx, ry, fill) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
   const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
-  const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" xmlns="http\x3a//www.w3.org/2000/svg">${body}</svg>`;
   function flavorMark(flavor) {
     const symbol = {
       ember: 'M50 18Q73 42 71 59a21 21 0 1 1-42 0q0-12 10-23l2 16q12-12 9-34z',
@@ -1149,6 +1170,211 @@ window.SpellbistroPlatformAdapter = {
     return cell;
   });
 
+  const SPAWN_PRESS = 90, SPAWN_FLY = 380, SPAWN_FLY_FAR = 460, ARC_DESKTOP = [60, 90],
+    ARC_MOBILE = 45, LAND = 200, MAX_FLYING = 6, DRAG_SCALE = 1.12, SNAP_BACK = 220,
+    MERGE_IN = 120, MERGE_POP = 180, BTN_DOWN = .94;
+  const backOut = 'cubic-bezier(.18,.85,.32,1.32)';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 700px), (pointer: coarse)');
+  const layer = $('fly-layer'), ghost = $('ghost');
+  const masked = new Map(), presses = new WeakMap(), coinRolls = new Set();
+  let coinFrame;
+  const colors = {A:'#c57439', B:'#48a992', C:'#8d71de', D:'#79beda', E:'#bf5142'};
+  const center = node => {
+    const {x, y, width, height} = node.getBoundingClientRect();
+    return {x: x + width / 2, y: y + height / 2};
+  };
+  const transform = ({x, y}, scale = 1, angle = 0) =>
+    `translate3d(${x}px,${y}px,0) translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;
+  const scaleFrames = (...values) => values.map(value => ({transform: `scale(${value})`}));
+  const fade = node => node?.animate([{opacity: 0}, {opacity: 1}], 120);
+  const animate = (node, frames, duration, easing = 'linear', delay = 0) =>
+    node?.animate(frames, {duration, easing, delay});
+  function sprite(point, content, type = 'dish') {
+    const node = document.createElement('span');
+    node.className = 'fx ' + type;
+    node.innerHTML = content;
+    node.style.transform = transform(point);
+    layer.append(node);
+    return node;
+  }
+  function effect(node, frames, duration, done, easing, delay) {
+    const animation = animate(node, frames, duration, easing, delay);
+    const clean = () => node.remove();
+    animation.oncancel = clean;
+    animation.onfinish = () => { clean(); done?.(); };
+    return animation;
+  }
+  function arc(start, end, content, duration, rise, done, type, spin = 0, fromScale = 1) {
+    const apex = Math.min(start.y, end.y) - rise;
+    // Interpolate the signed distance from the vertex to pass through both endpoints.
+    const a = Math.sqrt(start.y - apex), b = Math.sqrt(end.y - apex);
+    const frames = Array.from({length: 33}, (_, i) => {
+      const t = i / 32;
+      return {transform: transform({x: start.x + (end.x - start.x) * t,
+        y: apex + (a - (a + b) * t) ** 2}, fromScale + (1 - fromScale) * t, spin * Math.sin(Math.PI * t))};
+    });
+    return effect(sprite(start, content, type), frames, duration, done);
+  }
+  function conceal(index, item) {
+    const entry = {item};
+    masked.set(index, entry);
+    cells[index].classList.add('concealed');
+    return entry;
+  }
+  function reveal(index, entry) {
+    if (masked.get(index) !== entry || state.board[index] !== entry.item) return false;
+    masked.delete(index);
+    cells[index].classList.remove('concealed');
+    return true;
+  }
+  function interrupt(index) {
+    for (const animation of masked.get(index)?.animations || []) {
+      animation.cancel();
+      animation.effect.target.remove();
+    }
+    masked.delete(index);
+    cells[index]?.classList.remove('concealed');
+  }
+  function ring(point, color, duration) {
+    const node = sprite(point, '', 'ring');
+    node.style.color = color;
+    effect(node, [{transform: transform(point, .35), opacity: 1},
+      {transform: transform(point, 1.45), opacity: 0}], duration, null, 'ease-out');
+  }
+  function burst(point, color, count, duration, glyph = '✦') {
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2 * Math.PI / count;
+      const radius = 20 + Math.random() * 25;
+      const end = {x: point.x + Math.cos(angle) * radius, y: point.y + Math.sin(angle) * radius};
+      const node = sprite(point, glyph, 'spark');
+      node.style.color = color;
+      effect(node, [{transform: transform(point, .55), opacity: 1},
+        {transform: transform(end, 1.2, i * 25), opacity: 0}], duration, null, 'ease-out');
+    }
+  }
+  function itemMotion(index, item, frames, duration, easing) {
+    const icon = cells[index].querySelector('svg');
+    if (state.board[index] !== item) return;
+    if (reduced.matches) fade(icon);
+    else animate(icon, frames, duration, easing);
+  }
+  const activeFlights = () => layer.querySelectorAll('.spawn-flight').length;
+  function spawnFeel(index, {ok, reason, cell, item}) {
+    if (reduced.matches) {
+      fade(ok ? cells[cell].querySelector('svg') : cells[index]);
+      return;
+    }
+    presses.get(cells[index])?.cancel();
+    if (!ok) {
+      if (reason === 'full') animate(cells[index], [0,-4,4,-4,4,-4,4,0].map(x =>
+        ({transform: `translateX(${x}px)`})), 160);
+      return;
+    }
+    const start = center(cells[index]), end = center(cells[cell]);
+    const press = scaleFrames(1, .88, 1.06, 1);
+    press[1].offset = SPAWN_PRESS / 220;
+    press[0].easing = 'ease-out';
+    press[1].opacity = .84;
+    presses.set(cells[index], animate(cells[index], press, 220));
+    if (activeFlights() >= MAX_FLYING) return;
+    const entry = conceal(cell, item);
+    const distance = Math.abs(index % logic.COLS - cell % logic.COLS) +
+      Math.abs(Math.floor(index / logic.COLS) - Math.floor(cell / logic.COLS));
+    const [low, high] = ARC_DESKTOP;
+    entry.animations = [arc(start, end, art.dish(item), distance > 3 ? SPAWN_FLY_FAR : SPAWN_FLY,
+      narrow.matches ? ARC_MOBILE : low + Math.random() * (high - low), () => {
+        if (!reveal(cell, entry)) return;
+        itemMotion(cell, item, scaleFrames(1, '1.15,.85', .95, 1), LAND, backOut);
+        setTimeout(() => {
+          if (reduced.matches || state.board[cell] !== item || adMuted || masked.has(cell)) return;
+          const landed = center(cells[cell]);
+          burst(landed, colors[item.chain], 7, 250);
+          ring(landed, colors[item.chain], 250);
+        }, LAND);
+      }, 'dish spawn-flight', (Math.random() * 2 - 1) * 12, .6)];
+  }
+  function slide(start, index, item, duration, bounce = false) {
+    if (!item) return;
+    if (reduced.matches) { itemMotion(index, item); return; }
+    const end = center(cells[index]), entry = conceal(index, item);
+    const frames = [{transform: transform(start, DRAG_SCALE)}, {transform: transform(end)}];
+    if (bounce) frames.splice(1, 0, {transform: transform(end, .93), offset: .8});
+    entry.animations = [effect(sprite(start, art.dish(item)), frames, duration,
+      () => reveal(index, entry), 'ease-out')];
+  }
+  function mergeFeel(start, end, source, target, outcome) {
+    const {cell, item, kind} = outcome;
+    if (narrow.matches) navigator.vibrate?.(item.level >= 5 ? 20 : 12);
+    if (reduced.matches) { itemMotion(cell, item); return; }
+    const entry = conceal(cell, item);
+    entry.animations = [[start, source], [end, target]].map(([point, dish]) =>
+      effect(sprite(point, art.dish(dish)), [{transform: transform(point)},
+        {transform: transform(end, .7)}], MERGE_IN, () => {
+          if (!reveal(cell, entry)) return;
+          itemMotion(cell, item, scaleFrames(0, 1.25, 1), MERGE_POP, backOut);
+          ring(end, 'white', MERGE_POP);
+          burst(end, colors[item.chain], 12, 300);
+          if (item.level >= 5) ring(end, 'var(--gold)', 300);
+          const label = sprite(end, 'Lv.' + item.level, 'spark');
+          effect(label, [{transform: transform(end), opacity: 1},
+            {transform: transform({x: end.x, y: end.y - 24}), opacity: 0}], 600);
+        }, 'ease-in'));
+    if (kind === 'unseal') burst(end, 'var(--gold)', 4, 300, '◆');
+  }
+  function deliveryFeel(start, end, slot, item, coins) {
+    const counter = $('coin-value');
+    if (reduced.matches) {
+      fade($('orders').querySelector(`[data-order="${slot}"]`));
+      fade(counter);
+      return;
+    }
+    const roll = {coins, start: Infinity};
+    coinRolls.add(roll);
+    updateCoins();
+    arc(start, end, art.dish(item), 360, 45, () => {
+      if (!coinRolls.has(roll)) return;
+      effect(sprite(end, '✓', 'spark'), [{opacity: 1}, {opacity: 0}], 400);
+      arc(end, center(counter), '+' + fmt(coins), 400, 22, () => {
+        roll.start = performance.now();
+        coinFrame ??= requestAnimationFrame(rollCoins);
+      }, 'spark');
+    }, 'dish');
+  }
+  function updateCoins(time = performance.now()) {
+    let remainingCoins = 0;
+    for (const roll of coinRolls) {
+      const progress = (time - roll.start) / 500;
+      if (progress >= 1) coinRolls.delete(roll);
+      else remainingCoins += roll.coins * (1 - Math.max(0, progress));
+    }
+    text('coin-value', fmt(Math.max(0, state.coins - Math.round(remainingCoins))));
+  }
+  function rollCoins(time) {
+    updateCoins(time);
+    coinFrame = [...coinRolls].some(roll => Number.isFinite(roll.start)) ? requestAnimationFrame(rollCoins) : undefined;
+  }
+  function infusionFeel(index, source, item) {
+    if (reduced.matches) { itemMotion(index, item); return; }
+    const start = center(cells[index]), altar = center(cells[2]), entry = conceal(index, item);
+    entry.animations = [arc(start, altar, art.dish(source), 300, 35, () => {
+      ring(altar, 'var(--gold)', 400);
+      entry.animations = [effect(sprite(altar, art.dish(item)), [{opacity: .65}, {opacity: 1}], 400, () => {
+        entry.animations = [arc(altar, center(cells[index]), art.dish(item), 300, 35, () => {
+          if (reveal(index, entry)) itemMotion(index, item, scaleFrames(.85, 1.15, 1), 140, backOut);
+        })];
+      })];
+    })];
+  }
+  function clearFeel() {
+    layer.getAnimations({subtree: true}).forEach(animation => animation.cancel());
+    layer.replaceChildren();
+    for (const index of masked.keys()) interrupt(index);
+    coinRolls.clear();
+    updateCoins();
+  }
+  reduced.addEventListener('change', clearFeel);
+
   function fit() {
     const {clientWidth: width, clientHeight: height} = $('board-wrap');
     const gap = height < 310 ? 2 : 5;
@@ -1162,6 +1388,7 @@ window.SpellbistroPlatformAdapter = {
     const guided = !modal && !adMuted ? logic.ftueTarget(state) : -1;
     cells.forEach((cell, index) => {
       const item = state.board[index];
+      if (masked.has(index) && masked.get(index).item !== item) interrupt(index);
       const id = logic.FACILITIES[index];
       const locked = id && id !== 'altar' && !logic.isUnlocked(state, id);
       const hot = (state.generators[id]?.overheatUntil || 0) > now();
@@ -1177,6 +1404,7 @@ window.SpellbistroPlatformAdapter = {
       }
       cell.className = ['cell', id && 'facility', id === 'altar' && 'altar', locked && 'locked',
         !item && !id && 'empty', item?.sealed && 'sealed', selected === index && 'selected',
+        masked.has(index) && 'concealed', pointer?.target === index && 'merge-target',
         pointer?.dragging && pointer.from === index && 'held', index === guided && 'ftue-pulse', hintPair?.includes(index) && 'hint-pulse'].filter(Boolean).join(' ');
       cell.setAttribute('aria-label', name);
       cell.title = name;
@@ -1216,7 +1444,7 @@ window.SpellbistroPlatformAdapter = {
           stroke="${color(item?.sealed ? 'seal-edge' : 'cell-edge')}"/>
         ${icon.replace('<svg ', '<svg x="3" y="3" width="52" height="52" ')}</g>`;
     }).join('');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
+    const svg = `<svg xmlns="http\x3a//www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
       <defs><radialGradient id="postcard-sky"><stop stop-color="${color('sky-warm')}"/>
         <stop offset="1" stop-color="${color('page')}"/></radialGradient></defs>
       <rect width="900" height="620" fill="url(#postcard-sky)"/>
@@ -1349,7 +1577,7 @@ window.SpellbistroPlatformAdapter = {
     document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant-TW' : 'en';
     document.title = t('title');
     text('title', t('title'));
-    text('coin-label', t('coins')); text('coin-value', fmt(state.coins));
+    text('coin-label', t('coins')); updateCoins();
     text('energy-label', t('energy')); text('energy-value', state.energy + '/100');
     $('game').dataset.chapter = state.chapter;
     if (crestChapter !== state.chapter) {
@@ -1383,6 +1611,7 @@ window.SpellbistroPlatformAdapter = {
     text('energy-ad', t('refillCompact'));
     $('energy-ad').setAttribute('aria-label', t('energyAd'));
     $('bubble').hidden = !state.bubble;
+    $('bubble').classList.toggle('anchored', state.bubble === animatedBubble);
     text('bubble', state.bubble ? t('bubble') + ' · ' + remaining(state.bubble.expiresAt) : '');
     $('ad-shield').querySelector('p').textContent = t('adShield');
     renderInspector();
@@ -1457,7 +1686,7 @@ window.SpellbistroPlatformAdapter = {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { $('toast').hidden = true; toastMessage = null; }, 1700);
   }
-  function sound(kind) {
+  function sound(kind, mergeLevel) {
     if (muted || adMuted || !$('ad-shield').hidden) return;
     const notes = {tap:[262], spawn:[330], merge:[392,523,659], unseal:[180,440,740],
       infuse:[523,659,784,1047], deliver:[659,880], renovate:[392,523,659,784,1047]};
@@ -1473,7 +1702,7 @@ window.SpellbistroPlatformAdapter = {
         const oscillator = context.createOscillator(), gain = context.createGain();
         const start = context.currentTime + index * (kind === 'infuse' ? .014 : .045);
         oscillator.type = kind === 'unseal' && index === 0 ? 'triangle' : 'sine';
-        oscillator.frequency.value = frequency;
+        oscillator.frequency.value = frequency * (mergeLevel ? 2 ** ((mergeLevel - 2) / 12) : 1);
         gain.gain.setValueAtTime(.001, start);
         gain.gain.exponentialRampToValueAtTime(kind === 'tap' ? .025 : .08, start + .015);
         gain.gain.exponentialRampToValueAtTime(.001, start + .17);
@@ -1484,7 +1713,7 @@ window.SpellbistroPlatformAdapter = {
   }
   function result(outcome, kind) {
     if (!outcome.ok && outcome.reason) toast(outcome.reason);
-    if (outcome.ok) sound(kind || outcome.kind);
+    if (outcome.ok) sound(kind || outcome.kind, ['merge', 'unseal'].includes(outcome.kind) ? outcome.item.level : 0);
     const discoveries = logic.discoveredCount(state);
     if (discoveries > reportedDiscoveries || outcome.kind === 'craving' || kind === 'renovate' && outcome.ok) {
       platform.happytime();
@@ -1497,7 +1726,20 @@ window.SpellbistroPlatformAdapter = {
     if (state.pendingOffline) modal = {type: 'offline', coins: state.pendingOffline};
     else if (state.pendingChest) modal = {type: 'chest', coins: state.pendingChest.coins};
   }
-  function drop(from, to) {
+  const canMerge = (source, target) => source?.level && target && !source.sealed &&
+    !source.flavor && !target.flavor && source.chain === target.chain &&
+    source.level === target.level && source.level < 6;
+  let animatedBubble;
+  function popBubble() {
+    const node = $('bubble'), point = center(cells[state.bubble.origin]);
+    animatedBubble = state.bubble;
+    node.classList.add('anchored');
+    node.style.left = Math.max(0, Math.min(innerWidth - node.offsetWidth,
+      point.x + cells[state.bubble.origin].offsetWidth * .38)) + 'px';
+    node.style.top = Math.max(0, point.y - node.offsetHeight) + 'px';
+    animate(node, scaleFrames(0, 1.12, 1), 240, backOut);
+  }
+  function drop(from, to, start = center(cells[from])) {
     if (to === 2) {
       const preview = logic.previewInfusion(state, from);
       if (preview.ok) {
@@ -1505,11 +1747,24 @@ window.SpellbistroPlatformAdapter = {
         modal = {type: 'infusion', cell: from, preview, flavor: preview.flavor};
       }
       result(preview);
-      return;
+      return preview.ok;
     }
+    const source = state.board[from], target = state.board[to], bubble = state.bubble;
     const outcome = logic.move(state, from, to, now());
-    if (outcome.ok) selected = to;
+    if (outcome.ok) {
+      interrupt(from); interrupt(to);
+      selected = to;
+    }
     result(outcome);
+    if (!outcome.ok) return false;
+    if (outcome.kind === 'merge' || outcome.kind === 'unseal') {
+      mergeFeel(start, center(cells[to]), source, target, outcome);
+      if (state.bubble && state.bubble !== bubble) {
+        if (reduced.matches) fade($('bubble'));
+        else popBubble();
+      }
+    } else slide(start, to, source, 120);
+    return true;
   }
   function tap(index) {
     if (modal || adMuted) return;
@@ -1520,57 +1775,95 @@ window.SpellbistroPlatformAdapter = {
     } else if (id) {
       selected = index;
       if (logic.isUnlocked(state, id) && state.generators[id].overheatUntil <= now()) {
-        result(logic.spawn(state, id, now()));
+        spawnFeel(index, result(logic.spawn(state, id, now())));
       } else { sound('tap'); render(); }
     } else {
       const source = state.board[selected], target = state.board[index];
-      const related = source && target && !source.flavor && !target.flavor &&
-        source.chain === target.chain && source.level === target.level && source.level < 6;
-      if (selected !== index && source?.level && !source.sealed && (!target || related)) {
+      if (selected !== index && source?.level && !source.sealed && (!target || canMerge(source, target))) {
         drop(selected, index);
       } else {
         selected = selected === index || !target ? null : index;
         sound('tap');
         render();
+        if (reduced.matches) fade(cells[index].querySelector('svg'));
       }
     }
   }
   const board = $('board');
+  const targetAt = (x, y) => Number(document.elementFromPoint(x, y)?.closest('[data-cell]')?.dataset.cell);
+  function showDrag(x, y) {
+    const item = state.board[pointer.from];
+    if (!item?.level || item.sealed) return;
+    if (!pointer.dragging) {
+      pointer.dragging = true;
+      interrupt(pointer.from);
+      ghost.innerHTML = art.dish(item);
+      ghost.hidden = false;
+      renderBoard();
+    }
+    ghost.style.transform = transform({x, y}, reduced.matches ? 1 : DRAG_SCALE);
+    const to = targetAt(x, y);
+    const target = to !== pointer.from && canMerge(item, state.board[to]) ? to : null;
+    if (target !== pointer.target) {
+      cells[pointer.target]?.classList.remove('merge-target');
+      cells[target]?.classList.add('merge-target');
+      pointer.target = target;
+    }
+  }
+  const pressedButtons = new Map();
+  document.addEventListener('pointerdown', event => {
+    const button = event.target.closest('button:not(:disabled)');
+    if (!button || event.button !== 0 || adMuted || reduced.matches) return;
+    pressedButtons.set(event.pointerId, button);
+    presses.get(button)?.cancel();
+    presses.set(button, button.animate(scaleFrames(1, BTN_DOWN),
+      {duration: 80, easing: 'ease-out', fill: 'forwards'}));
+  }, true);
   board.addEventListener('pointerdown', event => {
     const cell = event.target.closest('[data-cell]');
     if (!cell || event.button !== 0 || pointer || modal || adMuted) return;
     const from = Number(cell.dataset.cell);
     pointer = {id: event.pointerId, from, x: event.clientX, y: event.clientY, dragging: false};
+    pointer.hold = setTimeout(() => showDrag(pointer.x, pointer.y), 120);
     board.setPointerCapture(event.pointerId);
   });
   board.addEventListener('pointermove', event => {
     if (pointer?.id !== event.pointerId) return;
-    const item = state.board[pointer.from];
-    if (!item?.level || item.sealed) return;
-    if (!pointer.dragging && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 6) {
-      pointer.dragging = true;
-      $('ghost').innerHTML = art.dish(item);
-      $('ghost').hidden = false;
-      renderBoard();
+    const {clientX: x, clientY: y} = event;
+    if (pointer.dragging || Math.hypot(x - pointer.x, y - pointer.y) > 6) {
+      clearTimeout(pointer.hold);
+      showDrag(x, y);
     }
-    $('ghost').style.left = event.clientX + 'px';
-    $('ghost').style.top = event.clientY + 'px';
   });
   function endPointer(event) {
     if (pointer?.id !== event.pointerId) return;
-    const {from, dragging} = pointer;
+    const {from, dragging, hold} = pointer;
+    clearTimeout(hold);
     pointer = null;
-    $('ghost').hidden = true;
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-cell]');
-    if (event.type !== 'pointercancel' && target) {
-      const to = Number(target.dataset.cell);
-      if (dragging && to !== from) drop(from, to);
-      else if (!dragging && to === from) tap(from);
-    }
+    ghost.hidden = true;
+    const {clientX: x, clientY: y} = event;
+    const to = event.type === 'pointercancel' ? NaN : targetAt(x, y);
+    if (dragging) {
+      if (to === from || !cells[to] || !drop(from, to, {x, y})) slide({x, y}, from, state.board[from], SNAP_BACK, true);
+    } else if (to === from) tap(from);
     renderBoard();
+  }
+  document.addEventListener('pointerup', releaseButton, true);
+  document.addEventListener('pointercancel', releaseButton, true);
+  function releaseButton(event) {
+    const button = pressedButtons.get(event.pointerId);
+    pressedButtons.delete(event.pointerId);
+    if (!button || !presses.has(button)) return;
+    const press = presses.get(button);
+    const scale = press.playState === 'running' ? Math.max(BTN_DOWN, 1 -
+      (1 - BTN_DOWN) * Math.min(1, press.currentTime / 80)) : BTN_DOWN;
+    press.cancel();
+    presses.delete(button);
+    if (!reduced.matches) animate(button, scaleFrames(scale, 1), 140, backOut);
   }
   board.addEventListener('pointerup', endPointer);
   board.addEventListener('pointercancel', endPointer);
+  board.addEventListener('lostpointercapture', endPointer);
   board.addEventListener('click', event => {
     const cell = event.target.closest('[data-cell]');
     if (cell && event.detail === 0) tap(Number(cell.dataset.cell));
@@ -1600,8 +1893,10 @@ window.SpellbistroPlatformAdapter = {
     $('game').dataset.adMuted = String(active);
     if (masterGain) masterGain.gain.value = active ? 0 : 1;
     if (active) {
+      clearTimeout(pointer?.hold);
       pointer = null;
-      $('ghost').hidden = true;
+      ghost.hidden = true;
+      clearFeel();
       context?.suspend().catch(() => {});
       logic.pauseTimers(state, now());
     } else {
@@ -1655,12 +1950,18 @@ window.SpellbistroPlatformAdapter = {
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (modal || !action) return;
     if (action === 'skip') { result(logic.skipCraving(state)); return; }
-    const outcome = logic.deliver(state, action.slice('deliver-'.length), now());
+    const slot = action.slice('deliver-'.length);
+    const card = event.target.closest('[data-order]');
+    const {cell} = logic.readiness(state, state.orders[slot]);
+    const item = state.board[cell];
+    const start = item && center(cells[cell]), end = center(card);
+    const outcome = logic.deliver(state, slot, now());
     if (outcome.ok) {
       if (!state.board[selected]) selected = null;
       toast(outcome.bonus ? 'bonus' : 'delivered', {coins: fmt(outcome.bonus || outcome.coins)});
     }
     result(outcome, 'deliver');
+    if (outcome.ok) deliveryFeel(start, end, slot, item, outcome.coins);
   };
   function claim(doubled) {
     const outcome = (modal.type === 'chest' ? logic.claimChest : logic.claimOffline)(state, doubled);
@@ -1681,15 +1982,18 @@ window.SpellbistroPlatformAdapter = {
     else if (action === 'new-bistro') modal = {type: 'reset'};
     else if (action === 'almanac') modal = {type: 'almanac'};
     else if (action === 'reset') {
+      clearFeel();
       state = logic.create(now(), now());
       reportedDiscoveries = logic.discoveredCount(state);
       selected = null;
       modal = null;
       save();
     } else if (action === 'infuse') {
-      const outcome = logic.confirmInfusion(state, modal.cell, modal.flavor);
+      const index = modal.cell, source = state.board[index];
+      const outcome = logic.confirmInfusion(state, index, modal.flavor);
       if (outcome.ok) modal = null;
       result(outcome, 'infuse');
+      if (outcome.ok) infusionFeel(index, source, outcome.item);
     } else if (action === 'sell-confirm') sell(true);
     else if (action === 'claim') claim(false);
     else if (action === 'double') rewarded(modal.type, () => claim(true));
