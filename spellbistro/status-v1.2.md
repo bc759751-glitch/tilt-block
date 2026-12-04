@@ -1,6 +1,45 @@
 # 秘味魔坊 v1.2「許哭逃出廚房」 status (2026-12-05, Hacker)
 Spec: docs/gdd-v1.2-escape.md (v1.2 + v1.2.1 §1.1 photo-based cat corrections). v1.1 sources snapshot: notes/v1.1-snapshot-pre-story/.
 
+## v1.2.1 (Gamer acceptance follow-up)
+Two fixes; no GitHub push.
+
+**Economy (stage 1 unchanged; stage 3 menus not lowered — energy alone hit the target):**
+- Big stage 3 small-clear energy: 12 → 25 (`STORY.smallEnergy = [0, 12, 12, 25]`).
+- Big stage 2 big-clear energy: 40 → 60 (`STORY.bigEnergy = [0, 40, 60, 40]`).
+- The fallback (drop the main dishes of big-stage-3 stages 8–10 by one level) was **not used**.
+
+**許哭 art:**
+- On a 390×844 phone, painted height (ear/head top to paws or box bottom) is **75.3 px** in both the boxed opening pose and standing/climbing poses (target ≥ 70 px). Scale is a shared `CAT_SCALE = 0.92`.
+- Ears are smaller, with rounder tips, and sit farther apart on the sides of the head (photo-checked; photos stay in `ref-xuku-private/` and are not in any output).
+- Zoom crop of the stage: `notes/story-v1.2/xuku-zoom.png`.
+
+### v1.2.1 results (notes/story-v1.2/final-run-v121.log)
+| Suite | Result |
+|---|---|
+| test.js | 51/51 (40 original + 11 story, including the new energy-table test) |
+| sim.js classic | PASS |
+| sim.js story (50 seeds, 3 s/action) | see table below; 0 stuck |
+| e2e-v1 | 25/25 |
+| e2e-ads | 20/20 |
+| e2e-feel | 4/4 |
+| e2e-story | 10/10 (now also asserts cat height ≥ 70 px on mobile; stage pixel change mobile 1→5 12.5%, 5→10 9.7%, 1→10 16.8%) |
+
+Simulation medians (minutes), 50/50 finished every row:
+
+| Big stage | No ads | With ads |
+|---|---:|---:|
+| 1 | 12.2 (10.9–13.7) | 13.2 |
+| 2 | 21.6 | 22.7 |
+| 3 | 58.9 (max 77.7) | 30.5 (was 32.1 in v1.2; same ballpark) |
+
+Stage 1 no-ad median still inside 12–25. Stage 3 no-ad median 58.9 ≤ 60. With-ads stage 3 stays around the previous 32-minute level.
+
+Release: `release/spellbistro-web-v1.2.html` = `release/web/index.html`, **164,898 bytes**, sha256 `adbf4c12290410aa1162a8e29f7ac8b42cfda6b2312ff642aea57c7738e94b2d`; 0 `__SPELLBISTRO__`, 0 external URLs, no images. v1.0 artifacts restored with `notes/story-v1.2/restore-v1.0.sh` (95,568 bytes).
+
+## Earlier v1.2 notes
+Spec: docs/gdd-v1.2-escape.md (v1.2 + v1.2.1 §1.1 photo-based cat corrections). v1.1 sources snapshot: notes/v1.1-snapshot-pre-story/.
+
 ## Changed / new files
 - logic.js: story engine (STORY_DATA menu table 3×10, startStory/setMode, storyMenu/Readiness/Deliver/Ack/Replay/Stuck/Progress); unlockedChains uses the big stage in story mode; 60% spawn bias; side dish; story timers in tick/pause/resume; restore() keeps/sanitises `story`. Classic numbers unchanged.
 - story-art.js (new): vector 許哭 (GDD v1.2.1 palette #EBC093/#D29A66/#F7E2C6, eyes #C8893A, nose #E8999B, pads #F2A1A8, ~25% tabby marks, box pose) + 3 rooms (kitchen box stack/window, pantry 3 locks + key shards + rope ladder, cellar 10 runes + door).
