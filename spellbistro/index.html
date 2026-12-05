@@ -328,16 +328,17 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #stage .cat-tail{transform-box:fill-box;transform-origin:0 100%}
 #stage .cat-eye,#stage .cat-ear{transform-box:fill-box;transform-origin:center}
 #stage .cat-ear{transform-origin:50% 100%}
+#stage .cat-tongue{transform-box:fill-box;transform-origin:50% 0}
 #stage #cat-anim{transform-box:fill-box;transform-origin:50% 100%}
 #stage [data-pose="happy"] .cat-eyes,#stage [data-pose="escape"] .cat-eyes{opacity:0}
 #stage [data-pose="happy"] .cat-eyes-happy,#stage [data-pose="escape"] .cat-eyes-stars{opacity:1}
 #stage :is([data-pose="happy"],[data-pose="effort"],[data-pose="escape"]) .cat-mouth{opacity:0}
 #stage :is([data-pose="happy"],[data-pose="escape"]) .cat-mouth-smile,
 #stage [data-pose="effort"] .cat-mouth-effort,#stage [data-pose="effort"] .cat-sweat{opacity:1}
-#stage [data-pose="anxious"] .cat-eye{scale:1.18}
-#stage [data-pose="anxious"] .cat-ear{scale:1.2 .55;rotate:18deg}
+#stage [data-pose="happy"] .cat-ear{rotate:-9deg}
+#stage [data-pose="anxious"] .cat-ear{scale:1 .76;rotate:10deg}
 #stage [data-boxed="true"] :is(.cat-box,.cat-box-back,.cat-box-paws){opacity:1}
-#stage [data-boxed="true"] :is(.cat-body,.cat-tail){visibility:hidden}
+#stage [data-boxed="true"] :is(.cat-forelegs,.cat-tail){visibility:hidden}
 #stage [data-boxed="false"][data-pose="effort"] .cat-body .cat-paw,
 #stage [data-boxed="false"][data-pose="anxious"] .cat-body .cat-paw-r{translate:0 -5px}
 #stage [data-pose="effort"] .cat-body .cat-pads,
@@ -347,7 +348,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   #cat-pos{transition:transform 1.4s cubic-bezier(.3,.9,.35,1.08)}
   #stage.escaping #cat-pos{transition-duration:1.9s}
   #stage [data-pose="idle"] .cat-tail{animation:tail-sway 3s ease-in-out infinite}
-  #stage [data-pose="idle"] .cat-eye{animation:cat-blink 3s infinite}
+  #stage [data-pose="idle"] .cat-eye{animation:cat-blink 5s ease-in-out infinite}
+  #stage [data-pose="idle"] .cat-tongue{animation:cat-tongue-peek 8s ease-in-out infinite}
+  #stage [data-pose="happy"] .cat-tail{animation:cat-tail-flick .6s ease-in-out}
   #stage [data-pose="happy"] #cat-anim{animation:cat-hop .45s ease-out 2}
   #stage [data-pose="effort"] #cat-anim{animation:cat-push .5s ease-in-out 3}
   #stage [data-pose="effort"] .cat-body .cat-paw-l{animation:cat-climb .5s ease-in-out infinite}
@@ -362,13 +365,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   #game:has(#stage.escaping) #toolbar button.hint-pulse{animation:golden-pulse 1.4s ease-in-out infinite}
 }
 @keyframes tail-sway{0%,100%{rotate:0deg}50%{rotate:-14deg}}
-@keyframes cat-blink{0%,90%,100%{scale:1 1}94%{scale:1 .1}}
-@keyframes cat-hop{40%{translate:0 -16px;scale:.96 1.06}80%{translate:0 0;scale:1.06 .94}}
-@keyframes cat-push{25%{scale:1.04 .98}65%{translate:4px -3px;scale:.97 1.04;rotate:2deg}}
+@keyframes cat-blink{0%,93%,100%{scale:1 1}96%,97%{scale:1 .09}}
+@keyframes cat-tongue-peek{0%,76%,90%,100%{scale:1 1}82%{scale:1 1.32}}
+@keyframes cat-tail-flick{0%,100%{rotate:0deg}32%{rotate:-10deg}68%{rotate:4deg}}
+@keyframes cat-hop{40%{translate:0 -16px;scale:.96 1.025}80%{translate:0 0;scale:1.06 .975}}
+@keyframes cat-push{25%{scale:1.04 .98}65%{translate:4px -3px;scale:.97 1.02;rotate:2deg}}
 @keyframes cat-climb{50%{translate:0 -10px}}
 @keyframes cat-bang{50%{translate:5px -9px}}
 @keyframes cat-shiver{25%{translate:-1.5px 0}75%{translate:1.5px 0}}
-@keyframes cat-spin{to{rotate:360deg}}
+@keyframes cat-spin{0%,100%{scale:1 1}50%{scale:-1 1}}
 @keyframes fresh-pop{0%{scale:.2;opacity:0;translate:0 -30px}100%{scale:1;opacity:1;translate:0 0}}
 @keyframes stardust-twinkle{50%{scale:1.8;opacity:.3}}
 @keyframes card-in{from{scale:.4;opacity:0}}
@@ -460,10 +465,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     ['A2 C2 D2', 'A3 D3 B2', 'B3 C3 D2', 'A4 C4 D2', 'D3* A3 C2', 'B5 C4 D3', 'A5 D5 B3 C2',
       'A5 D5* C4 B4', 'B6 D5* A4 C3', 'A6 B6 D5* C5']
   ];
-  const STORY_MENUS = STORY_DATA.map(stage => stage.map(menu => menu.split(' ').map(code =>
-    ({chain: code[0], level: Number(code[1]), magic: code.endsWith('*')}))));
+  let enchantedDishCount = 0;
+  const STORY_MENUS = STORY_DATA.map(stage => stage.map(menu => menu.split(' ').map(code => {
+    const magic = code.endsWith('*');
+    return {chain: code[0], level: Number(code[1]), magic,
+      ...(magic ? {flavor: FLAVORS[enchantedDishCount++ % FLAVORS.length]} : {})};
+  })));
   const STORY_ROOMS = ['kitchen', 'pantry', 'cellar'];
   // v1.2.1: stage 3 small-clear energy 12→25; stage 2 big-clear energy 40→60. Stage 1 unchanged.
+  // v1.4: spawn no longer uses STORY.bias.
   const STORY = {small: 10, smallEnergy: [0, 12, 12, 25], bigEnergy: [0, 40, 60, 40],
     sideEnergy: 5, sideMs: 90000, bias: .6, sideFrom: 6};
   const smallReward = story => STORY.smallEnergy[story.bigStage];
@@ -642,13 +652,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     const cell = nearestEmpty(state, FACILITIES.indexOf(chain));
     if (cell < 0) return fail('full');
     if (state.energy < 1) return fail('noEnergy');
-    let output = chain;
-    if (isStory(state)) {
-      // Story mode: 60% of off-menu taps are redirected to a chain the current menu still needs.
-      const needed = storyNeeded(state).filter(id => isUnlocked(state, id));
-      if (needed.length && !needed.includes(chain) && random(state, rng) < STORY.bias) output = pick(state, needed, rng);
-    }
-    const item = {chain: output, level: random(state, rng) < .85 ? 1 : 2};
+    const item = {chain, level: random(state, rng) < .85 ? 1 : 2};
     state.board[cell] = item;
     discover(state, item.chain, item.level);
     if (state.ftue === 0) state.ftue = 1;
@@ -864,7 +868,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       ({...dish, done: story.done[index] === true}));
   }
   const storyMatch = (dish, item) => !!item && !item.sealed && item.chain === dish.chain &&
-    item.level === dish.level && !!item.flavor === !!dish.magic;
+    item.level === dish.level && !!item.flavor === !!dish.magic &&
+    (!dish.magic || !dish.flavor || item.flavor === dish.flavor);
   function storyNeeded(state) {
     if (!isStory(state) || state.story.complete) return [];
     const chains = storyMenu(state).filter(dish => !dish.done).map(dish => dish.chain);
@@ -1415,77 +1420,135 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 (function () {
   'use strict';
   // Cookie and the three escape rooms are drawn in SVG.
-  const FUR = '#EBC093', SHADE = '#D29A66', BELLY = '#F7E2C6', EYE = '#C8893A', NOSE = '#E8999B', PAD = '#F2A1A8';
-  const INK = '#8A5A3B', PINK = '#F4A6B0', INNER_EAR = '#F2C6C2', KRAFT = '#C9965E', KRAFT_EDGE = '#8A5A30';
+  const FUR = '#E6C3A1', SHADE = '#CDA27F', BELLY = '#F4E2CE', EYE = '#C9A341', NOSE = '#E4A09A', PAD = '#F2A1A8';
+  const EDGE = '#B08664', STRIPE = '#B98A62', MOUTH = '#A87C5E', TONGUE = '#E98C95', INNER_EAR = '#E8B4A6';
+  const KRAFT = '#C9965E', KRAFT_EDGE = '#8A5A30';
   const W = 360, H = 300, FLOOR = 262;
   const star = (x, y, r = 4) => `<path d="M${x} ${y - r}l${r * .28} ${r * .72} ${r * .72} ${r * .28}-${r * .72} ${r * .28}-${r * .28} ${r * .72}-${r * .28}-${r * .72}-${r * .72}-${r * .28} ${r * .72}-${r * .28}z"/>`;
-  const paw = (x, y, side) => `<g class="cat-paw cat-paw-${side}">
-    <ellipse cx="${x}" cy="${y}" rx="7" ry="6" fill="${FUR}"/>
-    <g class="cat-pads" stroke="none" opacity="0">
-      <ellipse cx="${x}" cy="${y + 1.4}" rx="3.2" ry="2.4" fill="${PAD}"/>
-      <circle cx="${x - 3.2}" cy="${y - 2}" r="1.2" fill="${PINK}"/>
-      <circle cx="${x}" cy="${y - 3}" r="1.2" fill="${PINK}"/>
-      <circle cx="${x + 3.2}" cy="${y - 2}" r="1.2" fill="${PINK}"/>
+  const paw = (x, y, side) => `<g class="cat-paw cat-paw-${side}" transform="translate(${x} ${y})">
+    <path d="M-6 -5C-6 -9 6 -9 6 -5Q8 -2 7 2Q6 5 0 5Q-6 5 -7 2Q-8 -2 -6 -5Z"
+      fill="url(#cookie-paw)" stroke="${EDGE}" stroke-opacity=".4"/>
+    <path d="M-3.4 2l.3 1.3M0 2.4v1.4M3.4 2l-.3 1.3" stroke="${EDGE}" stroke-opacity=".4"/>
+    <g class="cat-pads" opacity="0" fill="${PAD}">
+      <ellipse cy="1.2" rx="3.2" ry="2.3"/>
+      <circle cx="-3.3" cy="-1.6" r="1.1"/><circle cy="-2.5" r="1.1"/><circle cx="3.3" cy="-1.6" r="1.1"/>
     </g>
   </g>`;
-  const eye = x => `<g class="cat-eye">
-    <circle cx="${x}" cy="-56.2" r="4.98" fill="${EYE}"/>
-    <g stroke="none">
-      <circle cx="${x}" cy="-56.2" r="3.49" fill="#3B2416"/>
-      <circle cx="${x + 1.8}" cy="-58.1" r="1.45" fill="#fff"/>
-      <circle cx="${x - 1.8}" cy="-54.5" r=".8" fill="#fff"/>
-    </g>
-  </g>`;
-  const ear = side => `<g transform="scale(${side} 1)"><g class="cat-ear">
-    <path d="M16.5 -74.2q2 -4.4 6.1 -6.4q1.6 -.7 2.3 1.2q1.3 3 .9 6.7z" fill="${FUR}"/>
-    <path d="M20 -74.7q1.5 -2.1 3.2 -3q.8 1.4 .7 3.5z" fill="${INNER_EAR}" stroke="none"/>
-  </g></g>`;
   function cat() {
-    // The 45.1-unit face spans 55% of the 82-unit silhouette and is 58.6 units wide.
-    return `<g class="xuku" data-cat="xuku" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <ellipse cx="0" cy="1" rx="34" ry="4" fill="#000" opacity=".22" stroke="none"/>
+    // The 42 × 31 face keeps the eye diameter at 15% of the head width.
+    const eye = x => `<g transform="translate(${x} -69.5)"><g class="cat-eye">
+      <circle r="3.15" fill="url(#cookie-iris)"/>
+      <circle r="1.73" fill="#2A1E14"/>
+      <circle cx="-.83" cy="-1.04" r=".9" fill="#FFF"/>
+      <circle cx=".95" cy=".95" r=".33" fill="#FFF"/>
+      <path d="M-3 -.85C-2.2 -3.9 2.2 -3.9 3 -.85" fill="none" stroke="#6F503D" stroke-width=".5"/>
+    </g></g>`;
+    const ear = side => `<g transform="scale(${side} 1)"><g class="cat-ear">
+      <path d="M10.4 -82.2C11.5 -85.1 13.6 -88.1 15.5 -89.5C16.7 -90.5 17.9 -89.8 18.6 -88.5
+               C19.8 -86.3 20.1 -83.8 20 -81.6Q18 -76 12 -78.6Z"
+        fill="url(#cookie-coat)" stroke="${EDGE}" stroke-opacity=".4"/>
+      <path d="M15.1 -84.1Q15.8 -86 17 -86.8Q17.6 -87.1 17.9 -86.2Q18.2 -85.1 18 -83.8Q16.5 -83.5 15.1 -84.1Z"
+        fill="${INNER_EAR}" opacity=".78"/>
+    </g></g>`;
+    return `<g class="xuku" data-cat="xuku" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <radialGradient id="cookie-coat" cx="39%" cy="32%" r="70%">
+          <stop stop-color="#EFD4B8"/><stop offset=".58" stop-color="${FUR}"/><stop offset="1" stop-color="${SHADE}"/>
+        </radialGradient>
+        <radialGradient id="cookie-face" cx="43%" cy="34%" r="71%">
+          <stop stop-color="#EFD5BB"/><stop offset=".65" stop-color="${FUR}"/><stop offset="1" stop-color="${SHADE}"/>
+        </radialGradient>
+        <linearGradient id="cookie-bib" x2="12%" y2="100%">
+          <stop stop-color="${SHADE}"/><stop offset=".29" stop-color="${BELLY}"/><stop offset="1" stop-color="${FUR}"/>
+        </linearGradient>
+        <radialGradient id="cookie-muzzle" cx="48%" cy="44%" r="62%">
+          <stop stop-color="${BELLY}"/><stop offset=".68" stop-color="${BELLY}" stop-opacity=".86"/>
+          <stop offset="1" stop-color="${FUR}" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="cookie-paw" x2="20%" y2="100%">
+          <stop stop-color="${FUR}"/><stop offset=".68" stop-color="${BELLY}"/><stop offset="1" stop-color="${FUR}"/>
+        </linearGradient>
+        <linearGradient id="cookie-tail" x1="40%" y1="12%" x2="60%" y2="98%">
+          <stop stop-color="${FUR}"/><stop offset=".57" stop-color="#EED2B3"/><stop offset="1" stop-color="${SHADE}"/>
+        </linearGradient>
+        <radialGradient id="cookie-iris">
+          <stop offset=".58" stop-color="${EYE}"/><stop offset=".88" stop-color="#A9913B"/>
+          <stop offset="1" stop-color="#9C8A3A"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="0" cy="1" rx="34" ry="4" fill="#000" opacity=".22"/>
       <path class="cat-box-back" opacity="0" d="M-34 -36l6 -9h56l6 9z" fill="#9E6C40"/>
       <g class="cat-tail">
-        <path d="M21 -9q14 2 18 -7q3 -7 -1 -10q-4 -2 -6 3q-2 5 -10 4z" fill="${FUR}"/>
-        <path d="M27 -19q3 4 2 9M32 -22q4 3 4 8M35 -26q3 1 5 4" fill="none" opacity=".3"/>
+        <path d="M17 -14C26 -10 36 -12 41 -18C43 -21 41 -25 44 -28C48 -32 54 -28 54 -23C54 -12 45 -4 35 -2Q25 0 17 -4Z"
+          fill="url(#cookie-tail)" stroke="${EDGE}" stroke-opacity=".4"/>
+        <path d="M25 -12q3 4 2 10M33 -13q4 3 5 10M40 -17q5 1 8 7M42.5 -23q5 -3 10 .4"
+          fill="none" stroke="${STRIPE}" stroke-opacity=".24" stroke-width="2"/>
       </g>
       <g class="cat-body">
-        <path d="M0 -44C13 -44 25 -31 27 -17C29 -5 19 -1 0 -1C-19 -1 -29 -5 -27 -17C-25 -31 -13 -44 0 -44Z" fill="${FUR}"/>
-        <path d="M-25 -19q3 15 25 15t25 -15q1 17 -25 17t-25 -17" fill="${SHADE}" stroke="none"/>
-        <path d="M0 -33c10 0 17 10 16 17q-1 9 -16 9t-16 -9c-1 -7 6 -17 16 -17z" fill="${BELLY}" stroke="none"/>
-        <ellipse cx="-22" cy="-5" rx="7" ry="6" fill="${FUR}"/>
-        <ellipse cx="22" cy="-5" rx="7" ry="6" fill="${FUR}"/>
-        ${paw(-8, -5, 'l')}${paw(8, -5, 'r')}
+        <path d="M0 -62C12 -62 17 -54 20 -41C23 -32 29 -23 29 -13C29 -3 19 0 0 0C-19 0 -29 -3 -29 -13C-29 -23 -23 -32 -20 -41C-17 -54 -12 -62 0 -62Z"
+          fill="url(#cookie-coat)" stroke="${EDGE}" stroke-opacity=".4"/>
+        <path d="M0 -59C12 -59 14 -46 16 -35C18 -26 18 -18 12 -14Q0 -8 -12 -14C-18 -18 -18 -26 -16 -35C-14 -46 -12 -59 0 -59Z"
+          fill="url(#cookie-bib)"/>
+        <path d="M-10 -49q10 6 20 0M-12 -44q12 7 24 0"
+          fill="none" stroke="${STRIPE}" stroke-opacity=".22" stroke-width="1.1"/>
+        <path d="M-15 -22q-7 5 -8 12M15 -22q7 5 8 12" fill="none" stroke="${EDGE}" stroke-opacity=".27"/>
+        <g class="cat-forelegs">
+          <path d="M-15 -25Q-10 -20 -3 -23L-2 -9Q-2 -3 -9 -3Q-16 -3 -16 -9Z
+                   M15 -25Q10 -20 3 -23L2 -9Q2 -3 9 -3Q16 -3 16 -9Z" fill="url(#cookie-paw)"/>
+          <path d="M-15.3 -17q6 2.8 12 0M-15.6 -13q6.2 2.8 12.7 0
+                   M15.3 -17q-6 2.8 -12 0M15.6 -13q-6.2 2.8 -12.7 0"
+            fill="none" stroke="${STRIPE}" stroke-opacity=".22" stroke-width="1.1"/>
+          ${paw(-9, -4, 'l')}${paw(9, -4, 'r')}
+        </g>
       </g>
       <g class="cat-box" opacity="0">
-        <path d="M-34 -36l-10 -8 2 12zM34 -36l10 -8 -2 12z" fill="#D8A86C"/>
-        <rect x="-34" y="-36" width="68" height="37" rx="2" fill="${KRAFT}"/>
+        <path d="M-34 -36l-10 -8 2 12zM34 -36l10 -8 -2 12z" fill="#D8A86C" stroke="${KRAFT_EDGE}"/>
+        <rect x="-34" y="-36" width="68" height="37" rx="2" fill="${KRAFT}" stroke="${KRAFT_EDGE}"/>
         <path d="M-33 -31h66" stroke="#B5824C"/>
-        <rect x="-24" y="-23" width="15" height="9" fill="none" stroke="#9C6A3A" stroke-width="1"/>
+        <rect x="-24" y="-23" width="15" height="9" fill="none" stroke="#9C6A3A"/>
       </g>
       <g class="cat-head">
         ${ear(-1)}${ear(1)}
-        <path d="M0 -81C17 -81 27 -73 29 -60C32 -46 22 -35.9 0 -35.9C-22 -35.9 -32 -46 -29 -60C-27 -73 -17 -81 0 -81Z" fill="${FUR}"/>
-        <path d="M-11 -75l2 4M0 -77v5M11 -75l-2 4" fill="none" opacity=".3"/>
-        <path d="M0 -53q5 -3 9 1q5 6 -2 9q-7 2 -14 0q-7 -3 -2 -9q4 -4 9 -1z" fill="${BELLY}" stroke="none"/>
-        <g fill="${PINK}" opacity=".6" stroke="none">
-          <ellipse cx="-21" cy="-48.5" rx="5" ry="2.7"/><ellipse cx="21" cy="-48.5" rx="5" ry="2.7"/>
+        <path d="M0 -85C9.4 -85 16.3 -82.5 18 -75.2C19.2 -70.6 21 -69 21 -64.6
+                 C21 -57.8 13.7 -54 0 -54C-13.7 -54 -21 -57.8 -21 -64.6
+                 C-21 -69 -19.2 -70.6 -18 -75.2C-16.3 -82.5 -9.4 -85 0 -85Z"
+          fill="url(#cookie-face)"/>
+        <path d="M18 -75.2C19.2 -70.6 21 -69 21 -64.6C21 -57.8 13.7 -54 0 -54
+                 C-13.7 -54 -21 -57.8 -21 -64.6C-21 -69 -19.2 -70.6 -18 -75.2"
+          fill="none" stroke="${EDGE}" stroke-opacity=".4"/>
+        <path d="M-15 -61Q0 -54.6 15 -61Q12 -55 0 -55Q-12 -55 -15 -61Z" fill="${SHADE}" opacity=".42"/>
+        <path d="M-10 -61.3Q0 -58.7 10 -61.3Q8 -56.3 0 -56.3Q-8 -56.3 -10 -61.3Z" fill="url(#cookie-muzzle)"/>
+        <path d="M-7 -80q1 2.1 2.8 3.7M-4 -81.8q1.2 3.9 4 5.1q2.8 -1.2 4 -5.1M7 -80q-1 2.1 -2.8 3.7"
+          fill="none" stroke="${STRIPE}" stroke-opacity=".24" stroke-width=".95"/>
+        <path d="M-17 -67l1.7 .9m-.8 1.6 1.5 .6M17 -67l-1.7 .9m.8 1.6-1.5 .6"
+          fill="none" stroke="${BELLY}" stroke-opacity=".64" stroke-width=".65"/>
+        <ellipse cx="-4.9" cy="-63.25" rx="8.5" ry="5.15" fill="url(#cookie-muzzle)"/>
+        <ellipse cx="4.9" cy="-63.25" rx="8.5" ry="5.15" fill="url(#cookie-muzzle)"/>
+        <g class="cat-eyes">${eye(-8.4)}${eye(8.4)}</g>
+        <path class="cat-eyes-happy" opacity="0" fill="#71513E"
+          d="M-11.7 -68.8q3 -5 6.6 0q-3.6 -2.9 -6.6 0ZM5.1 -68.8q3.6 -5 6.6 0q-3 -2.9 -6.6 0Z"/>
+        <g class="cat-eyes-stars" opacity="0" fill="#FFF1AB" stroke="#9C8A3A" stroke-width=".55">
+          ${star(-8.4, -69.5, 3.6)}${star(8.4, -69.5, 3.6)}
         </g>
-        <g class="cat-eyes">${eye(-12.31)}${eye(12.31)}</g>
-        <path class="cat-eyes-happy" opacity="0" d="M-17 -55q4.7 -6 9.4 0M7.6 -55q4.7 -6 9.4 0" fill="none"/>
-        <g class="cat-eyes-stars" opacity="0" fill="#FFF1AB">
-          ${star(-12.31, -56.2, 5.8)}${star(12.31, -56.2, 5.8)}
+        <path d="M-2.7 -66.5Q0 -67.3 2.7 -66.5Q3 -66 2.5 -65.6L.7 -64.2Q0 -63.7 -.7 -64.2L-2.5 -65.6Q-3 -66 -2.7 -66.5Z" fill="${NOSE}"/>
+        <g class="cat-mouth">
+          <path class="cat-tongue" d="M-1.9 -62.3Q0 -62.8 1.9 -62.3L1.7 -60.9Q0 -59 -1.7 -60.9Z" fill="${TONGUE}"/>
+          <path d="M0 -64.1v1.1q-1.5 1.1 -3.8 1.3M0 -63q1.5 1.1 3.8 1.3" fill="none" stroke="${MOUTH}" stroke-width=".75"/>
         </g>
-        <path d="M-2.7 -52.2h5.4l-2.2 1.9q-.5 .5 -1 0z" fill="${NOSE}" stroke="none"/>
-        <path class="cat-mouth" d="M-5 -50q.3 2.7 2.5 2.7q2 0 2.5 -2.1q.5 2.1 2.5 2.1q2.2 0 2.5 -2.7" fill="none"/>
-        <path class="cat-mouth-effort" opacity="0" d="M-4 -48.5h8" fill="none"/>
+        <path class="cat-mouth-effort" opacity="0" d="M0 -64.1v1.15m-3.35 1q3.35 -1.5 6.7 0"
+          fill="none" stroke="${MOUTH}" stroke-width=".85"/>
         <g class="cat-mouth-smile" opacity="0">
-          <path d="M-5.5 -48.5q5.5 1.5 11 0q-1 6 -5.5 6t-5.5 -6z" fill="#703E34"/>
-          <path d="M-2.8 -44q2.8 -2 5.6 0q-2.8 2 -5.6 0z" fill="${PAD}" stroke="none"/>
+          <path d="M0 -64.1v1.15" stroke="${MOUTH}" stroke-width=".75"/>
+          <path d="M-3.6 -62.55Q0 -63.6 3.6 -62.55Q2.4 -59.5 0 -59.5Q-2.4 -59.5 -3.6 -62.55Z" fill="#835746"/>
+          <path d="M-1.9 -60.85Q0 -62.6 1.9 -60.85Q1.3 -59.6 0 -59.6Q-1.3 -59.6 -1.9 -60.85Z" fill="${TONGUE}"/>
         </g>
-        <path class="cat-sweat" opacity="0" d="M24 -70q4.5 5.6 2.2 7.2q-4.2 1.8 -4.6 -1.3q-.2 -1.3 2.4 -5.9z" fill="#9FD8FF" stroke-width="1.2"/>
+        <path d="M-8.7 -63.8Q-15.4 -65.8 -23.6 -62.5M-9.1 -62.5Q-17 -62.7 -23.7 -58.7M-8.8 -61.2Q-15.2 -60.3 -21.2 -55.4
+                 M8.7 -63.8Q15.4 -65.8 23.6 -62.5M9.1 -62.5Q17 -62.7 23.7 -58.7M8.8 -61.2Q15.2 -60.3 21.2 -55.4"
+          fill="none" stroke="#FFF" stroke-opacity=".6" stroke-width=".65"/>
+        <path class="cat-sweat" opacity="0" d="M18.7 -78q4.2 4.8 2.3 6.2q-3.5 1.5 -4 -1.2q-.2 -1.1 1.7 -5Z"
+          fill="#9FD8FF" stroke="#648FA9" stroke-width=".7"/>
       </g>
-      <g class="cat-box-paws" opacity="0">${paw(-13, -35, 'l')}${paw(13, -35, 'r')}</g>
+      <g class="cat-box-paws" opacity="0">${paw(-13, -36, 'l')}${paw(13, -36, 'r')}</g>
     </g>`;
   }
   // Cardboard box (Cookie's favourite). x,y = top-left.
@@ -1966,7 +2029,7 @@ window.SpellbistroPlatformAdapter = {
     }
     presses.get(cells[index])?.cancel();
     if (!ok) {
-      if (reason === 'full') animate(cells[index], [0,-4,4,-4,4,-4,4,0].map(x =>
+      if (reason === 'full' || reason === 'overheated') animate(cells[index], [0,-4,4,-4,4,-4,4,0].map(x =>
         ({transform: `translateX(${x}px)`})), 160);
       return;
     }
@@ -2495,21 +2558,24 @@ window.SpellbistroPlatformAdapter = {
       html = `<div class="menu-note">${esc(story.complete && !escapeRun && !story.escape ? t('toBeContinued') : t('escape.' + (escapeRun || story.escape).bigStage))}</div>`;
     } else {
       const {dishes, side} = logic.storyReadiness(state);
-      data = JSON.stringify([lang, dishes.map(d => [d.chain, d.level, d.magic, d.done, d.ready, d.infusable]),
-        side && [side.chain, side.level, side.ready]]);
-      const slot = (dish, key, extra = '') => {
-        const name = dish.magic ? t('menuMagic', {dish: dish.label}) : dish.label;
-        const status = dish.done ? t('served') : dish.ready ? t('ready') : dish.infusable ? t('infusable') : t('waiting');
-        return `<button type="button" class="menu-dish ${dish.done ? 'done' : ''} ${dish.ready ? 'ready' : ''} ${extra}" data-menu="${key}"
-          aria-label="${esc(name + ' · ' + t('level', {level: dish.level}) + ' · ' + status)}" title="${esc(name)}">
-          ${art.dish({chain: dish.chain, level: dish.level, ...(dish.magic ? {flavor: 'nectar'} : {})})}
-          <span class="lv">${esc(t('level', {level: dish.level}))}${key === 'side' ? ' · <span class="side-timer"></span>' : ''}</span>
-          ${dish.magic ? '<span class="mark" aria-hidden="true">✦</span>' : ''}${dish.done ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</button>`;
+      const sideFlavor = logic.FLAVORS[state.nextFlavor];
+      data = JSON.stringify([lang, dishes.map(d => [d.chain, d.level, d.magic, d.flavor, d.done, d.ready, d.infusable]),
+        side && [side.chain, side.level, sideFlavor, side.ready]]);
+      const slot = (entry, key, extra = '') => {
+        const item = {chain: entry.chain, level: entry.level, flavor: entry.flavor};
+        const name = dish(item);
+        const label = key === 'side' ? t('sideDish') + ' · ' + name : name;
+        const status = entry.done ? t('served') : entry.ready ? t('ready') : entry.infusable ? t('infusable') : t('waiting');
+        return `<button type="button" class="menu-dish ${entry.done ? 'done' : ''} ${entry.ready ? 'ready' : ''} ${extra}" data-menu="${key}"
+          aria-label="${esc(label + ' · ' + t('level', {level: entry.level}) + ' · ' + status)}" title="${esc(label)}">
+          ${art.dish(item)}
+          <span class="lv">${esc(t('level', {level: entry.level}))}${key === 'side' ? ' · <span class="side-timer"></span>' : ''}</span>
+          ${entry.magic ? '<span class="mark" aria-hidden="true">✦</span>' : ''}${entry.done ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</button>`;
       };
       // Artwork gets fresh gradient IDs on every call, so compare the data, not the markup.
       if (data !== menuStamp) {
-        html = dishes.map((entry, index) => slot({...entry, label: dish(entry)}, index)).join('');
-        if (side) html += slot({...side, label: t('sideDish')}, 'side', 'side');
+        html = dishes.map((entry, index) => slot(entry, index)).join('');
+        if (side) html += slot({...side, flavor: sideFlavor}, 'side', 'side');
       }
     }
     if (html !== undefined && (data ?? html) !== menuStamp) {
@@ -2746,7 +2812,10 @@ window.SpellbistroPlatformAdapter = {
       const preview = logic.previewInfusion(state, from);
       if (preview.ok) {
         selected = from;
-        modal = {type: 'infusion', cell: from, preview, flavor: preview.flavor};
+        const pending = storyOn() && !state.story.complete && !state.story.escape
+          ? logic.storyMenu(state).filter(dish => dish.magic && !dish.done) : [];
+        const matching = pending.find(dish => dish.chain === preview.chain && dish.level === preview.level);
+        modal = {type: 'infusion', cell: from, preview, flavor: matching?.flavor ?? pending[0]?.flavor ?? preview.flavor};
       }
       result(preview);
       return preview.ok;
@@ -2776,9 +2845,14 @@ window.SpellbistroPlatformAdapter = {
       else { selected = index; sound('tap'); render(); }
     } else if (id) {
       selected = index;
-      if (logic.isUnlocked(state, id) && state.generators[id].overheatUntil <= now()) {
+      const unlocked = logic.isUnlocked(state, id);
+      if (unlocked && state.generators[id].overheatUntil <= now()) {
         spawnFeel(index, result(logic.spawn(state, id, now())));
-      } else { sound('tap'); render(); }
+      } else {
+        sound('tap');
+        render();
+        if (unlocked) spawnFeel(index, {ok: false, reason: 'overheated'});
+      }
     } else {
       const source = state.board[selected], target = state.board[index];
       if (selected !== index && source?.level && !source.sealed && (!target || canMerge(source, target))) {
