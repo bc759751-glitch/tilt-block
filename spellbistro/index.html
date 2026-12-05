@@ -187,7 +187,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #inspector strong{color:var(--gold)}
 #bubble{color:var(--gold)}
 #modal,#ad-shield{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;padding:12px;z-index:5}
-.dialog{width:min(100%,360px);background:linear-gradient(150deg,var(--dialog-top),var(--dialog-bottom));border:1px solid var(--dialog-edge);border-radius:18px;padding:16px;box-shadow:0 17px 60px var(--dialog-shadow);color:var(--ink);display:grid;gap:9px}
+.dialog{width:min(100%,360px);max-height:100%;overflow:auto;align-content:start;background:linear-gradient(150deg,var(--dialog-top),var(--dialog-bottom));border:1px solid var(--dialog-edge);border-radius:18px;padding:16px;box-shadow:0 17px 60px var(--dialog-shadow);color:var(--ink);display:grid;gap:9px}
 .dialog h2{color:var(--gold);font-size:21px}
 .dialog p{font-size:13px;overflow-wrap:anywhere}
 .dialog-buttons,.flavors{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -238,7 +238,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 }
 @media(prefers-reduced-motion:no-preference){.cell.selected{transition:box-shadow .15s}}
 
-#theme-btn{padding-inline:6px}
+#theme-btn,#daily-btn{padding-inline:6px;flex:none}
 :root[data-theme="sunlit"] button:disabled{opacity:1;color:var(--muted);background:var(--panel);border-color:var(--line)}
 @media(max-width:420px){
   .controls{gap:4px}
@@ -299,11 +299,47 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #game[data-mode="story"] #quick-cool,#game[data-mode="story"] #bubble{font-size:10px;padding:3px 5px}
 #stage{position:relative;min-height:0;border:1px solid var(--board-edge);border-radius:16px;overflow:hidden;background:#4b3047;box-shadow:0 6px 18px var(--shadow)}
 #stage[data-room="pantry"]{background:#4a4332}#stage[data-room="cellar"]{background:#24213a}
+#stage[data-room="garden"]{background:#234740}#stage[data-room="market"]{background:#432a45}
+#stage[data-room="harbor"]{background:#416681}#stage[data-room="tower"]{background:#57507e}#stage[data-room="castle"]{background:#3f355a}
+[data-daily-button]{position:relative}
+[data-daily-button][data-pending="true"]::after{content:"";position:absolute;top:0;right:0;width:7px;height:7px;border-radius:50%;background:#ff5c75;border:1px solid #422231}
+#daily-story{flex:none;min-height:24px;padding:2px 6px;margin-inline-start:auto;white-space:nowrap}
+#browser-hint,#daily-toast{position:fixed;z-index:11;background:var(--toast-bg);color:var(--gold);border:1px solid var(--toast-edge);border-radius:10px;padding:8px 12px;font-size:13px;text-align:center}
+#browser-hint{inset:auto 10px 56px;max-width:460px;margin:auto}
+#browser-hint button{margin-inline-start:6px}
+#daily-toast{top:51px;left:50%;transform:translateX(-50%);pointer-events:none}
+.fusion-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.daily-list,.fusion-list{display:grid;gap:6px;padding:0;list-style:none}
+.daily-list li,.fusion-recipe{background:var(--recipe-bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.daily-list small,.fusion-recipe small{display:block;color:var(--muted)}
+.daily-login-stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.65fr);gap:3px;padding:0;list-style:none}
+.daily-login-stamps li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 1px;border:1px solid var(--line);border-radius:8px;background:var(--recipe-bg);font-size:13px;font-weight:700}
+.daily-login-stamps li[data-stamp]{border-color:var(--gold)}
+.daily-login-stamps small{font-size:10px;text-align:center;overflow-wrap:anywhere}
+.daily-stamp{display:inline-block;padding:2px 5px;border:2px solid currentColor;border-radius:5px;color:var(--gold);font-size:13px;font-weight:800;line-height:1}
+.daily-login-stamps .daily-stamp{padding:2px 3px}
+.daily-task,.daily-chest{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daily-chest-progress{color:var(--gold);font-size:26px;font-weight:800;white-space:nowrap}
+.fusion-icons{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--gold)}
+.fusion-icons svg{width:44px;height:44px}
+[data-save-text]{display:block;width:100%;min-height:85px;margin-block:7px;resize:vertical}
+#fusion-coach{position:absolute;z-index:3;inset:auto 8px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-radius:9px;background:#241932ed;color:#ffe2a6;font-size:12px}
+#fusion-coach button{flex:none}
+.cell.fusion-ready,.cell.fusion-guide{outline:2px solid #ffda77;outline-offset:-3px}
+.cell.fusion-ready{outline-width:3px;animation:fusion-glow .9s ease-in-out infinite alternate}
+@keyframes fusion-glow{to{box-shadow:inset 0 0 13px #ffda7799}}
+#fusion-arrow{position:fixed;z-index:8;pointer-events:none;color:#ffda77;font-size:32px;text-shadow:0 1px 5px #221636;animation:fusion-drag 1.6s ease-in-out infinite}
+@keyframes fusion-drag{0%,15%{translate:0 0}75%,100%{translate:var(--drag-x) var(--drag-y)}}
+@media(prefers-reduced-motion:reduce){.cell.fusion-ready{animation:none}#fusion-arrow{display:none}}
 #stage-scene,#stage-scene>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .stage-hud{position:absolute;inset:6px 8px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none;font-size:12px}
 .stage-hud>*{pointer-events:auto;background:#1a1226c7;color:#fff0dc;border:1px solid #ffffff2a;border-radius:9px;padding:3px 7px;display:flex;gap:4px;align-items:center}
 #stage-label{display:grid;line-height:1.15}#stage-label small{color:#ffd391;font-size:10px;font-weight:400}
 #stage-energy-value{color:#ffd391;font-variant-numeric:tabular-nums}
+#energy.energy-overflow,#stage-energy.energy-overflow{border-color:#d8a64f}
+#energy-value,#stage-energy-value{white-space:nowrap}
+.energy-overflow .energy-current{color:#ffda77}
+[data-theme="sunlit"] #energy.energy-overflow .energy-current{color:#86520d}
 #stage-energy-ad{font-size:10px;padding:2px 5px;color:#352338;background:#ffd294;border-color:#ffd294}
 #escape-card{position:absolute;left:50%;top:44%;translate:-50% -50%;width:max-content;max-width:92%;background:#2a1b36ee;border:2px solid #ffd391;border-radius:16px;padding:10px 16px;color:#ffe2a6;font-weight:800;font-size:clamp(16px,4.6vw,26px);text-align:center;box-shadow:0 0 26px #ffd39188;z-index:2}
 #escape-card small{display:block;font-size:12px;color:#fff0dc;font-weight:400;margin-top:3px}
@@ -392,14 +428,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     <div class="brand"><span class="brand-mark" id="crest" aria-hidden="true"></span><h1 id="title"></h1></div>
     <div class="meters">
       <div class="meter" id="coins"><span aria-hidden="true">◉</span><span id="coin-label"></span><strong id="coin-value"></strong></div>
-      <div class="meter" id="energy"><span aria-hidden="true">ϟ</span><span id="energy-label"></span><strong id="energy-value"></strong></div><button id="energy-ad" type="button" hidden></button>
+      <div class="meter" id="energy"><span aria-hidden="true">ϟ</span><span id="energy-label"></span><strong id="energy-value"><span class="energy-current"></span>/<span class="energy-cap"></span></strong></div><button id="energy-ad" type="button" hidden></button>
     </div>
-    <div class="controls"><button id="theme-btn" type="button" aria-label="小館主題 / Bistro Themes">◐</button><button id="almanac-btn" type="button">📖</button><button id="lang" type="button"></button><button id="mute" type="button"></button></div>
+    <div class="controls"><button id="daily-btn" data-daily-button type="button">📅</button><button id="theme-btn" type="button" aria-label="小館主題 / Bistro Themes">◐</button><button id="almanac-btn" type="button">📖</button><button id="lang" type="button"></button><button id="mute" type="button"></button></div>
   </header>
   <section id="stage" hidden>
     <div id="stage-scene" aria-hidden="true"></div>
-    <div class="stage-hud"><strong id="stage-label"></strong><span class="stage-energy" id="stage-energy"><span aria-hidden="true">ϟ</span><strong id="stage-energy-value"></strong><button id="stage-energy-ad" type="button" hidden></button></span></div>
+    <div class="stage-hud"><strong id="stage-label"></strong><button id="daily-story" data-daily-button type="button"></button><span class="stage-energy" id="stage-energy"><span aria-hidden="true">ϟ</span><strong id="stage-energy-value"><span class="energy-current"></span>/<span class="energy-cap"></span></strong><button id="stage-energy-ad" type="button" hidden></button></span></div>
     <div id="escape-card" role="status" hidden></div>
+    <div id="fusion-coach" data-fusion-coach hidden><span id="fusion-instruction"></span><button id="fusion-skip" type="button"></button></div>
   </section>
   <section id="menu-strip" hidden aria-labelledby="menu-label"><span id="menu-label"></span><div id="menu-dishes"></div></section>
   <main>
@@ -432,6 +469,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 <div id="fly-layer" aria-hidden="true"></div>
 <div id="ghost" aria-hidden="true" hidden></div>
 <div id="toast" role="status" hidden></div>
+<div id="daily-toast" role="status" hidden></div>
+<div id="browser-hint" role="status" hidden><span id="browser-hint-text"></span><button id="browser-hint-close" type="button"></button></div>
+<div id="fusion-arrow" aria-hidden="true" hidden>☝</div>
 <div id="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section></div>
 <div id="ad-shield" role="status" hidden><p></p></div>
 <script>
@@ -443,6 +483,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   'use strict';
   const COLS = 6, ROWS = 7, WORKSPACE = 36, ENERGY_CAP = 100, ENERGY_MS = 90000;
   const CHAINS = ['A', 'B', 'C', 'D', 'E'];
+  const REWARD_CAP = 200;
+  const FUSION_RECIPES = {
+    F1: {bigStage: 4, smallStage: 1, level: 3, chains: ['A', 'B']},
+    F2: {bigStage: 4, smallStage: 4, level: 3, chains: ['C', 'D']},
+    F3: {bigStage: 5, smallStage: 1, level: 3, chains: ['E', 'A']},
+    F4: {bigStage: 6, smallStage: 1, level: 4, chains: ['E', 'B']},
+    F5: {bigStage: 7, smallStage: 1, level: 4, chains: ['D', 'C']},
+    F6: {bigStage: 8, smallStage: 1, level: 5, chains: ['A', 'D']}
+  };
   const FLAVORS = ['ember', 'frost', 'nectar'];
   const SLOTS = ['baseline', 'advanced', 'magic'];
   const FACILITIES = ['A', 'B', 'altar', 'C', 'D', 'E'];
@@ -463,28 +512,69 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     ['A2', 'A3', 'A2 B2', 'A3 B3', 'A3*', 'B4 A3', 'A4 B4', 'A5 B3*', 'B5 A4*', 'A6 B4*'],
     ['A3 C2', 'C4', 'A3 C3', 'B4 C4', 'C4*', 'B5 C4', 'A5 C4', 'A5 C5*', 'B5 C5* A3', 'A6 B5* C5'],
     ['A2 C2 D2', 'A3 D3 B2', 'B3 C3 D2', 'A4 C4 D2', 'D3* A3 C2', 'B5 C4 D3', 'A5 D5 B3 C2',
-      'A5 D5* C4 B4', 'B6 D5* A4 C3', 'A6 B6 D5* C5']
+      'A5 D5* C4 B4', 'B6 D5* A4 C3', 'A6 B6 D5* C5'],
+    ['F1+ C3', 'A4 B4 C4 D3', 'A5 B4 C3 D3', 'F2+ A5 B3 C4', 'A5 B5 C4 D4*',
+      'E5* B4 C3 D3', 'E5 C4 A4 B4', 'F1+ E4* D4 C5', 'A4 D4 E5 C4', 'A5 B5 E5* F2+'],
+    ['F3+ B5 C4 E3', 'B5 C4 D4 E4', 'B4 E5 C4 A4', 'C5 B5 E3 D3*', 'F3+ C5* E4 B5',
+      'B5 E5 C4 A3', 'C5 B4 E4 A4', 'F1+ E5* B5', 'C5 E5 B2', 'B5 C5 E3*'],
+    ['F4+ A5 B4 C3', 'F4+ A4 E4 D4', 'A5 E4 B4 C4', 'B5 E5 A4 D3*', 'F4+ A5* E5 C2',
+      'A5 B5 E4 C2', 'B5 A4 E5 D3', 'F4+ E4* A5', 'A5 B3 E5 C2', 'A5 B5 E3* C2'],
+    ['F5+ C4 D4 A4', 'F5+ E4 A5 B4', 'C5 D4 A5 B4', 'D5 C5 A4 E4*', 'F5+ D5* A5 B4',
+      'C5 D5 A4 B3', 'D5 C5 A4 E2', 'F5+ C5* A3 B3', 'C5 D4 A4 E3', 'C5 D5* A3 B3'],
+    ['F6+ B5 C4 E4', 'B5 A5 C5 E4', 'A4 E5 C5 D5', 'B5 D5 E5 C4*', 'F6+ B3* C4 E4',
+      'B5 E5 D3 A4', 'C5 A5 E4 D4', 'F4+ D5* C5', 'A5 C5 E4 D2', 'F6+ B5 C3 E3*']
   ];
   let enchantedDishCount = 0;
   const STORY_MENUS = STORY_DATA.map(stage => stage.map(menu => menu.split(' ').map(code => {
+    if (code.endsWith('+')) return {fusion: code.slice(0, -1)};
     const magic = code.endsWith('*');
     return {chain: code[0], level: Number(code[1]), magic,
       ...(magic ? {flavor: FLAVORS[enchantedDishCount++ % FLAVORS.length]} : {})};
   })));
-  const STORY_ROOMS = ['kitchen', 'pantry', 'cellar'];
+  const STORY_ROOMS = ['kitchen', 'pantry', 'cellar', 'garden', 'market', 'harbor', 'tower', 'castle'];
   // v1.2.1: stage 3 small-clear energy 12→25; stage 2 big-clear energy 40→60. Stage 1 unchanged.
   // v1.4: spawn no longer uses STORY.bias.
-  const STORY = {small: 10, smallEnergy: [0, 12, 12, 25], bigEnergy: [0, 40, 60, 40],
+  const STORY = {small: 10, smallEnergy: [0, 12, 12, 25, 25, 25, 27, 28, 35], bigEnergy: [0, 40, 60, 40, 60, 60, 62, 60, 60],
     sideEnergy: 5, sideMs: 90000, bias: .6, sideFrom: 6};
   const smallReward = story => STORY.smallEnergy[story.bigStage];
   const bigReward = story => STORY.bigEnergy[story.bigStage];
   const fixedRow = () => FACILITIES.map(id => ({facility: id}));
   // v1.2 story mode: the generator tier follows the current big stage instead of the renovation chapter.
   const isStory = state => state.mode === 'story' && !!state.story;
-  const storyTier = state => Math.min(STORY_MENUS.length, Math.max(state.story.bigStage,
-    ...state.story.cleared.map(stage => stage + 1)));
+  const reachedStory = (story, bigStage, smallStage) => !!story && (
+    story.bigStage > bigStage || (story.bigStage === bigStage && story.smallStage >= smallStage) ||
+    story.cleared.some(stage => stage >= bigStage));
+  const storyTier = state => state.story.eUnlocked || reachedStory(state.story, 4, 6) ? 4 :
+    Math.min(3, Math.max(state.story.bigStage, ...state.story.cleared.map(stage => stage + 1)));
   const unlockedChains = state => CHAINS.slice(0, Math.max(2, Math.min(5,
     (isStory(state) ? storyTier(state) : state.chapter) + 1)));
+  const isFusion = id => typeof id === 'string' && Object.hasOwn(FUSION_RECIPES, id);
+  const unlockedFusions = state => Object.entries(FUSION_RECIPES)
+    .filter(([id, recipe]) => state.fusionSeen?.includes(id) ||
+      reachedStory(state.story, recipe.bigStage, recipe.smallStage))
+    .map(([id]) => id);
+  function syncStoryUnlocks(state) {
+    state.fusionSeen = unlockedFusions(state);
+    state.codex.fusion = [...state.fusionSeen];
+    if (reachedStory(state.story, 4, 1)) state.story.reachedGarden = true;
+    if (reachedStory(state.story, 4, 6)) state.story.eUnlocked = true;
+  }
+  function previewFusion(state, from, to) {
+    const source = isWorkspace(from) && state.board[from];
+    const target = isWorkspace(to) && state.board[to];
+    if (!source || !target || source.chain === target.chain || source.level !== target.level ||
+        source.sealed || target.sealed || source.flavor || target.flavor || source.fusion || target.fusion) {
+      return fail('noFusion');
+    }
+    const fusion = unlockedFusions(state).find(id => {
+      const {chains, level} = FUSION_RECIPES[id];
+      return level === source.level && chains.includes(source.chain) && chains.includes(target.chain);
+    });
+    return fusion ? {ok: true, fusion} : fail('noFusion');
+  }
+  function fusionPartners(state, cell) {
+    return state.board.flatMap((_, to) => previewFusion(state, cell, to).ok ? [to] : []);
+  }
   const isUnlocked = (state, chain) => unlockedChains(state).includes(chain);
   const isWorkspace = cell => Number.isInteger(cell) && cell >= COLS && cell < COLS * ROWS;
   const magicReward = level => Math.ceil(BASE_REWARD[level] * 1.5);
@@ -530,7 +620,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     return false;
   }
   const unlockedThemes = state => THEMES.filter(id => themeUnlocked(state, id));
-  const canCombine = (source, target) => source?.level && target && !source.sealed &&
+  const canCombine = (source, target) => source?.level && target && !source.fusion && !target.fusion && !source.sealed &&
     !source.flavor && !target.flavor && source.chain === target.chain &&
     source.level === target.level && source.level < 6;
 
@@ -572,7 +662,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       energy: ENERGY_CAP, lastEnergyAt: now, lastSeenAt: now, coins: 0, charge: 0,
       nextFlavor: 0, chapter: 0, milestone: false, pendingChest: null,
       pendingOffline: 0, orders: {}, baselineIndex: 0, pendingShowcase: [],
-      deliveries: 0, rushCount: 0, originalMagic: null, lastFlavor: null, streak: 0,
+      deliveries: 0, rushCount: 0, originalMagic: null, lastFlavor: null, flavorStreak: 0,
+      daily: {date: null, tasks: [], chestClaimed: false}, streak: {date: null, day: 0},
+      accessories: [], fusionSeen: [], codex: {fusion: []}, saveMeta: null,
       discovered: [], ftue: 0, bubble: null, adEnergyUntil: 0, pausedAt: null
     };
     SEALS.forEach((cell, index) => {
@@ -592,7 +684,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function tick(state, now) {
     if (state.energy >= ENERGY_CAP) state.lastEnergyAt = Math.max(state.lastEnergyAt, now);
     const recovered = Math.floor((now - state.lastEnergyAt) / ENERGY_MS);
-    if (recovered > 0) {
+    if (recovered > 0 && state.energy < ENERGY_CAP) {
       state.energy = Math.min(ENERGY_CAP, state.energy + recovered);
       state.lastEnergyAt = state.energy === ENERGY_CAP ? now : state.lastEnergyAt + recovered * ENERGY_MS;
     }
@@ -658,6 +750,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (state.ftue === 0) state.ftue = 1;
     state.energy--;
     if (++generator.count === 12) generator.overheatUntil = now + 30000;
+    advanceDaily(state, 'spawn', now);
     return {ok: true, kind: 'spawn', cell, item};
   }
   function move(state, from, to, now, rng) {
@@ -676,7 +769,17 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       if (item.level >= 4 && !state.bubble && random(state, rng) < .30) {
         state.bubble = {...item, origin: to, expiresAt: now + 45000};
       }
+      advanceDaily(state, 'merge', now, item.level >= 5 ? 'highMerge' : null);
       return {ok: true, kind, cell: to, item};
+    }
+    const fusion = previewFusion(state, from, to);
+    if (fusion.ok) {
+      const item = {fusion: fusion.fusion};
+      state.board[from] = null;
+      state.board[to] = item;
+      syncStoryUnlocks(state);
+      advanceDaily(state, 'fusion', now);
+      return {ok: true, kind: 'fusion', cell: to, item};
     }
     if (target?.sealed) return fail('invalidMove');
     state.board[from] = target || null;
@@ -688,20 +791,20 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (!item || item.sealed) return fail('invalidMove');
     if ((item.level >= 4 || item.flavor) && !confirmed) return {ok: false, needsConfirm: true};
     // Enchantment does not change the sale price.
-    const coins = SELL[item.level];
+    const coins = isFusion(item.fusion) ? 2 * SELL[FUSION_RECIPES[item.fusion].level] : SELL[item.level];
     state.board[cell] = null;
     state.coins += coins;
     return {ok: true, coins};
   }
   function previewInfusion(state, cell) {
     const item = isWorkspace(cell) && state.board[cell];
-    if (!item || item.sealed || item.flavor || !isUnlocked(state, item.chain) ||
+    if (!item || item.fusion || item.sealed || item.flavor || !isUnlocked(state, item.chain) ||
         item.level < 3 || item.level > 5) return fail('notInfusable');
     if (state.charge !== 100) return fail('notCharged');
     return {ok: true, chain: item.chain, level: item.level, flavor: FLAVORS[state.nextFlavor],
       rewardIfMagic: magicReward(item.level), chargeCost: 100};
   }
-  function confirmInfusion(state, cell, flavor) {
+  function confirmInfusion(state, cell, flavor, now = state.lastSeenAt) {
     const preview = previewInfusion(state, cell);
     if (!preview.ok) return preview;
     if (!FLAVORS.includes(flavor)) return fail('notInfusable');
@@ -709,6 +812,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     discover(state, preview.chain, preview.level);
     state.charge = 0;
     state.nextFlavor = (state.nextFlavor + 1) % FLAVORS.length;
+    advanceDaily(state, 'infusion', now);
     return {ok: true, item: state.board[cell]};
   }
   function readiness(state, order) {
@@ -741,15 +845,16 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (!stock.ready) return fail('noStock');
     const item = state.board[stock.cell];
     state.board[stock.cell] = null;
-    const bonus = order.flavor && state.streak === 1 && order.flavor !== state.lastFlavor ? 15 : 0;
+    const bonus = order.flavor && state.flavorStreak === 1 && order.flavor !== state.lastFlavor ? 15 : 0;
     state.lastFlavor = bonus ? null : order.flavor || null;
-    state.streak = state.lastFlavor ? 1 : 0;
+    state.flavorStreak = state.lastFlavor ? 1 : 0;
     state.coins += order.reward + bonus;
     state.deliveries++;
     state.rushCount++;
     if (order.kind === 'craving') {
-      state.energy = Math.min(ENERGY_CAP, state.energy + 10);
+      state.energy = Math.max(state.energy, Math.min(ENERGY_CAP, state.energy + 10));
       skipCraving(state, rng);
+      advanceDaily(state, 'craving', now);
     } else {
       state.orders[slot] = draw(state, slot, rng);
       if (state.rushCount >= 2 && state.orders.magic.kind !== 'craving') startCraving(state, now, rng);
@@ -820,9 +925,76 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     return claimReward(state, amount, doubled);
   }
 
+  const ACCESSORIES = ['scarf', 'hat', 'clip', 'star', 'coat'];
+  const LOGIN_ENERGY = [0, 0, 0, 0, 0, 0, 10];
+  const DAILY_CHEST = 10;
+  const DAILY_TASKS = {
+    spawn: [30, 0], merge: [15, 0],
+    infusion: [1, 0], craving: [1, 0], fusion: [1, 0],
+    clear: [2, 0], replay: [2, 0], highMerge: [1, 0]
+  };
+  const storyFinished = state => state.story?.complete === true ||
+    state.story?.cleared.includes(STORY_MENUS.length) === true;
+  function localDate(now) {
+    if (typeof now === 'string') return now;
+    const date = new Date(now);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map((part, index) => String(part).padStart(index ? 2 : 4, '0')).join('-');
+  }
+  function dateDay(date) {
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
+    const utc = new Date(date + 'T00:00:00Z');
+    return Number.isFinite(+utc) && utc.toISOString().startsWith(date) ? +utc / 86400000 : NaN;
+  }
+  function rewardEnergy(state, amount, cap = REWARD_CAP) {
+    state.energy = Math.min(cap, state.energy + amount);
+  }
+  function syncDaily(state, now = Date.now()) {
+    const date = localDate(now), day = dateDay(date);
+    if (!Number.isFinite(day) || date < (state.daily.date ?? '') || date < (state.streak.date ?? '')) return {updated: false};
+    if (date === state.daily.date && date === state.streak.date) return {updated: false};
+    if (date !== state.daily.date) {
+      const dailyRng = {seed: Number(date.replace(/-/g, ''))};
+      const middle = ['infusion', 'craving'];
+      if (unlockedFusions(state).length) middle.push('fusion');
+      const tasks = [['spawn', 'merge'], middle, [storyFinished(state) ? 'replay' : 'clear', 'highMerge']]
+        .map(pool => {
+          const type = pick(dailyRng, pool);
+          const [target, reward] = DAILY_TASKS[type];
+          return {type, target, reward, progress: 0};
+        });
+      state.daily = {date, tasks, chestClaimed: false};
+    }
+    if (date === state.streak.date) return {updated: true};
+    const streakDay = day - dateDay(state.streak.date) === 1 ? state.streak.day % 7 + 1 : 1;
+    state.streak = {date, day: streakDay};
+    const accessory = streakDay === 7 ? ACCESSORIES.find(id => !state.accessories.includes(id)) : undefined;
+    if (accessory) state.accessories.push(accessory);
+    const energy = LOGIN_ENERGY[streakDay - 1];
+    if (energy) rewardEnergy(state, energy);
+    return {updated: true, energy, accessory};
+  }
+  function advanceDaily(state, type, now, additionalType) {
+    if (!state.daily.date) return;
+    const date = localDate(now);
+    if (!Number.isFinite(dateDay(date)) || date < state.daily.date || date < (state.streak.date ?? '')) return;
+    if (date > state.daily.date) syncDaily(state, date);
+    if (state.daily.chestClaimed) return;
+    for (const task of state.daily.tasks) {
+      if ((task.type === type || task.type === additionalType) && task.progress < task.target) {
+        task.progress++;
+      }
+    }
+    if (state.daily.tasks.length === 3 && state.daily.tasks.every(task => task.progress === task.target)) {
+      state.daily.chestClaimed = true;
+      rewardEnergy(state, DAILY_CHEST);
+    }
+  }
+
   // ---------------- v1.2 story mode ----------------
   const freshStory = (now, bigStage = 1, cleared = []) => ({bigStage, smallStage: 1, cleared: [...cleared],
-    done: [], side: null, rush: 0, playMs: 0, startedAt: now, escape: null, complete: false});
+    done: STORY_MENUS[bigStage - 1][0].map(() => false),
+    side: null, rush: 0, playMs: 0, startedAt: now, escape: null, complete: false});
   function validStory(story) {
     return story && Number.isInteger(story.bigStage) && story.bigStage >= 1 && story.bigStage <= STORY_MENUS.length &&
       Number.isInteger(story.smallStage) && story.smallStage >= 1 && story.smallStage <= STORY.small &&
@@ -844,11 +1016,17 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   }
   function sanitizeStory(story, now) {
     if (!validStory(story)) return freshStory(now);
+    if (story.bigStage <= 3 && story.cleared.includes(3) && (story.complete || story.bigStage === 3) &&
+        !story.reachedGarden && !story.cleared.some(stage => stage >= 4)) {
+      return {...freshStory(now, 4, story.cleared.filter(n => [1, 2, 3].includes(n))),
+        introPending: 4};
+    }
     const menu = STORY_MENUS[story.bigStage - 1][story.smallStage - 1];
     return {...freshStory(now), ...story,
       cleared: [...new Set(story.cleared.filter(n => Number.isInteger(n) && n >= 1 && n <= STORY_MENUS.length))].sort(),
       done: menu.map((_, index) => story.done?.[index] === true),
-      side: validDish(story.side) && story.side.magic === true && nonnegative(story.side.expiresAt) ? story.side : null,
+      side: (validDish(story.side) && story.side.magic === true ||
+        isFusion(story.side?.fusion) && !story.side.magic) && nonnegative(story.side.expiresAt) ? story.side : null,
       rush: Number.isFinite(story.rush) ? story.rush : 0, playMs: Number.isFinite(story.playMs) ? story.playMs : 0,
       escape: validEscape(story.escape) ? story.escape : null, complete: story.complete === true};
   }
@@ -856,6 +1034,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function startStory(state, now) {
     state.story = sanitizeStory(state.story, now);
     state.mode = 'story';
+    syncStoryUnlocks(state);
     return state;
   }
   function setMode(state, mode, now) {
@@ -867,13 +1046,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     return STORY_MENUS[story.bigStage - 1][story.smallStage - 1].map((dish, index) =>
       ({...dish, done: story.done[index] === true}));
   }
-  const storyMatch = (dish, item) => !!item && !item.sealed && item.chain === dish.chain &&
-    item.level === dish.level && !!item.flavor === !!dish.magic &&
-    (!dish.magic || !dish.flavor || item.flavor === dish.flavor);
+  const storyMatch = (dish, item) => !!item && !item.sealed && (dish.fusion
+    ? isFusion(dish.fusion) && item.fusion === dish.fusion && !dish.magic && !item.flavor
+    : !item.fusion && item.chain === dish.chain && item.level === dish.level &&
+      !!item.flavor === !!dish.magic && (!dish.magic || !dish.flavor || item.flavor === dish.flavor));
+  const dishChains = dish => dish.fusion ? FUSION_RECIPES[dish.fusion].chains : [dish.chain];
   function storyNeeded(state) {
     if (!isStory(state) || state.story.complete) return [];
-    const chains = storyMenu(state).filter(dish => !dish.done).map(dish => dish.chain);
-    if (state.story.side) chains.push(state.story.side.chain);
+    const chains = storyMenu(state).filter(dish => !dish.done).flatMap(dishChains);
+    if (state.story.side) chains.push(...dishChains(state.story.side));
     return [...new Set(chains)];
   }
   /** Per menu dish: the board cell that can be served now (-1 if none) and whether it can be enchanted into place. */
@@ -895,27 +1076,37 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function startSide(state, now, rng) {
     const {candidate} = findStockTarget(state);
     const menu = storyMenu(state);
-    const {chain, level} = candidate || {chain: pick(state, [...new Set(menu.map(dish => dish.chain))], rng), level: 3};
-    state.story.side = {chain, level, magic: true, expiresAt: now + STORY.sideMs};
+    const fusion = state.story.bigStage >= 5 && state.board.find(item =>
+      isFusion(item?.fusion) && !menu.some(dish => !dish.done && dish.fusion === item.fusion));
+    const dish = fusion ? {fusion: fusion.fusion} : {
+      chain: candidate?.chain ?? pick(state, [...new Set(menu.flatMap(dishChains))], rng),
+      level: candidate?.level ?? 3, magic: true
+    };
+    state.story.side = {...dish, expiresAt: now + STORY.sideMs};
     state.story.rush -= 2;
   }
   function clearSmall(state, now) {
     const story = state.story;
     const small = smallReward(story);
-    state.energy = Math.min(ENERGY_CAP, state.energy + small);
-    const result = {smallCleared: true, bigStage: story.bigStage, smallStage: story.smallStage, energy: small};
+    const cap = story.bigStage <= 3 ? ENERGY_CAP : REWARD_CAP;
+    rewardEnergy(state, small, cap);
+    const firstSmallClear = !story.firstSmallCleared && story.bigStage === 1 && story.smallStage === 1 &&
+      !story.cleared.length;
+    story.firstSmallCleared = true;
+    const result = {smallCleared: true, firstSmallClear, bigStage: story.bigStage, smallStage: story.smallStage, energy: small};
     if (story.smallStage < STORY.small) {
       story.smallStage++;
+      syncStoryUnlocks(state);
       story.done = storyMenu(state, {...story, done: []}).map(() => false);
       return result;
     }
     const big = story.bigStage, first = !story.cleared.includes(big);
     const bigPlus = bigReward(story);
-    state.energy = Math.min(ENERGY_CAP, state.energy + bigPlus);
+    rewardEnergy(state, bigPlus, cap);
     const coins = first ? CHAPTERS[Math.min(big, CHAPTERS.length - 1)].chest : 0;
     if (first) {
       story.cleared.push(big);
-      story.cleared.sort();
+      story.cleared.sort((a, b) => a - b);
       if (!state.pendingChest) state.pendingChest = {chapter: state.chapter, coins, story: big};
     }
     story.escape = {bigStage: big, ms: story.playMs, energy: bigPlus, coins, first,
@@ -928,6 +1119,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (next) {
       story.bigStage = next;
       story.smallStage = 1;
+      if (big === 3 && next === 4) story.introPending = 4;
+      syncStoryUnlocks(state);
       story.done = storyMenu(state, {...story, done: []}).map(() => false);
     } else {
       story.complete = true;
@@ -958,13 +1151,22 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     state.deliveries++;
     if (target === 'side') {
       story.side = null;
-      state.energy = Math.min(ENERGY_CAP, state.energy + STORY.sideEnergy);
+      state.energy = Math.max(state.energy, Math.min(ENERGY_CAP, state.energy + STORY.sideEnergy));
+      advanceDaily(state, 'craving', now);
       return {ok: true, kind: 'side', energy: STORY.sideEnergy, item};
     }
     story.done[index] = true;
     story.rush++;
     const result = {ok: true, kind: 'story', index, item};
-    if (story.done.every(Boolean) && story.done.length === menu.length) Object.assign(result, clearSmall(state, now));
+    if (story.done.every(Boolean) && story.done.length === menu.length) {
+      const replay = storyFinished(state);
+      Object.assign(result, clearSmall(state, now));
+      advanceDaily(state, replay ? 'replay' : 'clear', now);
+      if (!replay && storyFinished(state)) {
+        const task = state.daily.tasks.find(entry => entry.type === 'clear' && entry.progress < entry.target);
+        if (task) task.type = 'replay';
+      }
+    }
     else if (story.smallStage >= STORY.sideFrom && !story.side && story.rush >= 2) startSide(state, now, rng);
     return result;
   }
@@ -981,31 +1183,83 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (!story.cleared.includes(bigStage)) {
       return bigStage === story.bigStage ? {ok: true, continued: true} : fail('locked');
     }
+    syncStoryUnlocks(state);
     Object.assign(story, {bigStage, smallStage: 1, side: null, rush: 0, playMs: 0, startedAt: now,
       escape: null, complete: false});
     story.done = storyMenu(state, {...story, done: []}).map(() => false);
     return {ok: true};
   }
   /** Board full and nothing to merge or serve: the UI pulses the Sell button. */
-  function storyStuck(state) {
+  function storyStuck(state, {allowInfusion = true} = {}) {
     if (state.board.slice(COLS).some(item => !item)) return false;
     if (findIdlePair(state)) return false;
+    const fusions = unlockedFusions(state);
+    if (fusions.some(id => {
+      const {chains, level} = FUSION_RECIPES[id];
+      return chains.every(chain => state.board.some(item =>
+        item?.chain === chain && item.level === level && !item.sealed && !item.flavor && !item.fusion));
+    })) return false;
     if (isStory(state)) {
       const {dishes, side} = storyReadiness(state);
-      if (dishes.some(dish => dish.ready || dish.infusable) || side?.ready) return false;
+      if (dishes.some(dish => dish.ready || (allowInfusion && dish.infusable)) || side?.ready) return false;
     }
     return true;
   }
   const storyProgress = state => isStory(state) ? (state.story.complete ? STORY.small : state.story.smallStage - 1) : 0;
-  const serialize = state => JSON.stringify(state);
-  function restore(json, now) {
-    const saved = typeof json === 'string' ? JSON.parse(json) : json;
+  function restoreDaily(daily, fallback) {
+    if (!Number.isFinite(dateDay(daily?.date)) || !Array.isArray(daily.tasks) || daily.tasks.length !== 3) return fallback;
+    const groups = [['spawn', 'merge'], ['infusion', 'craving', 'fusion'], ['clear', 'replay', 'highMerge']];
+    const tasks = daily.tasks.map((task, index) => {
+      if (!groups[index].includes(task?.type) || !Number.isInteger(task.progress)) return null;
+      const [target, reward] = DAILY_TASKS[task.type];
+      return {type: task.type, target, reward, progress: Math.max(0, Math.min(task.progress, target))};
+    });
+    if (tasks.some(task => !task)) return fallback;
+    return {date: daily.date, tasks, chestClaimed: tasks.every(task => task.progress === task.target)};
+  }
+  function checksum(text) {
+    let hash = 0x811c9dc5;
+    for (const byte of new TextEncoder().encode(text)) hash = Math.imul(hash ^ byte, 0x01000193);
+    return (hash >>> 0).toString(16).padStart(8, '0');
+  }
+  function packSave(state, savedAt) {
+    const {saveMeta, ...payload} = state;
+    const body = JSON.stringify(payload);
+    return JSON.stringify({...payload, saveMeta: {savedAt, checksum: checksum(body), format: 5}});
+  }
+  function inspectSave(raw) {
+    const saved = typeof raw === 'string' ? JSON.parse(raw) : raw;
     if (!saved || typeof saved !== 'object' || !Array.isArray(saved.board)) throw new TypeError('Invalid save');
-    const state = {...create(saved.seed, now), ...saved};
+    const {saveMeta, ...payload} = saved;
+    // New state objects use null until they are packed into a checksummed save.
+    if (saveMeta === null) return saved;
+    if (Object.hasOwn(saved, 'saveMeta') && (saveMeta?.format !== 5 || !nonnegative(saveMeta.savedAt) ||
+        saveMeta.checksum !== checksum(JSON.stringify(payload)))) throw new TypeError('Invalid save checksum');
+    return saved;
+  }
+  function serialize(state) {
+    const {saveMeta, ...payload} = state;
+    return saveMeta ? packSave(state, saveMeta.savedAt) : JSON.stringify(payload);
+  }
+  function restore(json, now) {
+    const saved = inspectSave(json);
+    const defaults = create(saved.seed, now);
+    const state = {...defaults, ...saved};
+    for (const key of ['seed', 'coins', 'charge', 'deliveries', 'rushCount', 'pendingOffline', 'nextFlavor',
+      'lastEnergyAt', 'lastSeenAt', 'adEnergyUntil']) {
+      if (!nonnegative(state[key])) state[key] = defaults[key];
+    }
+    if (!Number.isInteger(state.nextFlavor) || state.nextFlavor >= FLAVORS.length) state.nextFlavor = 0;
+    state.charge = Math.min(100, state.charge);
+    if (state.pausedAt !== null && !nonnegative(state.pausedAt)) state.pausedAt = null;
+    if (!validDish(state.bubble) || !isWorkspace(state.bubble.origin) || !nonnegative(state.bubble.expiresAt)) {
+      state.bubble = null;
+    }
+    if (state.pendingChest && !nonnegative(state.pendingChest.coins)) state.pendingChest = null;
     state.board = fixedRow().concat(Array.from({length: WORKSPACE}, (_, i) => {
       const item = saved.board?.[i + (saved.board.length === WORKSPACE ? 0 : COLS)];
-      return item && CHAINS.includes(item.chain) && Number.isInteger(item.level) &&
-        item.level >= 1 && item.level <= 6 ? {...item} : null;
+      if (isFusion(item?.fusion)) return {fusion: item.fusion};
+      return validDish(item) ? {...item} : null;
     }));
     state.discovered = [];
     if (Array.isArray(saved.discovered)) {
@@ -1028,7 +1282,17 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
         discoveredCount(state) > 2 || state.board.filter(item => item?.sealed).length < SEALS.length;
       state.ftue = progressed ? 2 : state.board.some(item => item?.level && !item.sealed) ? 1 : 0;
     }
+    state.flavorStreak = (saved.flavorStreak ?? saved.streak) === 1 ? 1 : 0;
+    state.streak = Number.isInteger(saved.streak?.day) && saved.streak.day >= 1 && saved.streak.day <= 7 &&
+      Number.isFinite(dateDay(saved.streak.date)) ? {...saved.streak} : defaults.streak;
+    state.daily = restoreDaily(saved.daily, defaults.daily);
+    state.accessories = ACCESSORIES.filter(id => Array.isArray(saved.accessories) && saved.accessories.includes(id));
+    state.fusionSeen = Object.keys(FUSION_RECIPES).filter(id =>
+      [saved.fusionSeen, saved.codex?.fusion].some(list => Array.isArray(list) && list.includes(id)));
+    state.codex = {fusion: [...state.fusionSeen]};
+    state.energy = Number.isFinite(saved.energy) ? Math.max(0, Math.min(REWARD_CAP, saved.energy)) : defaults.energy;
     if (saved.story !== undefined) state.story = sanitizeStory(saved.story, now);
+    syncStoryUnlocks(state);
     if (!['story', 'classic'].includes(state.mode)) delete state.mode;
     if (state.mode === 'story') startStory(state, now);
     if (!Number.isInteger(state.baselineIndex) || state.baselineIndex < 0) state.baselineIndex = 0;
@@ -1060,6 +1324,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     previewInfusion, confirmInfusion, deliver, readiness, skipCraving, renovate, claimChest,
     canAdEnergy, adEnergy, adCooldown, claimBubble, computeOffline, claimOffline,
     pauseTimers, resumeTimers, serialize, restore, loadSave, canCombine, discover, discoveredCount, findIdlePair, magicReward, unlockedChains, isUnlocked,
+    checksum, packSave, inspectSave, syncDaily, REWARD_CAP, ACCESSORIES, LOGIN_ENERGY, DAILY_TASKS, DAILY_CHEST,
+    FUSION_RECIPES, unlockedFusions, previewFusion, fusionPartners, syncStoryUnlocks,
     STORY, STORY_DATA, STORY_MENUS, STORY_ROOMS, isStory, startStory, setMode, storyMenu, storyMatch, storyNeeded,
     storyReadiness, storyDeliver, storyAck, storyReplay, storyStuck, storyProgress, storyTier, smallReward, bigReward};
 });
@@ -1107,6 +1373,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     'chapter.3': '擴建烘焙櫃|Expand the Bakery Case', 'chapter.4': '開放星窗座|Open the Starlight Window Seats',
     'chapter.5': '揭幕魔坊招牌|Unveil the Bistro Sign',
     title: 'Cookie大冒險|Cookie\'s Adventure', coins: '金幣|Coins', energy: '體力|Energy',
+    energyOverflowLabel: '體力 {energy}，含超過自然上限 {cap} 的獎勵體力|Energy {energy}, including bonus energy above the natural cap of {cap}',
     chapter: '翻新 {number}／5|Renovation {number}/5', renovate: '翻新 · {cost}|Renovate · {cost}',
     complete: '已揭幕|Unveiled', altar: '附魔料理台|Infusion Altar',
     altarReady: '附魔已就緒|Infusion ready', altarHint: '拖曳三至五階料理至附魔台|Bring a Lv.3–5 dish to the altar',
@@ -1159,7 +1426,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     'escape.1': 'Cookie 逃出了魔法廚房！|Cookie escaped the Magic Kitchen!',
     'escape.2': 'Cookie 逃出了食材儲藏室！|Cookie escaped the Pantry!',
     'escape.3': 'Cookie 衝出了地窖魔法門！|Cookie burst through the Cellar Magic Door!',
-    toBeContinued: '主線完成・待續…|Main story complete · To be continued…',
+    toBeContinued: '待續…|To be continued…',
     resultTitle: '第 {big} 大關「{room}」完成|Stage {big} “{room}” complete',
     resultTime: '用時 {time}|Time {time}', duration: '{m} 分 {s} 秒|{m}m {s}s',
     resultReward: '獎勵：+{energy} 體力、寶箱 {coins} 金幣|Rewards: +{energy} energy, chest {coins} coins',
@@ -1170,6 +1437,57 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     storyServeHint: '料理備妥：拖到上方菜單交付|Dish ready: drag it onto the menu',
     storyUnlock: '破第 {big} 大關解鎖|Clear stage {big} to unlock', storyUnlockLater: '後續大關開放|Opens in a later stage',
     saveFailed: '本次進度僅保留至關閉頁面|Progress could not be saved and will be lost when this page closes',
+    'room.garden': '月光花園溫室|Moonlit Greenhouse',
+    'room.market': '熱鬧夜市小巷|Night Market Alley',
+    'room.harbor': '清晨港口魚市|Dawn Harbor Fish Market',
+    'room.tower': '雲端甜點塔|Cloudtop Dessert Tower',
+    'room.castle': '月光城堡宴會|Moonlit Castle Banquet',
+    'escape.4': 'Cookie 從溫室天窗跳了出去！|Cookie leapt through the greenhouse skylight!',
+    'escape.5': 'Cookie 鑽過夜市人群溜走了！|Cookie slipped through the night market crowd!',
+    'escape.6': 'Cookie 跳上了出港的小船！|Cookie jumped aboard a boat leaving the harbor!',
+    'escape.7': 'Cookie 爬到了雲端塔頂！|Cookie climbed to the top of the tower in the clouds!',
+    'escape.8': 'Cookie 被城堡廚師收為小幫手，大冒險完成！|The castle chef took Cookie on as a helper. The adventure is complete!',
+    gardenIntro: 'Cookie 衝出地窖，聞到外面的香味……|Cookie dashed out of the cellar and caught a delicious scent…',
+    saveCode: '存檔碼|Save code', saveCopy: '複製存檔碼|Copy save code',
+    saveDownload: '下載 .txt|Download .txt', savePaste: '貼上匯入|Paste to import',
+    savePreview: '預覽存檔|Preview save', saveImport: '確認匯入|Confirm import',
+    saveLast: '上次存檔：{time}（{status}）|Last saved: {time} ({status})',
+    saveNone: '尚無存檔時間|No save time yet',
+    saveBoth: '本機＋備份|Local + backup', saveLocal: '本機成功，備份未確認|Local saved, backup unconfirmed',
+    saveMirror: '備份成功，本機寫入失敗|Backup saved, local write failed', saveNeither: '本機與備份皆未寫入|Neither copy saved',
+    saveInvalid: '存檔碼無效|Invalid save code',
+    saveBackupFailed: '無法備份目前進度，已取消匯入|Could not back up current progress. Import canceled.',
+    saveLocked: '目前無法寫入存檔，請關閉其他遊戲分頁後再試|Saving is unavailable. Close other game tabs and try again.',
+    saveImported: '已匯入存檔|Save imported', saveCopied: '已複製存檔碼|Save code copied',
+    saveCopyManual: '請選取並複製存檔碼|Select and copy the save code',
+    saveDetails: '大關 {big}／小關 {small} · 體力 {energy} · {date}|Stage {big}-{small} · Energy {energy} · {date}',
+    browserHint: '在這裡玩可能不會保存進度，建議用 Safari 開啟並加到主畫面|Progress may not be saved here. Open in Safari and add the game to your Home Screen.',
+    homeHint: '加到主畫面，進度更不容易被清掉|Add to Home Screen to help keep your progress.',
+    daily: '每日|Daily', dailyStreak: '連續登入 {day} 天|Login streak: Day {day}',
+    dailyLogin: '登入獎勵 +{energy} ⚡|Login reward +{energy} ⚡',
+    dailyLoginStamp: '今日登入已蓋章|Today’s login stamped',
+    dailyStamped: '已蓋章|Stamped', dailyNotStamped: '尚未蓋章|Not stamped yet',
+    dailyLoginDay: '第 {day} 天|Day {day}', dailyLoginAccessory: '配件|Accessory',
+    dailyChest: '全完成寶箱 +{energy} ⚡|All-tasks chest +{energy} ⚡', dailyClaimed: '已領取|Claimed',
+    dailyPending: '完成所有任務後自動領取|Awarded when all tasks are complete',
+    accessories: 'Cookie 的配件|Cookie’s accessories', noAccessories: '尚未取得配件|No accessories yet',
+    'accessory.scarf': '紅圍巾|Red Scarf', 'accessory.hat': '廚師帽|Chef’s Hat',
+    'accessory.clip': '小魚髮夾|Fish Hair Clip', 'accessory.star': '星星項圈|Star Collar',
+    'accessory.coat': '雨衣|Raincoat',
+    'daily.spawn': '點生成器取材|Gather ingredients', 'daily.merge': '合成料理|Merge dishes',
+    'daily.infusion': '附魔一道菜|Enchant a dish', 'daily.craving': '交付嘴饞加分單|Serve a craving order',
+    'daily.fusion': '融合一道菜|Fuse a dish', 'daily.clear': '通過故事小關|Clear story levels',
+    'daily.replay': '重玩並通過小關|Clear replayed levels', 'daily.highMerge': '合出 Lv.5 以上料理|Merge a Lv.5 or higher dish',
+    dishes: '料理|Dishes', fusion: '融合|Fusion',
+    fusionLocked: '第 {big} 大關解鎖（{big}-{small}）|Unlocks in Stage {big} ({big}-{small})',
+    fusionIntro: 'Cookie 發現可頌和濃湯放在一起好像更香……|Cookie noticed the croissant and chowder smelled even better together…',
+    fusionDrag: '把可頌拖到濃湯上試試！|Drag the croissant onto the chowder!',
+    fusionFind: '找一份奶油可頌和一份奶油濃湯，再把兩道菜拖在一起。|Find a butter croissant and cream chowder, then drag one onto the other.',
+    fusionSpace: '空出工作格，讓 Cookie 擺上教學食材。|Free some board space for the tutorial ingredients.',
+    fusionSkip: '略過教學|Skip tutorial', fusionNew: '新配方！|New recipe!',
+    'dish.F1': '可頌濃湯碗|Croissant Chowder Bowl', 'dish.F2': '拿鐵聖代|Latte Sundae',
+    'dish.F3': '烤雞可頌堡|Roast Croissant Burger', 'dish.F4': '松露燉肋排|Truffle Braised Ribs',
+    'dish.F5': '星河布蕾|Galaxy Brûlée', 'dish.F6': '水晶千層皇冠塔|Crystal Crown Tart',
     sellPick: '出售（先選料理）|Sell (pick a dish first)', sellPickHint: '先點一道用不到的料理，再按出售|Tap a dish you do not need, then Sell'
   };
   Object.entries(strings).forEach(([key, pair]) => add(key, ...pair.split('|')));
@@ -1182,7 +1500,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     return /^(zh-tw|zh-hant|zh-hk|zh-mo)/.test(locale) ? 'zh-TW' : 'en';
   }
   function dishName(lang, item) {
-    const dish = t(lang, `dish.${item.chain}.${item.level}`);
+    const dish = t(lang, item.fusion ? `dish.${item.fusion}` : `dish.${item.chain}.${item.level}`);
     return item.flavor ? t(lang, 'enchanted', {dish, flavor: t(lang, item.flavor)}) : dish;
   }
   const fmt = n => String(n).replace(/^(-?\d+)/, digits => digits.replace(/\B(?=(\d{3})+$)/g, ','));
@@ -1354,8 +1672,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   };
 
   function dishSvg(chain, level, options = {}) {
+    const shape = dishes[chain]?.[level - 1];
+    if (typeof shape !== 'function') return '';
     const [light, mid, dark] = colors[chain];
-    const shape = dishes[chain][level - 1];
     if (options.silhouette) {
       return svg(shape('#21182d').replace(/(fill|stroke)="(?!none")#[\da-f]+"/gi, '$1="#21182d"'));
     }
@@ -1367,7 +1686,34 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     const sparkle = level >= 4 ? gems([[14, 28, 5], [86, 20, 6], [86, 37, 3]], light) : '';
     return svg(`<defs><linearGradient id="${id}" x2=".28" y2="1"><stop stop-color="${light}"/><stop offset=".56" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${aura}${glow}${shape(`url(#${id})`)}${sparkle}${badge}${sealed ? seal() : ''}`);
   }
-  const dish = (item, options) => dishSvg(item.chain, item.level, {...item, ...options});
+  const fusedDishes = {
+    F1: oval(50, 73, 39, 16, green) + oval(50, 65, 39, 12, cream)
+      + path('M19 59Q27 24 51 29q24 2 30 30L66 49q-16-14-32 0Z', '#db8b3b')
+      + line('M37 34l5 12m10-16 2 11m10-6-4 12', '#ffda81', 4),
+    F2: path('M25 52h50L61 85H39Z', '#99c5dc') + oval(50, 51, 25, 9, caramel)
+      + path('M28 49q0-12 13-14-3-9 7-15 8-3 7-10 12 11 8 22 9 5 9 17Z', cream)
+      + line('M38 38q13 8 24 1', '#b87959', 4),
+    F3: path('M14 66h72q-3 17-36 17T14 66', '#d18437')
+      + path('M12 63l12-11 11 4 15-6 14 5 14-4 10 12-14 7-17-4-17 4-13-4Z', '#79a34a')
+      + oval(50, 55, 34, 11, caramel) + path('M13 51q10-26 37-26t37 26q-37 12-74 0Z', gold)
+      + line('M34 30l6 22m10-27v28m15-23-5 23', '#c77834', 4),
+    F4: oval(50, 67, 43, 18, green) + oval(50, 63, 37, 13, '#8a4d42')
+      + line('M29 50l7 18m10-23 8 22m10-26 8 20', '#eed2a2', 8)
+      + line('M28 47l5 13m12-18 6 15m12-19 6 16', '#be633e', 12)
+      + oval(37, 67, 7, 4, char) + oval(70, 61, 6, 4, char),
+    F5: path('M17 56h66l-8 21q-25 14-50 0Z', violet) + oval(50, 56, 33, 13, '#7662bc')
+      + line('M27 58q23-18 45-2', pink, 4) + gems([[39, 53, 6], [61, 59, 4], [60, 34, 7]], cream),
+    F6: path('M17 57h66l-8 22H25Z', '#c88748') + line('M24 64h52M27 72h46', cream, 4)
+      + path('M17 58l2-27 17 13 14-25 14 25 17-13 2 27Z', lilac)
+      + gems([[50, 41, 9], [29, 51, 5], [71, 51, 5]], ice)
+  };
+  const dish = (item, options) => {
+    if (!item) return '';
+    if (!item.fusion) return dishSvg(item.chain, item.level, {...item, ...options});
+    const shape = fusedDishes[item.fusion];
+    if (typeof shape !== 'string') return '';
+    return svg(options?.silhouette ? shape.replace(/(fill|stroke)="#[\da-f]+"/gi, '$1="#21182d"') : shape);
+  };
 
   function crest(chapter) {
     const edge = chapter >= 2 ? '#ffd997' : '#bc866e';
@@ -1419,7 +1765,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 </script><script>
 (function () {
   'use strict';
-  // Cookie and the three escape rooms are drawn in SVG.
+  // Cookie and the escape rooms are drawn in SVG.
   const FUR = '#E6C3A1', SHADE = '#CDA27F', BELLY = '#F4E2CE', EYE = '#C9A341', NOSE = '#E4A09A', PAD = '#F2A1A8';
   const EDGE = '#B08664', STRIPE = '#B98A62', MOUTH = '#A87C5E', TONGUE = '#E98C95', INNER_EAR = '#E8B4A6';
   const KRAFT = '#C9965E', KRAFT_EDGE = '#8A5A30';
@@ -1674,6 +2020,64 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   const cellarCat = p => p >= 10 ? {x: 200, y: FLOOR, s: CAT_SCALE} : {x: 60 + Math.min(9, p) * 7, y: FLOOR, s: CAT_SCALE};
   const ROOMS = {kitchen: [kitchen, kitchenCat, kitchenBackground], pantry: [pantry, pantryCat, pantryBackground], cellar: [cellar, cellarCat, cellarBackground]};
   const EXITS = {kitchen: {x: 380, y: 40}, pantry: {x: 330, y: FLOOR}, cellar: {x: 200, y: 170}};
+  const newRooms = {
+    garden: {
+      wall: '#234740', floor: '#19352f', trim: '#70a89c', light: '#f0df99', exit: {x: 253, y: 64},
+      scenery: `<path d="M22 218V104L180 22l158 82v114M87 218V72m93 146V24m93 194V72M22 128h316" fill="none" stroke="#70a89c" stroke-width="5"/>
+        <circle cx="104" cy="104" r="23" fill="#d9e8c9"/>
+        <path d="M32 218q10-74 46-71l-18 33q41-25 61-6l-42 44m211 0q-24-58-56-52l18 29-26-4 17 29" fill="#428367"/>
+        <rect x="38" y="212" width="74" height="47" rx="9" fill="#a16251"/>`
+    },
+    market: {
+      wall: '#432a45', floor: '#2e243b', trim: '#b55f5b', light: '#ffba7d', exit: {x: 291, y: 215},
+      scenery: `<path d="M0 211V80h122v131m16 0V53h74v158m14 0V90h134v121" fill="#624253"/>
+        <path d="M2 129h175l-16 23H0m224-43h136v23H239" fill="#af505d"/>
+        <path d="M16 153h120v61H16" fill="#8c594c"/>
+        <path d="M0 70q165 70 360-8" fill="none" stroke="#d39973" stroke-width="2"/>
+        <g fill="#ffd298"><rect x="52" y="86" width="16" height="26" rx="6"/><rect x="145" y="100" width="16" height="26" rx="6"/><rect x="216" y="97" width="16" height="26" rx="6"/></g>`
+    },
+    harbor: {
+      wall: '#416681', floor: '#293f52', trim: '#bb8c69', light: '#ffd9a1', exit: {x: 288, y: 175},
+      scenery: `<circle cx="102" cy="92" r="37" fill="#ffcb9f"/>
+        <path d="M0 124h360v120H0" fill="#467e91"/><path d="M12 148h140m12 21h81m52-21h49M4 181h103" stroke="#80a7a4" stroke-width="4"/>
+        <path d="M209 187h135l-24 26h-85Z" fill="#a06858"/><path d="M268 183V96l54 82Z" fill="#f8dbc2"/>
+        <rect x="17" y="210" width="113" height="39" rx="4" fill="#9b7160"/><path d="M36 229l15-7h17l12 7-12 7H51l-15-7m49 0 12-7v14Z" fill="#a4cbd2"/>`
+    },
+    tower: {
+      wall: '#57507e', floor: '#393451', trim: '#ae91bb', light: '#fff0cf', exit: {x: 269, y: 66},
+      scenery: `<path d="M3 148q16-30 48-17 13-31 46-23 29 1 34 25 26-12 54 15zm203-29q34-25 59-15 14-43 54-33 33 8 40 48Z" fill="#c9c2e6"/>
+        <path d="M81 220V150h47v70m98 0V111h57v109" fill="#a88db3"/>
+        <path d="M69 151l36-38 36 38Zm147-39 39-42 39 42Z" fill="#e8b7c9"/><path d="M91 184h29m119-26h31m-31 32h31" stroke="#e2b6c4" stroke-width="8"/>`
+    },
+    castle: {
+      wall: '#3f355a', floor: '#302539', trim: '#b69471', light: '#ffe5a2', exit: {x: 284, y: 167},
+      scenery: `<path d="M32 219V92l42-39 42 39v127m94 0V92l42-39 42 39v127" fill="#65517a" stroke="#8c7595" stroke-width="5"/>
+        <path d="M46 111h56v64H46zm178 0h56v64h-56z" fill="#543b67"/>
+        <path d="M143 53h53v83l-27-16-26 16z" fill="#a95065"/><path d="M154 86l7 7 8-16 8 16 8-7-4 17h-24Z" fill="#ffcf83"/>
+        <path d="M19 217h151l-10 38H29Z" fill="#994a64"/><ellipse cx="95" cy="214" rx="38" ry="7" fill="#ffd5a2"/>`
+    }
+  };
+  for (const [name, {wall, floor, trim, light, exit, scenery}] of Object.entries(newRooms)) {
+    EXITS[name] = exit;
+    const background = [
+      `<rect x="-300" width="${W + 600}" height="${H}" fill="${wall}"/>${scenery}
+        <rect x="-300" y="${FLOOR - 6}" width="${W + 600}" height="${H - FLOOR + 6}" fill="${floor}"/>`,
+      ''
+    ];
+    const mechanism = progress => {
+      const {x, y} = exit, open = progress >= 10;
+      const lights = Array.from({length: 10}, (_, i) => {
+        const cx = 40 + i * 30, cy = 236 - (i % 2) * 8;
+        return `<circle cx="${cx}" cy="${cy}" r="6" fill="${i < progress ? light : floor}" stroke="${trim}" stroke-width="2"/>`;
+      }).join('');
+      return [`<g data-mech="exit" data-lit="${progress}" data-open="${open}">
+        <path d="M${x - 30} ${y + 23}v-37q30-43 60 0v37Z" fill="${open ? light : floor}" stroke="${trim}" stroke-width="4"/>
+        ${open ? `<g data-room-exit fill="${wall}">${star(x, y - 5, 11)}<path d="M${x - 10} ${y + 11}h16l-4-4 3-3 8 9-8 9-3-3 4-4h-16Z"/></g>` :
+          `<path d="M${x} ${y - 24}v47" stroke="${trim}" stroke-width="3"/>`}
+        <path d="M26 236h304" stroke="${trim}" stroke-width="2" opacity=".5"/>${lights}</g>`];
+    };
+    ROOMS[name] = [mechanism, progress => ({x: 57 + Math.min(10, progress) * 13, y: FLOOR, s: CAT_SCALE}), background];
+  }
   function roomLayers(name, progress) {
     const [mechanisms, , background] = ROOMS[name];
     const [first, second] = mechanisms(progress);
@@ -1697,15 +2101,187 @@ window.SpellbistroPlatformAdapter = {
 </script><script>
 'use strict';
 (function (root) {
-  function createPlatform(adapter, getStorage, { adTimeout = 90000, sdkTimeout = 5000, sdkLoaded } = {}) {
+  const SAVE_KEY = 'spellbistro-v1.0-save';
+  const BACKUP_KEY = SAVE_KEY + '-backup';
+  const LEGACY_KEYS = ['spellbistro-v0.2-save', 'spellbistro-v0.1-save'];
+
+  function openSaveMirror() {
+    let connection;
+    function open() {
+      return connection ??= new Promise((resolve, reject) => {
+        const request = root.indexedDB.open('spellbistro', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('saves');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        request.onblocked = () => reject(new Error('Save database is blocked'));
+      }).catch(error => {
+        connection = undefined;
+        throw error;
+      });
+    }
+    async function transact(mode, operation) {
+      const database = await open();
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction('saves', mode);
+        const request = operation(transaction.objectStore('saves'));
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    }
+    return {
+      read: key => transact('readonly', store => store.get(key)),
+      write: (key, raw) => transact('readwrite', store => store.put(raw, key))
+    };
+  }
+
+  function createSaveIO(storage, {mirror, clock = Date.now} = {}) {
+    const logic = typeof module === 'object' && module.exports ? require('./logic') : root.SpellbistroLogic;
+    if (mirror === undefined) {
+      try { if (root.indexedDB) mirror = openSaveMirror(); } catch {}
+    }
+    let pending = Promise.resolve(), lastSavedAt = -1;
+    const unavailableRead = {state: null, unavailable: true, corrupt: false, repairedPrimary: false};
+    const unavailableWrite = {ok: false, unavailable: true, localStorage: false, indexedDB: null};
+    function enqueue(run) {
+      const work = pending.then(run);
+      pending = work.catch(() => {});
+      return work;
+    }
+    function candidate(raw, source, now) {
+      if (raw == null) return {};
+      try {
+        const state = logic.restore(raw, now);
+        return {state, raw, source, savedAt: state.saveMeta?.savedAt ?? 0};
+      } catch { return {corrupt: true}; }
+    }
+    function local(key, now, read = storage.read) {
+      if (storage.unavailable) return unavailableRead;
+      try { return candidate(read(key), key, now); }
+      catch { return unavailableRead; }
+    }
+    function fallback(now, corrupt) {
+      for (const key of LEGACY_KEYS) {
+        const result = local(key, now);
+        if (result.unavailable) return result;
+        if (result.state) return {...result, corrupt: false, needsPrimaryRepair: true, repairedPrimary: false};
+        corrupt ||= !!result.corrupt;
+      }
+      return {state: null, corrupt, repairedPrimary: false};
+    }
+    function readLocal(now = clock(), readPrimary) {
+      const primary = local(SAVE_KEY, now, readPrimary);
+      if (primary.unavailable) return primary;
+      return primary.state ? {...primary, corrupt: false, repairedPrimary: false}
+        : fallback(now, !!primary.corrupt);
+    }
+    async function writeMirror(raw) {
+      if (!mirror) return null;
+      try { return await mirror.write(SAVE_KEY, raw) !== false; }
+      catch { return false; }
+    }
+    async function readAllNow(now, canRepair) {
+      const primary = local(SAVE_KEY, now);
+      if (primary.unavailable) return primary;
+      let backup = {};
+      if (mirror) {
+        try { backup = candidate(await mirror.read(SAVE_KEY), 'indexedDB', now); }
+        catch { backup = {corrupt: true}; }
+      }
+      if (storage.unavailable) return unavailableRead;
+      // A different tab may have updated the primary while the mirror read was pending.
+      const latestPrimary = mirror ? local(SAVE_KEY, now) : primary;
+      if (latestPrimary.unavailable) return latestPrimary;
+      const winner = backup.state && (!latestPrimary.state || backup.savedAt > latestPrimary.savedAt) ? backup : latestPrimary;
+      const selected = winner.state ? winner : fallback(now, !!(latestPrimary.corrupt || backup.corrupt));
+      if (!selected.state) return selected;
+
+      lastSavedAt = Math.max(lastSavedAt, selected.savedAt);
+      const upgrading = !selected.state.saveMeta;
+      // Keep the original bytes and timestamp when copying a validated current-format save.
+      const raw = upgrading ? logic.packSave(selected.state, now) : selected.raw;
+      if (upgrading) lastSavedAt = Math.max(lastSavedAt, now);
+      const needsPrimaryRepair = latestPrimary.raw !== raw;
+      const repair = canRepair();
+      if (storage.unavailable) return unavailableRead;
+      const repairedPrimary = needsPrimaryRepair && repair && storage.set(SAVE_KEY, raw);
+      if (storage.unavailable) return unavailableRead;
+      const indexedDB = backup.raw === raw || (repair ? await writeMirror(raw) : null);
+      if (storage.unavailable) return unavailableRead;
+      if (upgrading) selected.state.saveMeta = JSON.parse(raw).saveMeta;
+      return {...selected, raw, sourceRaw: selected.raw,
+        savedAt: upgrading ? now : selected.savedAt, corrupt: false, needsPrimaryRepair: needsPrimaryRepair && !repairedPrimary,
+        repairedPrimary, indexedDB};
+    }
+    function readAll(now = clock(), canRepair = () => true) {
+      return enqueue(() => readAllNow(now, canRepair));
+    }
+    async function writeState(state, now) {
+      const primary = local(SAVE_KEY, now);
+      if (primary.unavailable) return unavailableWrite;
+      const savedAt = Math.max(now, lastSavedAt + 1, (primary.savedAt ?? -1) + 1);
+      const raw = logic.packSave(state, savedAt);
+      lastSavedAt = savedAt;
+      const localStorage = storage.set(SAVE_KEY, raw);
+      if (!localStorage) return unavailableWrite;
+      const indexedDB = await writeMirror(raw);
+      return {raw, savedAt, localStorage, indexedDB, ok: localStorage && indexedDB !== false};
+    }
+    function write(state, now = clock(), canWrite = () => true) {
+      // Snapshot now so queued writes cannot observe later changes to the live session.
+      const snapshot = JSON.parse(logic.serialize(state));
+      return enqueue(() => canWrite() ? writeState(snapshot, now) : {ok: false, locked: true});
+    }
+    function exportCode(state, savedAt = clock()) {
+      const {saveMeta, ...payload} = state;
+      const json = JSON.stringify({format: 5, savedAt, state: payload});
+      const bytes = new TextEncoder().encode(json);
+      const body = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+      return 'CK1:' + body + '.' + logic.checksum(body);
+    }
+    function parseCode(code) {
+      const match = /^CK1:([A-Za-z0-9+/]+={0,2})\.([0-9a-f]{8})$/.exec(code.trim());
+      if (!match || logic.checksum(match[1]) !== match[2]) throw new TypeError('Invalid save code');
+      const bytes = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0));
+      const payload = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+      if (payload?.format !== 5 || !Number.isFinite(payload.savedAt) || payload.savedAt < 0) {
+        throw new TypeError('Invalid save code');
+      }
+      logic.inspectSave(payload.state);
+      return payload;
+    }
+    async function importCode(code, now = clock(), canWrite = () => true) {
+      const payload = parseCode(code);
+      const state = logic.restore(payload.state, now);
+      return enqueue(async () => {
+        const current = await readAllNow(now, () => false);
+        if (current.unavailable) return {...unavailableWrite, state: null};
+        if (!canWrite()) return {state: null, ok: false, locked: true};
+        if (current.state && !storage.set(BACKUP_KEY, current.raw)) {
+          return {state: null, ok: false, backupFailed: true};
+        }
+        const result = await writeState(state, now);
+        return {...result, state: result.localStorage || result.indexedDB ? logic.restore(result.raw, now) : null};
+      });
+    }
+    async function persistSafe() {
+      try { return (await root.navigator?.storage?.persist?.()) === true; }
+      catch { return false; }
+    }
+    return {readLocal, readAll, write, exportCode, parseCode, importCode, persistSafe};
+  }
+
+  function createPlatform(adapter, getStorage, { adTimeout = 90000, sdkTimeout = 5000, sdkLoaded, saveOptions } = {}) {
     const memory = new Map();
+    let storageUnavailable = false;
     const storage = {
+      get unavailable() { return storageUnavailable; },
       get(key) {
         if (memory.has(key)) return memory.get(key);
         try { return storage.read(key); } catch { return null; }
       },
       read(key) {
-        return getStorage().getItem(key);
+        try { return getStorage().getItem(key); }
+        catch (error) { storageUnavailable = true; throw error; }
       },
       remove(key) {
         memory.delete(key);
@@ -1713,7 +2289,8 @@ window.SpellbistroPlatformAdapter = {
       },
       set(key, value) {
         memory.set(key, String(value));
-        try { getStorage().setItem(key, String(value)); return true; } catch { return false; }
+        try { getStorage().setItem(key, String(value)); return true; }
+        catch { storageUnavailable = true; return false; }
       }
     };
     function createSaveLock(key, locks, onAcquire) {
@@ -1822,7 +2399,7 @@ window.SpellbistroPlatformAdapter = {
       }
     }
     return {
-      storage, createSaveLock,
+      storage, createSaveLock, saveIO: createSaveIO(storage, saveOptions),
       init: () => initialization ??= (async () => {
         if (sdkLoaded) await bounded(sdkLoaded, sdkTimeout);
         await bounded(call('init'), sdkTimeout);
@@ -1878,50 +2455,75 @@ window.SpellbistroPlatformAdapter = {
   let state, hintPair = null, idleMs = 5000;
   let lastInteraction = performance.now();
   let crestChapter, inspectorIconStamp;
-  const saveKeys = [saveKey, 'spellbistro-v0.2-save', 'spellbistro-v0.1-save'];
-  let lastPrimarySave;
-  const loadSave = (readPrimary = () => platform.storage.read(saveKey)) =>
-    logic.loadSave(key => key === saveKey ? (lastPrimarySave = readPrimary()) : platform.storage.read(key), saveKeys, now());
+  const {saveIO} = platform;
+  const loadSave = readPrimary => saveIO.readLocal(now(), readPrimary);
+  function readPrimary() {
+    try { return platform.storage.read(saveKey); } catch { return undefined; }
+  }
+  let lastPrimarySave = readPrimary();
   const initialSave = loadSave();
+  let recovering = true, sessionRevision = 0, dailyPending = false, importing = false;
+  let saveStatus = initialSave.state ? {...initialSave, localStorage: initialSave.source === saveKey} : null;
+  let lastWrite = Promise.resolve();
   let protectSave = initialSave.corrupt;
   state = initialSave.state ?? logic.create(now(), now());
-  // v1.2: story mode is the default; old saves enter story stage 1-1 with their board kept.
-  // The stored preference (set from the story menu / almanac) keeps a player in classic mode.
+  const validMode = mode => mode === 'story' || mode === 'classic';
+  const requestedMode = new URLSearchParams(location.search).get('mode');
+  // Storage also keeps the preference in memory when localStorage is blocked.
+  if (validMode(requestedMode)) platform.storage.set(modeKey, requestedMode);
   function applyMode() {
-    // ?mode=classic / ?mode=story deep-links a mode (also used by tests when storage is blocked).
-    const forced = new URLSearchParams(location.search).get('mode');
-    if (['story', 'classic'].includes(forced)) platform.storage.set(modeKey, forced);
     const preferred = platform.storage.get(modeKey);
-    const mode = ['story', 'classic'].includes(preferred) ? preferred : ['story', 'classic'].includes(state.mode) ? state.mode : 'story';
+    const mode = validMode(preferred) ? preferred : validMode(state.mode) ? state.mode : 'story';
     logic.setMode(state, mode, now());
   }
   applyMode();
   let reportedDiscoveries = logic.discoveredCount(state);
   const t = (key, vars) => i18n.t(lang, key, vars);
   const dish = item => i18n.dishName(lang, item);
-  const level = item => t('level', {level: item.level});
+  const {FUSION_RECIPES} = logic;
+  const itemLevel = item => item.fusion ? FUSION_RECIPES[item.fusion].level : item.level;
+  const saleValue = item => logic.SELL[itemLevel(item)] * (item.fusion ? 2 : 1);
+  const level = item => t('level', {level: itemLevel(item)});
+  const recipeCodes = id => FUSION_RECIPES[id].chains.map(chain => chain + FUSION_RECIPES[id].level).join('＋');
   const seconds = ms => t('seconds', {seconds: Math.max(0, Math.ceil(ms / 1000))});
   const remaining = expires => seconds(expires - (state.pausedAt ?? now()));
   const text = (id, value) => { if ($(id).textContent !== String(value)) $(id).textContent = value; };
-  let saveFailed = false;
-  const save = () => {
-    if (protectSave) return;
-    const canWrite = saveLock.canWrite();
-    if (!canWrite && !saveLock.unavailable()) return;
-    const raw = canWrite ? logic.serialize(state) : null;
-    if (canWrite && platform.storage.set(saveKey, raw)) {
-      lastPrimarySave = raw;
-      if (saveFailed && toastMessage?.[0] === 'saveFailed') {
-        clearTimeout(toastTimer);
-        $('toast').hidden = true;
-        toastMessage = null;
-      }
-      saveFailed = false;
-    } else if (!saveFailed) {
-      saveFailed = true;
-      toast('saveFailed');
+  function renderEnergy(id) {
+    const cap = logic.ENERGY_CAP;
+    const overflow = state.energy > cap;
+    const vars = {energy: state.energy, cap};
+    const value = state.energy + '/' + cap;
+    const label = overflow ? t('energyOverflowLabel', vars) : t('energy') + ' ' + value;
+    $(id).classList.toggle('energy-overflow', overflow);
+    $(id).setAttribute('aria-label', label);
+    const node = $(id + '-value');
+    if (node.textContent !== value) {
+      node.querySelector('.energy-current').textContent = state.energy;
+      node.querySelector('.energy-cap').textContent = cap;
     }
-  };
+    node.title = overflow ? label : '';
+  }
+  let saveFailed = false;
+  function noteWrite(result) {
+    if (result.locked) return;
+    saveStatus = result;
+    if (result.localStorage) lastPrimarySave = result.raw;
+    if (!result.ok && !saveFailed) toast('saveFailed');
+    saveFailed = !result.ok;
+  }
+  function save() {
+    if (protectSave || importing || (recovering && sessionRevision === 0)) return;
+    if (!saveLock.canWrite()) {
+      if (saveLock.unavailable() && !saveFailed) {
+        saveFailed = true;
+        toast('saveFailed');
+      }
+      return;
+    }
+    dailyPending = false;
+    lastWrite = saveIO.write(state, now(), () => saveLock.canWrite()).then(noteWrite, () =>
+      noteWrite({ok: false, localStorage: false, indexedDB: false}));
+  }
   const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const button = (name, action, style = '', disabled = false) => `<button type="button" data-action="${action}" class="${style}" ${disabled ? 'disabled' : ''}>${esc(name)}</button>`;
   const cells = Array.from({length: 42}, (_, index) => {
@@ -2159,6 +2761,8 @@ window.SpellbistroPlatformAdapter = {
 
   const cellViews = [];
   function renderBoard() {
+    const origin = pointer?.from ?? selected;
+    const partners = modal || origin == null ? [] : logic.fusionPartners(state, origin);
     const guided = !modal && !adMuted ? logic.ftueTarget(state) : -1;
     cells.forEach((cell, index) => {
       const item = state.board[index];
@@ -2166,12 +2770,13 @@ window.SpellbistroPlatformAdapter = {
       const id = logic.FACILITIES[index];
       const locked = id && id !== 'altar' && !logic.isUnlocked(state, id);
       const hot = (state.generators[id]?.overheatUntil || 0) > now();
-      const badge = id === 'altar' ? state.charge + '%' : hot ? seconds(state.generators[id].overheatUntil - now()) : item?.level ? level(item) : '';
+      const badge = id === 'altar' ? state.charge + '%' : hot ? seconds(state.generators[id].overheatUntil - now()) : item && !id ? level(item) : '';
       const stamp = JSON.stringify([item, id === 'altar' && state.charge, locked, hot]);
       const pressed = String(selected === index || (id === 'altar' && state.charge === 100));
       const className = ['cell', id && 'facility', id === 'altar' && 'altar', locked && 'locked',
         !item && !id && 'empty', item?.sealed && 'sealed', selected === index && 'selected',
-        masked.has(index) && 'concealed', pointer?.target === index && 'merge-target',
+        masked.has(index) && 'concealed', partners.includes(index) && 'fusion-ready',
+        tutorialPair.includes(index) && 'fusion-guide', pointer?.target === index && 'merge-target',
         pointer?.dragging && pointer.from === index && 'held', index === guided && 'ftue-pulse', hintPair?.includes(index) && 'hint-pulse'].filter(Boolean).join(' ');
       const view = JSON.stringify([stamp, lang, badge, pressed, className]);
       if (cellViews[index] === view && cell.className === className) return;
@@ -2303,13 +2908,173 @@ window.SpellbistroPlatformAdapter = {
       toast('cardFailed');
     }
   }
+  const accessoryIcons = {scarf: '🧣', hat: '👨‍🍳', clip: '🐟', star: '⭐', coat: '🧥'};
+  let pendingLoginToast, dailyToastTimer, dailyMessage;
+  const taskDone = task => task.progress >= task.target;
+  function showDailyToast(key, energy) {
+    dailyMessage = [key, {energy}];
+    text('daily-toast', t(...dailyMessage));
+    $('daily-toast').hidden = false;
+    clearTimeout(dailyToastTimer);
+    dailyToastTimer = setTimeout(() => { $('daily-toast').hidden = true; dailyMessage = null; }, 2500);
+  }
+  function showLoginToast(energy) {
+    showDailyToast(energy ? 'dailyLogin' : 'dailyLoginStamp', energy);
+  }
+  function initializeDaily() {
+    const login = logic.syncDaily(state, now());
+    if (login.updated) {
+      if (recovering) pendingLoginToast = login.energy ?? 0;
+      else showLoginToast(login.energy);
+    }
+    dailyPending ||= login.updated;
+    return login.updated;
+  }
+  function updateDaily() {
+    if (initializeDaily()) save();
+  }
+  function dailyPanel() {
+    const streakDay = state.streak.day;
+    const chestProgress = state.daily.tasks.filter(taskDone).length + '/3';
+    const loginStamps = logic.LOGIN_ENERGY.map((energy, index) => {
+      const day = index + 1, stamped = day <= streakDay;
+      const status = t(stamped ? 'dailyStamped' : 'dailyNotStamped');
+      const reward = energy ? `+${energy} ⚡ · ${t('dailyLoginAccessory')}` : '';
+      return `<li ${stamped ? 'data-stamp' : ''} aria-label="${esc([t('dailyLoginDay', {day}), status, reward].filter(Boolean).join(' · '))}">
+        <span>${day}</span>${stamped ? '<span class="daily-stamp" aria-hidden="true">✓</span>' : ''}
+        ${reward ? `<small>${esc(reward)}</small>` : ''}</li>`;
+    }).join('');
+    const accessories = logic.ACCESSORIES.filter(id => state.accessories.includes(id));
+    return `<p>${esc(t('dailyStreak', {day: streakDay}))}</p>
+      <ol class="daily-login-stamps" data-login-stamps>${loginStamps}</ol>
+      <ul class="daily-list">${state.daily.tasks.map(task => `<li class="daily-task" data-daily-task="${task.type}">
+        <strong>${esc(t('daily.' + task.type))}</strong>
+        ${taskDone(task) ? `<span class="daily-stamp" data-stamp>✓ ${esc(t('dailyStamped'))}</span>` :
+          `<small>${task.progress}/${task.target}</small>`}</li>`).join('')}
+        <li class="daily-chest"><div><strong>${esc(t('dailyChest', {energy: logic.DAILY_CHEST}))}</strong>
+        <small>${esc(t(state.daily.chestClaimed ? 'dailyClaimed' : 'dailyPending'))}</small></div>
+        <strong class="daily-chest-progress" data-chest-progress="${chestProgress}">${chestProgress}</strong></li></ul>
+      <h3>${esc(t('accessories'))}</h3><p>${accessories.length ? accessories.map(id =>
+        accessoryIcons[id] + ' ' + esc(t('accessory.' + id))).join(' · ') : esc(t('noAccessories'))}</p>`;
+  }
+  function recipeIcons(id, known) {
+    const {chains, level} = FUSION_RECIPES[id];
+    return `<div class="fusion-icons">${known ? chains.map(chain =>
+      `<span title="${esc(dish({chain, level}))}">${art.dishSvg(chain, level)}</span>`).join('＋') + ' → ' : ''}
+      ${art.dish({fusion: id}, {silhouette: !known})}</div>`;
+  }
+  function fusionPanel() {
+    const unlocked = logic.unlockedFusions(state);
+    return '<div class="fusion-list" data-fusion-panel>' + Object.entries(FUSION_RECIPES).map(([id, recipe]) => {
+      const known = unlocked.includes(id);
+      return `<section class="fusion-recipe" data-fusion-recipe="${id}" data-unlocked="${known}">
+        ${recipeIcons(id, known)}<strong>${esc(known ? dish({fusion: id}) : t('unknownDish'))}</strong>
+        <small>${esc(known ? recipeCodes(id) : t('fusionLocked', {big: recipe.bigStage, small: recipe.smallStage}))}</small></section>`;
+    }).join('') + '</div>';
+  }
+  const inApp = /Line|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+  const safariIOS = (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+    /Version\/.*Safari/i.test(navigator.userAgent) && !inApp;
+  function markHint(key) {
+    const name = 'spellbistro-v1.5-' + key;
+    if (platform.storage.get(name)) return false;
+    platform.storage.set(name, 'yes');
+    return true;
+  }
+  function showHomeHint(escape) {
+    return escape.bigStage === 1 && escape.first && safariIOS && navigator.standalone !== true &&
+      !matchMedia('(display-mode: standalone)').matches && markHint('home-hint');
+  }
+  const localTime = (timestamp, options) => new Intl.DateTimeFormat(lang, options).format(timestamp);
+  function saveLabel() {
+    if (!saveStatus?.savedAt || !Number.isFinite(+new Date(saveStatus.savedAt))) return t('saveNone');
+    const {localStorage, indexedDB} = saveStatus;
+    const status = localStorage ? (indexedDB ? 'saveBoth' : 'saveLocal') : (indexedDB ? 'saveMirror' : 'saveNeither');
+    return t('saveLast', {time: localTime(saveStatus.savedAt, {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}), status: t(status)});
+  }
+  function exportSave() {
+    return saveIO.exportCode(state, saveStatus?.savedAt || now());
+  }
+  async function copySave() {
+    const code = exportSave();
+    try {
+      await navigator.clipboard.writeText(code);
+      toast('saveCopied');
+    } catch {
+      if (modal?.type !== 'saveCode') return;
+      modal = {type: 'saveCode', step: 'copy', code};
+      render();
+      const field = $('modal').querySelector('[data-save-text]');
+      field.focus();
+      field.select();
+    }
+  }
+  function downloadSave() {
+    const url = URL.createObjectURL(new Blob([exportSave()], {type: 'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'cookie-save.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function previewSave() {
+    const code = $('modal').querySelector('[data-save-text]').value;
+    try {
+      const payload = saveIO.parseCode(code);
+      if (!Number.isFinite(+new Date(payload.savedAt))) throw new RangeError();
+      const preview = logic.restore(payload.state, payload.savedAt);
+      modal = {type: 'saveCode', step: 'preview', code, details: {
+        big: preview.story?.bigStage ?? 1, small: preview.story?.smallStage ?? 1,
+        energy: preview.energy, savedAt: payload.savedAt
+      }};
+    } catch {
+      modal = {type: 'saveCode', step: 'paste', code, error: 'saveInvalid'};
+    }
+  }
+  async function importSave() {
+    const preview = modal;
+    if (!saveLock.canWrite()) {
+      modal = {...preview, error: 'saveLocked'};
+      render();
+      return;
+    }
+    importing = true;
+    sessionRevision++;
+    modal = {...preview, busy: true, error: null};
+    render();
+    try {
+      const request = saveIO.importCode(preview.code, now(), () => saveLock.canWrite());
+      lastWrite = request.catch(() => {});
+      const imported = await request;
+      if (imported.state) {
+        protectSave = false;
+        noteWrite(imported);
+        importing = false;
+        loadSession(imported.state, true);
+        toast(imported.ok ? 'saveImported' : 'saveFailed');
+      } else {
+        modal = {...preview, error: imported.backupFailed ? 'saveBackupFailed' : imported.locked ? 'saveLocked' : 'saveFailed'};
+      }
+    } catch {
+      modal = {...preview, error: 'saveInvalid'};
+    } finally {
+      importing = false;
+      render();
+    }
+  }
   function renderModal() {
     const dialog = $('modal');
     dialog.hidden = !modal;
     const isAlmanac = modal?.type === 'almanac';
     const panel = dialog.querySelector('.dialog');
+    panel.toggleAttribute('data-save-dialog', modal?.type === 'saveCode');
+    panel.toggleAttribute('data-daily-panel', modal?.type === 'daily');
+    panel.toggleAttribute('data-story-intro', modal?.type === 'gardenIntro');
+    panel.toggleAttribute('data-fusion-tutorial', modal?.type === 'fusionIntro');
     panel.id = isAlmanac ? 'almanac-modal' : modal?.type === 'share' ? 'share-modal' : '';
-    const stamp = JSON.stringify([lang, modal, theme, isAlmanac && state.discovered]);
+    const stamp = JSON.stringify([lang, modal, theme, isAlmanac && [state.discovered, state.fusionSeen],
+      modal?.type === 'daily' && [state.daily, state.streak, state.accessories]]);
     if (!modal) {
       modalStamp = null;
       return;
@@ -2320,7 +3085,7 @@ window.SpellbistroPlatformAdapter = {
     const cancel = button(t('cancel'), 'cancel');
     if (isAlmanac) {
       heading = t('almanacTitle', {count: logic.discoveredCount(state)});
-      choices = logic.CHAINS.map(chain => `<section class="recipe-row"><h3>${esc(t('chain.' + chain))}</h3>${
+      choices = modal.tab === 'fusion' ? fusionPanel() : logic.CHAINS.map(chain => `<section class="recipe-row"><h3>${esc(t('chain.' + chain))}</h3>${
         Array.from({length: 6}, (_, index) => {
           const level = index + 1;
           const known = state.discovered.includes(chain + ':' + level);
@@ -2328,14 +3093,17 @@ window.SpellbistroPlatformAdapter = {
           return `<div class="recipe" title="${esc(name)}">${art.dishSvg(chain, level, {silhouette: !known})}<span>${esc(name)}</span></div>`;
         }).join('')
       }</section>`).join('');
-      actions = button(t('shareCard'), 'share-card') + button(t('newBistro'), 'new-bistro') +
+      choices = '<div class="dialog-buttons"><button type="button" data-action="dishes-tab" aria-pressed="' + (modal.tab !== 'fusion') + '">' +
+        esc(t('dishes')) + '</button><button type="button" data-action="fusion-tab" data-fusion-tab aria-pressed="' +
+        (modal.tab === 'fusion') + '">' + esc(t('fusion')) + '</button></div>' + choices;
+      actions = button(t('shareCard'), 'share-card') + button(t('newBistro'), 'new-bistro') + button(t('saveCode'), 'save-code') +
         (logic.isStory(state) ? '' : button(t('storyMode'), 'mode-story')) + button(t('close'), 'cancel', 'primary');
     } else if (modal.type === 'storyResult') {
       heading = t('resultTitle', {big: modal.bigStage, room: t('room.' + logic.STORY_ROOMS[modal.bigStage - 1])});
       const total = Math.round(modal.ms / 1000);
       content = t('resultTime', {time: t('duration', {m: Math.floor(total / 60), s: total % 60})}) + ' · ' +
         (modal.first ? t('resultReward', {energy: modal.energy, coins: fmt(modal.coins)}) : t('resultReplay', {energy: modal.energy})) +
-        (modal.final ? ' · ' + t('toBeContinued') : '');
+        (modal.final ? ' · ' + t('escape.8') : '') + (modal.homeHint ? ' · ' + t('homeHint') : '');
       actions = modal.first && state.pendingChest ? button(t('claim'), 'story-claim', 'primary') + button(t('claimDouble'), 'story-double')
         : button(t('continue'), 'story-claim', 'primary');
     } else if (modal.type === 'storyMenu') {
@@ -2346,7 +3114,39 @@ window.SpellbistroPlatformAdapter = {
         return `<button type="button" data-action="replay-${big}" ${cleared || playing ? '' : 'disabled'} aria-pressed="${playing}">
           ${esc(t('replay', {big, room: t('room.' + room)}))}<small>${esc(status)}</small></button>`;
       }).join('') + '</div>';
-      actions = button(t('lang'), 'story-lang') + button(t('classicMode'), 'mode-classic') + button(t('close'), 'cancel', 'primary');
+      actions = button(t('lang'), 'story-lang') + button(t('classicMode'), 'mode-classic') +
+        button(t('saveCode'), 'save-code') + button(t('close'), 'cancel', 'primary');
+    } else if (modal.type === 'daily') {
+      heading = t('daily');
+      choices = dailyPanel();
+      actions = button(t('close'), 'cancel', 'primary');
+    } else if (modal.type === 'saveCode') {
+      heading = t('saveCode');
+      const {step, code, details, busy, error} = modal;
+      choices = '<p data-save-status></p>';
+      if (error) choices += '<p role="alert">' + esc(t(error)) + '</p>';
+      if (step === 'preview') {
+        const date = localTime(details.savedAt, {dateStyle: 'medium', timeStyle: 'short'});
+        choices += '<p data-save-preview>' + esc(t('saveDetails', {...details, date})) + '</p>';
+        actions = button(t('cancel'), 'cancel', '', busy) + button(t('saveImport'), 'save-import', 'primary', busy);
+      } else {
+        if (step === 'paste' || step === 'copy') {
+          const label = t(step === 'paste' ? 'savePaste' : 'saveCopyManual');
+          choices += `<label>${esc(label)}<textarea data-save-text spellcheck="false" ${step === 'copy' ? 'readonly' : ''}>${esc(code ?? '')}</textarea></label>`;
+        }
+        actions = button(t('saveCopy'), 'save-copy') + button(t('saveDownload'), 'save-download') +
+          (step === 'paste' ? button(t('savePreview'), 'save-preview', 'primary') : button(t('savePaste'), 'save-paste')) +
+          button(t('close'), 'cancel');
+      }
+    } else if (modal.type === 'gardenIntro' || modal.type === 'fusionIntro') {
+      heading = t(modal.type);
+      actions = (modal.type === 'fusionIntro' ? button(t('fusionSkip'), 'fusion-skip') : '') +
+        button(t('continue'), 'story-notice', 'primary');
+    } else if (modal.type === 'newRecipe') {
+      heading = t('fusionNew');
+      content = dish({fusion: modal.recipe});
+      choices = recipeIcons(modal.recipe, true);
+      actions = button(t('continue'), 'cancel', 'primary');
     } else if (modal.type === 'theme') {
       heading = t('themes');
       choices = '<div class="theme-list">' + logic.THEMES.map(id => {
@@ -2373,7 +3173,7 @@ window.SpellbistroPlatformAdapter = {
       actions = cancel + button(t('confirm'), 'infuse', 'primary');
     } else if (modal.type === 'sell') {
       heading = t('sellTitle');
-      content = t('sellDetails', {dish: t('quote', {dish: dish(modal.item)}), coins: fmt(logic.SELL[modal.item.level])});
+      content = t('sellDetails', {dish: t('quote', {dish: dish(modal.item)}), coins: fmt(saleValue(modal.item))});
       actions = cancel + button(t('confirm'), 'sell-confirm', 'primary');
     } else if (modal.type === 'chest' || modal.type === 'offline') {
       heading = t(modal.type);
@@ -2390,6 +3190,8 @@ window.SpellbistroPlatformAdapter = {
       return;
     }
     panel.innerHTML = `<h2 id="dialog-title">${esc(heading)}</h2>${content ? '<p>' + esc(content) + '</p>' : ''}${choices}<div class="dialog-buttons">${actions}</div>`;
+    panel.scrollTop = 0;
+    if (isAlmanac && modal.recipe) panel.querySelector(`[data-fusion-recipe="${modal.recipe}"]`)?.scrollIntoView({block: 'nearest'});
   }
   function render() {
     if (modal?.type === 'bubble') {
@@ -2402,7 +3204,7 @@ window.SpellbistroPlatformAdapter = {
     document.title = t('title');
     text('title', t('title'));
     text('coin-label', t('coins')); updateCoins();
-    text('energy-label', t('energy')); text('energy-value', state.energy + '/100');
+    text('energy-label', t('energy')); renderEnergy('energy');
     $('game').dataset.chapter = state.chapter;
     if (crestChapter !== state.chapter) {
       crestChapter = state.chapter;
@@ -2423,7 +3225,7 @@ window.SpellbistroPlatformAdapter = {
     text('altar-title', t('altar') + ' · ' + state.charge + '%');
     $('altar-bar').style.width = state.charge + '%';
     text('altar-status', t(state.charge === 100 ? 'altarReady' : 'altarHint'));
-    text('streak-status', state.streak && state.lastFlavor ? t('streakOn', {flavor: t(state.lastFlavor)}) : t('streakHint'));
+    text('streak-status', state.flavorStreak && state.lastFlavor ? t('streakOn', {flavor: t(state.lastFlavor)}) : t('streakHint'));
     text('reno-title', t('chapter.' + state.chapter));
     text('reno-next', next ? t('renoNext', {name: t('chapter.' + (state.chapter + 1)), unlock: t('unlock.' + (state.chapter + 1))}) : t('complete'));
     const progress = next ? Math.min(100, Math.round(state.coins / next.cost * 100)) : 100;
@@ -2438,7 +3240,6 @@ window.SpellbistroPlatformAdapter = {
     $('bubble').classList.toggle('anchored', state.bubble === animatedBubble);
     text('bubble', state.bubble ? t('bubble') + ' · ' + remaining(state.bubble.expiresAt) : '');
     $('ad-shield').querySelector('p').textContent = t('adShield');
-    renderInspector();
     if (modal || adMuted) clearIdleHint();
     $('board-wrap').inert = !!modal;
     $('side').inert = !!modal;
@@ -2450,10 +3251,26 @@ window.SpellbistroPlatformAdapter = {
     if (document.hidden || modal || adMuted) platform.gameplayStop();
     else platform.gameplayStart();
     renderStory();
+    renderTutorial();
     renderBoard();
     if (!storyOn()) renderOrders();
     renderModal();
+    const dailyWaiting = state.daily.tasks.some(task => !taskDone(task));
+    const dailyLabel = t('daily');
+    text('daily-story', dailyLabel);
+    for (const id of ['daily-btn', 'daily-story']) {
+      const dailyButton = $(id);
+      dailyButton.setAttribute('aria-label', dailyLabel);
+      dailyButton.title = dailyLabel;
+      dailyButton.dataset.pending = dailyWaiting;
+    }
+    if (dailyMessage) text('daily-toast', t(...dailyMessage));
+    text('browser-hint-text', t('browserHint'));
+    text('browser-hint-close', t('close'));
+    const saveStatusLabel = $('modal').querySelector('[data-save-status]');
+    if (saveStatusLabel && saveStatusLabel.textContent !== saveLabel()) saveStatusLabel.textContent = saveLabel();
     if (toastMessage) text('toast', t(...toastMessage));
+    renderInspector();
   }
 
   // ---------------- v1.2 story mode UI ----------------
@@ -2461,6 +3278,98 @@ window.SpellbistroPlatformAdapter = {
   let stageStamp = null, roomLayers, poseOverride = null, poseTimer, escapeRun = null, escapeTimer, menuStamp;
   $('stage-scene').innerHTML = `<svg viewBox="0 0 ${sart.W} ${sart.H}" preserveAspectRatio="xMidYMax meet"><g id="stage-room"></g>` +
     `<g id="cat-pos"><g id="cat-anim">${sart.cat()}</g></g><g id="stage-fx">${sart.sparkles()}</g></svg>`;
+  let tutorialPair = [];
+  const tutorialActive = () => storyOn() && state.story.bigStage === 4 && state.story.smallStage === 1 &&
+    !state.story.escape && state.story.fusionTutorial !== 'done';
+  function openStoryNotice() {
+    if (recovering || modal || !storyOn() || state.story.escape || state.story.complete) return;
+    const story = state.story;
+    if (story.introPending === 4) {
+      modal = {type: 'gardenIntro'};
+    } else if (tutorialActive() && !story.fusionTutorial) {
+      if (state.board.some(item => item?.fusion === 'F1')) story.fusionTutorial = 'done';
+      else modal = {type: 'fusionIntro'};
+    } else {
+      const announced = Array.isArray(story.recipeNotices) ? story.recipeNotices : [];
+      const recipe = Object.entries(FUSION_RECIPES).find(([id, entry]) => id !== 'F1' && !announced.includes(id) &&
+        entry.bigStage === story.bigStage && entry.smallStage === story.smallStage);
+      if (recipe) modal = {type: 'newRecipe', recipe: recipe[0]};
+    }
+  }
+  function closeStoryNotice(skip = false) {
+    const {type, recipe} = modal;
+    if (type === 'gardenIntro') delete state.story.introPending;
+    else if (type === 'fusionIntro') state.story.fusionTutorial = skip ? 'done' : 'guided';
+    else if (type === 'newRecipe' && recipe !== 'F1') {
+      const notices = state.story.recipeNotices;
+      state.story.recipeNotices = [...(Array.isArray(notices) ? notices : []), recipe];
+    }
+    if (type === 'fusionIntro') logic.syncStoryUnlocks(state);
+    sessionRevision++;
+    modal = null;
+    openReward();
+    save();
+  }
+  function renderTutorial() {
+    const active = tutorialActive() && state.story.fusionTutorial === 'guided' && !modal && !adMuted;
+    tutorialPair = [];
+    const coach = $('fusion-coach'), arrow = $('fusion-arrow');
+    coach.hidden = !active;
+    arrow.hidden = true;
+    if (!active) return;
+    const {chains, level} = FUSION_RECIPES.F1;
+    const pair = chains.map(chain => state.board.findIndex((item, index) => index >= logic.COLS &&
+      item?.chain === chain && item.level === level && !item.sealed && !item.flavor));
+    if (!state.story.fusionTutorialSupplied) {
+      const empty = state.board.flatMap((item, index) => !item && index >= logic.COLS ? [index] : []);
+      const missing = pair.filter(index => index < 0).length;
+      if (missing === 2) {
+        const left = empty.find(cell => cell % logic.COLS < logic.COLS - 1 && empty.includes(cell + 1));
+        if (left !== undefined) empty.splice(0, empty.indexOf(left));
+      } else if (missing === 1) {
+        const existing = pair.find(index => index >= 0);
+        const distance = cell => Math.abs(cell % logic.COLS - existing % logic.COLS) +
+          Math.abs(Math.floor(cell / logic.COLS) - Math.floor(existing / logic.COLS));
+        empty.sort((a, b) => distance(a) - distance(b));
+      }
+      if (empty.length >= missing) {
+        pair.forEach((index, part) => {
+          if (index >= 0) return;
+          const chain = chains[part], cell = empty.shift();
+          state.board[cell] = {chain, level};
+          logic.discover(state, chain, level);
+          pair[part] = cell;
+        });
+        state.story.fusionTutorialSupplied = true;
+        save();
+      }
+    }
+    const [from, to] = pair;
+    const ready = logic.previewFusion(state, from, to).ok;
+    text('fusion-instruction', t(ready ? 'fusionDrag' : state.story.fusionTutorialSupplied ? 'fusionFind' : 'fusionSpace'));
+    text('fusion-skip', t('fusionSkip'));
+    if (!ready || pointer) return;
+    tutorialPair = pair;
+    if (reduced.matches) return;
+    const start = center(cells[from]), end = center(cells[to]);
+    arrow.style.left = start.x + 'px';
+    arrow.style.top = start.y + 'px';
+    arrow.style.setProperty('--drag-x', end.x - start.x + 'px');
+    arrow.style.setProperty('--drag-y', end.y - start.y + 'px');
+    arrow.hidden = false;
+  }
+  $('fusion-skip').onclick = () => {
+    modal = {type: 'fusionIntro'};
+    closeStoryNotice(true);
+    render();
+  };
+  $('daily-btn').onclick = $('daily-story').onclick = () => {
+    if (modal || adMuted) return;
+    updateDaily();
+    modal = {type: 'daily'};
+    render();
+  };
+  $('browser-hint-close').onclick = () => { $('browser-hint').hidden = true; };
   function setPose(pose, ms) {
     clearTimeout(poseTimer);
     poseOverride = pose;
@@ -2492,8 +3401,7 @@ window.SpellbistroPlatformAdapter = {
       $('stage-label').dataset.stamp = label + roomName;
       $('stage-label').innerHTML = `<span>${esc(label)}</span><small>${esc(roomName)}</small>`;
     }
-    text('stage-energy-value', state.energy + '/100');
-    $('stage-energy').setAttribute('aria-label', t('energy') + ' ' + state.energy + '/100');
+    renderEnergy('stage-energy');
     $('stage-energy-ad').hidden = !logic.canAdEnergy(state, now());
     $('stage-energy-ad').disabled = !!modal;
     text('stage-energy-ad', t('refillCompact'));
@@ -2529,8 +3437,8 @@ window.SpellbistroPlatformAdapter = {
     // Escape card
     const card = $('escape-card');
     card.hidden = !escapeRun && !view.complete;
-    const cardText = escapeRun ? t('escape.' + escapeRun.bigStage) : view.complete ? t('escape.3') : '';
-    const cardSub = escapeRun ? (escapeRun.final ? t('toBeContinued') : '') : view.complete ? t('toBeContinued') : '';
+    const cardText = escapeRun || view.complete ? t('escape.' + view.big) : '';
+    const cardSub = escapeRun?.bigStage === 3 && !state.story.cleared.includes(logic.STORY_ROOMS.length) ? t('toBeContinued') : '';
     if (card.dataset.stamp !== cardText + cardSub) {
       card.dataset.stamp = cardText + cardSub;
       card.innerHTML = esc(cardText) + (cardSub ? `<small>${esc(cardSub)}</small>` : '');
@@ -2538,8 +3446,8 @@ window.SpellbistroPlatformAdapter = {
     renderMenu();
     // Toolbar
     const item = state.board[selected];
-    const movable = !!item?.level && !item.sealed;
-    const tools = {infuse: t('infuse'), sell: movable ? t('sell', {coins: fmt(logic.SELL[item.level])}) : t('sellPick'),
+    const movable = !!(item?.level || item?.fusion) && !item.sealed;
+    const tools = {infuse: t('infuse'), sell: movable ? t('sell', {coins: fmt(saleValue(item))}) : t('sellPick'),
       almanac: t('almanac'), theme: t('themes'), mute: muted ? t('unmute') : t('mute'), menu: t('storyMenu')};
     for (const [id, name] of Object.entries(tools)) {
       $('tb-' + id).setAttribute('aria-label', name);
@@ -2555,21 +3463,21 @@ window.SpellbistroPlatformAdapter = {
     text('menu-label', t('menuLabel'));
     let html, data;
     if (escapeRun || story.escape || story.complete) {
-      html = `<div class="menu-note">${esc(story.complete && !escapeRun && !story.escape ? t('toBeContinued') : t('escape.' + (escapeRun || story.escape).bigStage))}</div>`;
+      html = `<div class="menu-note">${esc(story.complete && !escapeRun && !story.escape ? t('escape.' + logic.STORY_ROOMS.length) : t('escape.' + (escapeRun || story.escape).bigStage))}</div>`;
     } else {
       const {dishes, side} = logic.storyReadiness(state);
       const sideFlavor = logic.FLAVORS[state.nextFlavor];
-      data = JSON.stringify([lang, dishes.map(d => [d.chain, d.level, d.magic, d.flavor, d.done, d.ready, d.infusable]),
-        side && [side.chain, side.level, sideFlavor, side.ready]]);
+      data = JSON.stringify([lang, dishes.map(d => [d.fusion, d.chain, d.level, d.magic, d.flavor, d.done, d.ready, d.infusable]),
+        side && [side.fusion, side.chain, side.level, sideFlavor, side.ready]]);
       const slot = (entry, key, extra = '') => {
-        const item = {chain: entry.chain, level: entry.level, flavor: entry.flavor};
+        const item = entry.fusion ? {fusion: entry.fusion} : {chain: entry.chain, level: entry.level, flavor: entry.flavor};
         const name = dish(item);
         const label = key === 'side' ? t('sideDish') + ' · ' + name : name;
         const status = entry.done ? t('served') : entry.ready ? t('ready') : entry.infusable ? t('infusable') : t('waiting');
         return `<button type="button" class="menu-dish ${entry.done ? 'done' : ''} ${entry.ready ? 'ready' : ''} ${extra}" data-menu="${key}"
-          aria-label="${esc(label + ' · ' + t('level', {level: entry.level}) + ' · ' + status)}" title="${esc(label)}">
+          aria-label="${esc(label + ' · ' + level(item) + ' · ' + status)}" title="${esc(label)}">
           ${art.dish(item)}
-          <span class="lv">${esc(t('level', {level: entry.level}))}${key === 'side' ? ' · <span class="side-timer"></span>' : ''}</span>
+          <span class="lv">${esc(entry.fusion ? recipeCodes(entry.fusion) : level(item))}${key === 'side' ? ' · <span class="side-timer"></span>' : ''}</span>
           ${entry.magic ? '<span class="mark" aria-hidden="true">✦</span>' : ''}${entry.done ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</button>`;
       };
       // Artwork gets fresh gradient IDs on every call, so compare the data, not the markup.
@@ -2605,6 +3513,7 @@ window.SpellbistroPlatformAdapter = {
       return dish && !dish.done && logic.storyMatch(dish, item);
     }));
     const end = node ? center(node) : center($('menu-strip'));
+    updateDaily();
     const outcome = logic.storyDeliver(state, cell, target, now());
     if (outcome.ok) {
       interrupt(cell);
@@ -2657,6 +3566,7 @@ window.SpellbistroPlatformAdapter = {
     result({ok: true});
   }
   function switchMode(mode) {
+    sessionRevision++;
     stopEscape();
     logic.setMode(state, mode, now());
     platform.storage.set(modeKey, mode);
@@ -2674,6 +3584,11 @@ window.SpellbistroPlatformAdapter = {
     const target = node.dataset.menu === 'side' ? 'side' : Number(node.dataset.menu);
     const ready = logic.storyReadiness(state);
     const dish = target === 'side' ? ready.side : ready.dishes[target];
+    if (dish?.fusion) {
+      modal = {type: 'almanac', tab: 'fusion', recipe: dish.fusion};
+      render();
+      return;
+    }
     if (!dish || dish.done) return;
     const pick = logic.storyMatch(dish, state.board[selected]) ? selected : dish.cell;
     if (pick >= 0) storyServe(pick, target);
@@ -2682,7 +3597,7 @@ window.SpellbistroPlatformAdapter = {
   $('tb-infuse').onclick = () => drop(selected, 2);
   $('tb-sell').onclick = () => {
     const item = state.board[selected];
-    if (item?.level && !item.sealed) sell(false);
+    if ((item?.level || item?.fusion) && !item.sealed) sell(false);
     else toast('sellPickHint');
   };
   $('tb-almanac').onclick = () => $('almanac-btn').onclick();
@@ -2692,9 +3607,10 @@ window.SpellbistroPlatformAdapter = {
   $('stage-energy-ad').onclick = () => $('energy-ad').onclick();
   function renderInspector() {
     const item = state.board[selected];
+    const isDish = !!(item?.chain || item?.fusion);
     const chain = logic.FACILITIES[selected];
     const generator = state.generators[chain];
-    const movable = !!item?.level && !item.sealed;
+    const movable = !!(item?.level || item?.fusion) && !item.sealed;
     const cooling = generator && generator.overheatUntil > now();
     let label;
     if (generator && !logic.isUnlocked(state, chain)) {
@@ -2707,7 +3623,7 @@ window.SpellbistroPlatformAdapter = {
       label = t('generatorUses', {name: t('gen.' + chain), count: 12 - generator.count});
     } else if (chain === 'altar') {
       label = t('altar') + ' · ' + state.charge + '%';
-    } else if (item) {
+    } else if (isDish) {
       label = (item.sealed ? t('sealedName', {dish: dish(item)}) : dish(item)) + ' · ' + level(item);
     } else {
       const story = storyOn() && logic.storyReadiness(state);
@@ -2717,15 +3633,16 @@ window.SpellbistroPlatformAdapter = {
       else label = state.ftue < 2 && !ready && !story ? '' : t(ready ? (story ? 'storyServeHint' : 'serveHint') : state.charge === 100 ? 'altarReady' :
         state.board.some(dish => dish?.sealed) ? 'sealHint' : 'selectHint');
     }
-    const stamp = JSON.stringify(item?.level ? item : null);
+    const stamp = JSON.stringify(isDish ? item : null);
     if (stamp !== inspectorIconStamp) {
+      const icon = isDish ? art.dish(item) : '';
+      $('inspector-icon').hidden = !icon;
+      $('inspector-icon').innerHTML = icon;
       inspectorIconStamp = stamp;
-      $('inspector-icon').hidden = !item?.level;
-      $('inspector-icon').innerHTML = item?.level ? art.dish(item) : '';
     }
     text('inspector-label', label);
     $('quick-sell').hidden = !movable;
-    if (movable) text('quick-sell', t('sell', {coins: fmt(logic.SELL[item.level])}));
+    if (movable) text('quick-sell', t('sell', {coins: fmt(saleValue(item))}));
     $('quick-infuse').hidden = !logic.previewInfusion(state, selected).ok;
     text('quick-infuse', t('infuse'));
     $('quick-cool').hidden = !cooling;
@@ -2781,7 +3698,12 @@ window.SpellbistroPlatformAdapter = {
   }
   function result(outcome, kind) {
     if (!outcome.ok && outcome.reason) toast(outcome.reason);
-    if (outcome.ok) protectSave = false;
+    if (outcome.ok) {
+      sessionRevision++;
+      protectSave = false;
+      if (outcome.firstSmallClear) void saveIO.persistSafe();
+      if (!outcome.bigCleared) openStoryNotice();
+    }
     if (outcome.ok) sound(kind || outcome.kind, ['merge', 'unseal'].includes(outcome.kind) ? outcome.item.level : 0);
     const discoveries = logic.discoveredCount(state);
     if (discoveries > reportedDiscoveries || outcome.kind === 'craving' || kind === 'renovate' && outcome.ok) {
@@ -2792,8 +3714,15 @@ window.SpellbistroPlatformAdapter = {
     return outcome;
   }
   function openReward() {
-    if (logic.isStory(state) && state.story.escape) modal = {type: 'storyResult', ...state.story.escape};
-    else if (state.pendingOffline) modal = {type: 'offline', coins: state.pendingOffline};
+    if (storyOn()) {
+      if (state.story.escape) {
+        modal = {type: 'storyResult', ...state.story.escape, homeHint: showHomeHint(state.story.escape)};
+        return;
+      }
+      openStoryNotice();
+    }
+    if (modal) return;
+    if (state.pendingOffline) modal = {type: 'offline', coins: state.pendingOffline};
     else if (state.pendingChest) modal = {type: 'chest', coins: state.pendingChest.coins};
   }
   const canMerge = logic.canCombine;
@@ -2821,10 +3750,15 @@ window.SpellbistroPlatformAdapter = {
       return preview.ok;
     }
     const source = state.board[from], target = state.board[to], bubble = state.bubble;
+    updateDaily();
     const outcome = logic.move(state, from, to, now());
     if (outcome.ok) {
       interrupt(from); interrupt(to);
       selected = to;
+    }
+    if (outcome.kind === 'fusion' && outcome.item.fusion === 'F1' && tutorialActive()) {
+      state.story.fusionTutorial = 'done';
+      modal = {type: 'newRecipe', recipe: 'F1'};
     }
     result(outcome);
     if (!outcome.ok) return false;
@@ -2834,11 +3768,19 @@ window.SpellbistroPlatformAdapter = {
         if (reduced.matches) fade($('bubble'));
         else popBubble();
       }
+    } else if (outcome.kind === 'fusion') {
+      const end = center(cells[to]);
+      if (!reduced.matches) {
+        ring(end, '#ffda77', 480);
+        burst(end, '#ffda77', 10, 520);
+        itemMotion(to, outcome.item, scaleFrames(.8, 1.2, 1), 360, backOut);
+      }
     } else slide(start, to, source, 120);
     return true;
   }
   function tap(index) {
     if (modal || adMuted) return;
+    updateDaily();
     const id = logic.FACILITIES[index];
     if (id === 'altar') {
       if (state.board[selected]?.level) drop(selected, index);
@@ -2855,7 +3797,7 @@ window.SpellbistroPlatformAdapter = {
       }
     } else {
       const source = state.board[selected], target = state.board[index];
-      if (selected !== index && source?.level && !source.sealed && (!target || canMerge(source, target))) {
+      if (selected !== index && source && !source.sealed && (!target || canMerge(source, target) || logic.previewFusion(state, selected, index).ok)) {
         drop(selected, index);
       } else {
         selected = selected === index || !target ? null : index;
@@ -2869,7 +3811,7 @@ window.SpellbistroPlatformAdapter = {
   const targetAt = (x, y) => Number(document.elementFromPoint(x, y)?.closest('[data-cell]')?.dataset.cell);
   function showDrag(x, y) {
     const item = state.board[pointer.from];
-    if (!item?.level || item.sealed) return;
+    if (!item || item.sealed) return;
     if (!pointer.dragging) {
       pointer.dragging = true;
       interrupt(pointer.from);
@@ -2879,7 +3821,8 @@ window.SpellbistroPlatformAdapter = {
     }
     ghost.style.transform = transform({x, y}, reduced.matches ? 1 : DRAG_SCALE);
     const to = targetAt(x, y);
-    const target = to !== pointer.from && canMerge(item, state.board[to]) ? to : null;
+    const compatible = canMerge(item, state.board[to]) || logic.previewFusion(state, pointer.from, to).ok;
+    const target = to !== pointer.from && compatible ? to : null;
     if (storyOn()) {
       const hit = menuAt(x, y);
       const node = hit && !hit.node.classList.contains('done') ? hit.node : null;
@@ -2907,6 +3850,8 @@ window.SpellbistroPlatformAdapter = {
     pointer = {id: event.pointerId, from, x: event.clientX, y: event.clientY, dragging: false};
     pointer.hold = setTimeout(() => showDrag(pointer.x, pointer.y), 120);
     board.setPointerCapture(event.pointerId);
+    renderTutorial();
+    renderBoard();
   });
   board.addEventListener('pointermove', event => {
     if (pointer?.id !== event.pointerId) return;
@@ -2922,6 +3867,7 @@ window.SpellbistroPlatformAdapter = {
     clearTimeout(hold);
     menu?.classList.remove('merge-target');
     pointer = null;
+    if (dragging) selected = null;
     ghost.hidden = true;
     const {clientX: x, clientY: y} = event;
     if (board.hasPointerCapture(id)) board.releasePointerCapture(id);
@@ -2937,7 +3883,10 @@ window.SpellbistroPlatformAdapter = {
     } else if (dragging) {
       if (to === from || !cells[to] || !drop(from, to, {x, y})) slide({x, y}, from, state.board[from], SNAP_BACK, true);
     } else if (to === from) tap(from);
-    renderBoard();
+    if (dragging) {
+      selected = null;
+      render();
+    } else renderBoard();
   }
   document.addEventListener('pointerup', releaseButton, true);
   document.addEventListener('pointercancel', releaseButton, true);
@@ -3047,6 +3996,7 @@ window.SpellbistroPlatformAdapter = {
     const slot = action.slice('deliver-'.length);
     const card = event.target.closest('[data-order]');
     if (!card?.shownOrder) return;
+    updateDaily();
     const outcome = logic.deliver(state, slot, now(), undefined, card.shownOrder);
     const start = outcome.ok && center(cells[outcome.cell]), end = center(card);
     if (outcome.ok) {
@@ -3064,17 +4014,23 @@ window.SpellbistroPlatformAdapter = {
   }
   $('modal').onclick = event => {
     const action = event.target.closest('[data-action]')?.dataset.action;
-    if (!modal || !action || adMuted) return;
+    if (!modal || !action || adMuted || importing) return;
     if (action.startsWith('theme-')) {
       if (setTheme(action.slice(6))) modal = null;
-    } else if (action === 'share-card') modal = {type: 'share'};
+    } else if (action === 'fusion-tab') modal = {type: 'almanac', tab: 'fusion'};
+    else if (action === 'dishes-tab') modal = {type: 'almanac'};
+    else if (action === 'save-code') modal = {type: 'saveCode'};
+    else if (action === 'save-copy') void copySave();
+    else if (action === 'save-download') downloadSave();
+    else if (action === 'save-paste') modal = {type: 'saveCode', step: 'paste'};
+    else if (action === 'save-preview') previewSave();
+    else if (action === 'save-import') void importSave();
+    else if (action === 'story-notice' || action === 'fusion-skip') closeStoryNotice(action === 'fusion-skip');
+    else if (action === 'share-card') modal = {type: 'share'};
     else if (action === 'copy-card') void copyCard();
     else if (action === 'download-card') void downloadCard();
     else if (action.startsWith('flavor-')) modal.flavor = action.slice(7);
-    else if (action === 'cancel') {
-      modal = null;
-      if (storyOn() && state.story.escape && !escapeRun) openReward();
-    }
+    else if (action === 'cancel') dismissModal();
     else if (action === 'new-bistro') modal = {type: 'reset'};
     else if (action === 'almanac') modal = {type: 'almanac'};
     else if (action === 'story-claim') storyClaim(false);
@@ -3100,8 +4056,9 @@ window.SpellbistroPlatformAdapter = {
       stopEscape();
       protectSave = false;
       clearFeel();
-      state = logic.create(now(), now());
-      applyMode();
+      sessionRevision++;
+      state = logic.setMode(logic.create(now(), now()), state.mode, now());
+      initializeDaily();
       stageStamp = null;
       reportedDiscoveries = logic.discoveredCount(state);
       selected = null;
@@ -3109,6 +4066,7 @@ window.SpellbistroPlatformAdapter = {
       save();
     } else if (action === 'infuse') {
       const index = modal.cell, source = state.board[index];
+      updateDaily();
       const outcome = logic.confirmInfusion(state, index, modal.flavor);
       if (outcome.ok) modal = null;
       result(outcome, 'infuse');
@@ -3128,18 +4086,25 @@ window.SpellbistroPlatformAdapter = {
     }
     render();
   };
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && modal && !adMuted && !['chest', 'offline', 'storyResult'].includes(modal.type)) {
+  function dismissModal() {
+    if (['gardenIntro', 'fusionIntro', 'newRecipe'].includes(modal.type)) closeStoryNotice();
+    else {
       modal = null;
-      if (storyOn() && state.story.escape && !escapeRun) openReward();
-      render();
+      if (!escapeRun) openReward();
     }
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || adMuted || importing) return;
+    if (modal && !['chest', 'offline', 'storyResult'].includes(modal.type)) dismissModal();
+    else if (!modal) selected = null;
+    render();
   });
   let lastSave = now();
   const timer = setInterval(() => {
     logic.tick(state, now());
-    if (now() - lastSave >= 5000) {
-      if (!document.hidden) saveLock.acquire();
+    if (!recovering && !importing) updateDaily();
+    if (!document.hidden && now() - lastSave >= 5000) {
+      saveLock.acquire();
       save();
       lastSave = now();
     }
@@ -3147,20 +4112,29 @@ window.SpellbistroPlatformAdapter = {
     checkIdleHint();
   }, 250);
   function resumePage() {
-    if (!document.hidden) saveLock.acquire();
+    if (!document.hidden) {
+      saveLock.acquire();
+      updateDaily();
+    }
     render();
   }
-  document.addEventListener('visibilitychange', resumePage);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+    else resumePage();
+  });
+  let pageSuspended = false;
   window.addEventListener('pagehide', () => {
+    pageSuspended = true;
     platform.gameplayStop();
     if (saveLock.canWrite()) {
       logic.tick(state, now());
       save();
     }
-    saveLock.release();
+    const pageWrite = lastWrite;
+    void pageWrite.finally(() => { if (pageSuspended) saveLock.release(); });
   });
-  window.addEventListener('pageshow', resumePage);
-  function loadSession(value) {
+  window.addEventListener('pageshow', () => { pageSuspended = false; resumePage(); });
+  function loadSession(value, imported = false) {
     if (pointer) endPointer({pointerId: pointer.id, type: 'pointercancel'});
     clearTimeout(poseTimer);
     poseOverride = null;
@@ -3168,7 +4142,12 @@ window.SpellbistroPlatformAdapter = {
     clearFeel();
     stopEscape();
     state = value;
+    if (imported && validMode(value.mode)) platform.storage.set(modeKey, value.mode);
     applyMode();
+    dailyPending = false;
+    pendingLoginToast = undefined;
+    initializeDaily();
+    if (dailyPending) save();
     stageStamp = null;
     reportedDiscoveries = logic.discoveredCount(state);
     selected = null;
@@ -3176,19 +4155,62 @@ window.SpellbistroPlatformAdapter = {
     openReward();
     render();
   }
+  async function recoverSave() {
+    try {
+      const latest = await saveIO.readAll(now(), () => saveLock.canWrite() && (!protectSave || sessionRevision === 0));
+      if (latest.unavailable) return;
+      // Let a gesture already in progress finish before deciding whether the session has changed.
+      if (pointer) {
+        await new Promise(resolve => {
+          const listeners = new AbortController();
+          const done = () => { listeners.abort(); resolve(); };
+          for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+            board.addEventListener(event, done, {signal: listeners.signal});
+          }
+          window.addEventListener('pagehide', done, {signal: listeners.signal});
+        });
+      }
+      if (latest.state && latest.raw === readPrimary()) lastPrimarySave = latest.raw;
+      if (platform.storage.unavailable) return;
+      if (latest.state && sessionRevision === 0) {
+        saveStatus = {...latest, localStorage: !latest.needsPrimaryRepair};
+        protectSave = false;
+        // Format upgrades of the same save should keep the live state and its mode.
+        if (!importing && (latest.source !== initialSave.source || latest.sourceRaw !== initialSave.raw)) {
+          loadSession(latest.state);
+        }
+      } else if (!latest.state && latest.corrupt && sessionRevision === 0) {
+        protectSave = true;
+      }
+    } catch {
+      // Local play can continue when the browser denies access to its backup.
+    } finally {
+      recovering = false;
+      if (!importing) {
+        if (pendingLoginToast !== undefined) showLoginToast(pendingLoginToast);
+        if (dailyPending) save();
+      }
+      pendingLoginToast = undefined;
+      if (!modal) openReward();
+      render();
+    }
+  }
   const saveLock = platform.createSaveLock('spellbistro-v1.0-lock', navigator.locks, () => {
     let raw;
     try { raw = platform.storage.read(saveKey); } catch { return; }
     if (raw === lastPrimarySave) return;
     const latest = loadSave(() => raw);
+    if (latest.unavailable) return;
     protectSave = latest.corrupt;
     loadSession(latest.state ?? logic.create(now(), now()));
     save();
   });
   
   platform.init();
-  openReward();
+  initializeDaily();
+  if (inApp && markHint('browser-hint')) $('browser-hint').hidden = false;
   resumePage();
+  const recovery = recoverSave();
 })();
 </script>
 </body>
