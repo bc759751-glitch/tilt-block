@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <style>
 :root{color-scheme:dark;--cell:42px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--page);color:var(--ink);
-  --ink:#fff0dc;--muted:#cdb5ce;--gold:#ffd391;--line:#665066;
+  --ink:#fff0dc;--muted:#cdb5ce;--gold:#E8B860;--line:#665066;
   --panel:#271e34;--page:#151123;--sky-warm:#653c4e;--sky-cool:#342441;
   --button-edge:#a47866;--button-bg:#543848;--meter-bg:#261c30cc;--board-edge:#6a4d56;
   --board-glow:#784a475c;--board-grain:#49303b75;--board-bg:#2d2031;--shadow:#120d1f8c;
@@ -15,16 +15,16 @@
   --empty-top:#302538;--empty-bottom:#211a2e;--empty-edge:#624750;--empty-mark:#92708a50;
   --facility-top:#70505a;--facility-bottom:#382737;--facility-edge:#a97461;--locked-bg:#211b2d;
   --locked-edge:#594863;--seal-edge:#9271a7;--seal-top:#4d3463;--seal-bottom:#2c203e;
-  --highlight:#ffda94;--badge-bg:#21172cdd;--panel-top:#3a2940;--panel-bottom:#261d32;
+  --highlight:var(--gold);--badge-bg:#21172cdd;--panel-top:#3a2940;--panel-bottom:#261d32;
   --rush-edge:#f6af67;--rush-top:#573346;--rush-bottom:#301f36;--ready:#c9edb7;
   --reno-top:#3d2a37;--reno-edge:#8a6455;--bar-bg:#1d1528;--bar-edge:#574358;
-  --bar-start:#c97a4e;--bar-end:#ffd391;--infuse-start:#7d5bc4;--infuse-end:#f3b5ff;
-  --primary:#ffd294;--primary-ink:#352338;--recipe-bg:#2a2035;--chapter-wash:#e68a442a;
+  --bar-start:#c97a4e;--bar-end:var(--gold);--infuse-start:#7d5bc4;--infuse-end:#f3b5ff;
+  --primary:var(--gold);--primary-ink:#352338;--recipe-bg:#2a2035;--chapter-wash:#e68a442a;
   --chapter-star:#ffe1aa80;--chapter-star-alt:#e7adff70;--chapter-border:#ad815d;--chapter-glow:#e0a65b56;
   --chapter-halo:#aaa0ed40;--chapter-grain:#a688bf3c;--chapter-board:#34253a;--scrim:#160e22b8;
   --dialog-top:#49304c;--dialog-bottom:#2d2138;--dialog-edge:#b78470;--dialog-shadow:#0c0818;
   --shield-bg:#3c2946;--shield-edge:#d19a7b;--toast-bg:#34243c;--toast-edge:#d3a580;
-  --shine:#ffd391b0;
+  --shine:#e8b860b0;
 }
 :root[data-theme="starlight"]{
   --ink:#ecefFF;--muted:#c1c9ed;--gold:#f3dfae;--line:#56648b;
@@ -71,6 +71,7 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{background:radial-gradient(ellipse at 17% 0%,var(--sky-warm) 0,transparent 42%),radial-gradient(ellipse at 85% 80%,var(--sky-cool) 0,transparent 60%),var(--page)}
 button{font:inherit;color:inherit;cursor:pointer;min-width:0;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--button-edge);border-radius:9px;background:var(--button-bg);padding:5px 9px;line-height:1.15}
 button:hover:not(:disabled){border-color:var(--gold);filter:brightness(1.14)}
+button:active:not(:disabled){translate:0 1px;filter:brightness(.91)}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
@@ -90,12 +91,16 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #board-wrap{grid-column:1;grid-row:1;display:grid;place-items:center;min-height:0;min-width:0}
 #board{padding:9px;border:1px solid var(--board-edge);border-radius:18px;background:radial-gradient(ellipse at 50% 0%,var(--board-glow),transparent 70%),repeating-linear-gradient(0deg,var(--board-grain) 0 2px,transparent 2px 24px),var(--board-bg);box-shadow:0 10px 30px var(--shadow),inset 0 0 32px var(--inset-shadow)}
 #board{display:grid;box-sizing:content-box;grid-template-columns:repeat(6,var(--cell));grid-template-rows:repeat(7,var(--cell));gap:var(--gap,5px);touch-action:none;user-select:none}
-.cell{position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0;background:radial-gradient(ellipse at 45% 22%,var(--cell-top),var(--cell-bottom) 80%);border:1px solid var(--cell-edge);border-radius:12px;touch-action:none}
-.cell.empty{background:radial-gradient(ellipse,var(--empty-top),var(--empty-bottom));border-color:var(--empty-edge)}
+.cell{--weave:repeating-linear-gradient(7deg,transparent 0 5px,rgba(255,235,201,.09) 5px 6px),repeating-linear-gradient(96deg,transparent 0 3px,rgba(44,22,19,.12) 3px 4px);position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0;background:var(--weave),radial-gradient(ellipse at 45% 22%,var(--cell-top),var(--cell-bottom) 80%);border:1px solid var(--cell-edge);border-radius:12px;touch-action:none}
+.cell.empty{background:var(--weave),radial-gradient(ellipse,var(--empty-top),var(--empty-bottom));border-color:var(--empty-edge)}
 .cell.empty::before{content:"";width:5px;height:5px;background:var(--empty-mark);transform:rotate(45deg)}
 .cell.facility{background:radial-gradient(ellipse at 50% 40%,var(--facility-top),var(--facility-bottom) 75%);border-color:var(--facility-edge)}
 .cell.locked{background:var(--locked-bg);border-color:var(--locked-edge)}
-.cell.sealed{border-color:var(--seal-edge);background:radial-gradient(ellipse,var(--seal-top),var(--seal-bottom))}
+.cell.sealed{border-color:var(--seal-edge);background:var(--weave),radial-gradient(ellipse,var(--seal-top),var(--seal-bottom))}
+.cell.flavor-ember{--halo:rgba(255,139,64,.45)}
+.cell.flavor-frost{--halo:rgba(135,218,255,.45)}
+.cell.flavor-nectar{--halo:rgba(255,207,92,.45)}
+.cell.flavor-ember,.cell.flavor-frost,.cell.flavor-nectar{background-image:radial-gradient(ellipse at 48% 53%,var(--halo) 25%,transparent 74%),var(--weave),radial-gradient(ellipse at top,var(--cell-top),var(--cell-bottom))}
 .cell.selected,.cell.altar[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 10px var(--chapter-glow),0 0 10px var(--chapter-glow)}
 .cell.held > *{opacity:.35}
 .cell.concealed > *{visibility:hidden}
@@ -120,10 +125,11 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 
 .cell .badge{position:absolute;bottom:2px;right:3px;background:var(--badge-bg);border-radius:4px;color:var(--gold);padding:1px 3px;font-size:clamp(8px,1.35vh,11px);white-space:nowrap}
 .cell svg{width:91%;height:91%;pointer-events:none}
+.cell:not(.facility)>svg{width:96%;height:96%}
 #side{grid-column:2;grid-row:1 / 3;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;min-height:0}
 #orders{display:grid;gap:7px}
 #side h2{font-size:17px;color:var(--gold)}
-.order,.altar-panel,#actions{background:linear-gradient(145deg,var(--panel-top),var(--panel-bottom));border:1px solid var(--line);border-radius:13px}
+.order,.altar-panel,#actions{background:linear-gradient(145deg,var(--panel-top),var(--panel-bottom));border:1px solid var(--line);border-radius:14px}
 .order{display:grid;grid-template-columns:49px minmax(0,1fr) auto;align-items:center;gap:5px;padding:7px;min-width:0}
 .order[data-kind="craving"]{border-color:var(--rush-edge);background:linear-gradient(145deg,var(--rush-top),var(--rush-bottom))}
 .order-icon{width:49px;height:49px}
@@ -135,7 +141,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 .order-actions{display:flex;flex-direction:column;gap:3px;align-items:stretch}
 .order-actions button{font-size:11px;padding:4px 7px}
 .altar-panel,.reno-panel{padding:10px 12px;color:var(--muted);font-size:12px;display:grid;gap:5px}
-.reno-panel{grid-template-columns:minmax(0,1fr) auto;align-items:center;background:linear-gradient(145deg,var(--reno-top),var(--panel-bottom));border:1px solid var(--reno-edge);border-radius:13px}
+.reno-panel{grid-template-columns:minmax(0,1fr) auto;align-items:center;background:linear-gradient(145deg,var(--reno-top),var(--panel-bottom));border:1px solid var(--reno-edge);border-radius:14px}
 .panel-title{color:var(--gold);font-size:14px;font-weight:700}
 .bar{height:8px;border-radius:5px;background:var(--bar-bg);border:1px solid var(--bar-edge);overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bar-start),var(--bar-end));border-radius:5px}
@@ -153,7 +159,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #almanac-modal{width:min(100%,580px);gap:8px}
 .recipe-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .recipe-row h3{grid-column:1 / -1;font-size:12px;color:var(--gold);margin:0}
-.recipe{display:grid;justify-items:center;min-width:0;background:var(--recipe-bg);border-radius:6px;padding:2px}
+.recipe{display:grid;justify-items:center;min-width:0;background:var(--recipe-bg);border-radius:14px;padding:2px}
 .recipe svg{width:min(100%,48px);height:38px}
 .recipe span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
 #game[data-chapter]:not([data-chapter="0"]){background:radial-gradient(ellipse at 18% 10%,var(--chapter-wash),transparent 48%)}
@@ -187,7 +193,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #inspector strong{color:var(--gold)}
 #bubble{color:var(--gold)}
 #modal,#ad-shield{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;padding:12px;z-index:5}
-.dialog{width:min(100%,360px);max-height:100%;overflow:auto;align-content:start;background:linear-gradient(150deg,var(--dialog-top),var(--dialog-bottom));border:1px solid var(--dialog-edge);border-radius:18px;padding:16px;box-shadow:0 17px 60px var(--dialog-shadow);color:var(--ink);display:grid;gap:9px}
+.dialog{width:min(100%,360px);max-height:100%;overflow:auto;align-content:start;background:linear-gradient(150deg,var(--dialog-top),var(--dialog-bottom));border:1px solid var(--dialog-edge);border-radius:14px;padding:16px;box-shadow:0 17px 60px var(--dialog-shadow);color:var(--ink);display:grid;gap:9px}
 .dialog h2{color:var(--gold);font-size:21px}
 .dialog p{font-size:13px;overflow-wrap:anywhere}
 .dialog-buttons,.flavors{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -297,7 +303,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #game[data-mode="story"] #inspector-icon,#game[data-mode="story"] #quick-infuse,#game[data-mode="story"] #quick-sell{display:none}
 #game[data-mode="story"] #inspector strong{font-size:10.5px;line-height:1.15;font-weight:600}
 #game[data-mode="story"] #quick-cool,#game[data-mode="story"] #bubble{font-size:10px;padding:3px 5px}
-#stage{position:relative;min-height:0;border:1px solid var(--board-edge);border-radius:16px;overflow:hidden;background:#4b3047;box-shadow:0 6px 18px var(--shadow)}
+#stage{position:relative;min-height:0;border:1px solid var(--board-edge);border-radius:14px;overflow:hidden;background:#4b3047;box-shadow:0 6px 18px var(--shadow)}
 #stage[data-room="pantry"]{background:#4a4332}#stage[data-room="cellar"]{background:#24213a}
 #stage[data-room="garden"]{background:#234740}#stage[data-room="market"]{background:#432a45}
 #stage[data-room="harbor"]{background:#416681}#stage[data-room="tower"]{background:#57507e}#stage[data-room="castle"]{background:#3f355a}
@@ -310,7 +316,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 #daily-toast{top:51px;left:50%;transform:translateX(-50%);pointer-events:none}
 .fusion-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 .daily-list,.fusion-list{display:grid;gap:6px;padding:0;list-style:none}
-.daily-list li,.fusion-recipe{background:var(--recipe-bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.daily-list li,.fusion-recipe{background:var(--recipe-bg);border:1px solid var(--line);border-radius:14px;padding:8px}
 .daily-list small,.fusion-recipe small{display:block;color:var(--muted)}
 .daily-login-stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.65fr);gap:3px;padding:0;list-style:none}
 .daily-login-stamps li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 1px;border:1px solid var(--line);border-radius:8px;background:var(--recipe-bg);font-size:13px;font-weight:700}
@@ -325,35 +331,38 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 [data-save-text]{display:block;width:100%;min-height:85px;margin-block:7px;resize:vertical}
 #fusion-coach{position:absolute;z-index:3;inset:auto 8px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-radius:9px;background:#241932ed;color:#ffe2a6;font-size:12px}
 #fusion-coach button{flex:none}
-.cell.fusion-ready,.cell.fusion-guide{outline:2px solid #ffda77;outline-offset:-3px}
+.cell.fusion-ready,.cell.fusion-guide{outline:2px solid #E8B860;outline-offset:-3px}
 .cell.fusion-ready{outline-width:3px;animation:fusion-glow .9s ease-in-out infinite alternate}
-@keyframes fusion-glow{to{box-shadow:inset 0 0 13px #ffda7799}}
-#fusion-arrow{position:fixed;z-index:8;pointer-events:none;color:#ffda77;font-size:32px;text-shadow:0 1px 5px #221636;animation:fusion-drag 1.6s ease-in-out infinite}
+@keyframes fusion-glow{to{box-shadow:inset 0 0 13px #e8b86099}}
+#fusion-arrow{position:fixed;z-index:8;pointer-events:none;color:#E8B860;font-size:32px;text-shadow:0 1px 5px #221636;animation:fusion-drag 1.6s ease-in-out infinite}
 @keyframes fusion-drag{0%,15%{translate:0 0}75%,100%{translate:var(--drag-x) var(--drag-y)}}
 @media(prefers-reduced-motion:reduce){.cell.fusion-ready{animation:none}#fusion-arrow{display:none}}
 #stage-scene,#stage-scene>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .stage-hud{position:absolute;inset:6px 8px auto;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none;font-size:12px}
 .stage-hud>*{pointer-events:auto;background:#1a1226c7;color:#fff0dc;border:1px solid #ffffff2a;border-radius:9px;padding:3px 7px;display:flex;gap:4px;align-items:center}
-#stage-label{display:grid;line-height:1.15}#stage-label small{color:#ffd391;font-size:10px;font-weight:400}
-#stage-energy-value{color:#ffd391;font-variant-numeric:tabular-nums}
+#stage-label{display:grid;line-height:1.15}#stage-label small{color:#E8B860;font-size:10px;font-weight:400}
+#stage-energy-value{color:#E8B860;font-variant-numeric:tabular-nums}
 #energy.energy-overflow,#stage-energy.energy-overflow{border-color:#d8a64f}
 #energy-value,#stage-energy-value{white-space:nowrap}
-.energy-overflow .energy-current{color:#ffda77}
+.energy-overflow .energy-current{color:#E8B860}
 [data-theme="sunlit"] #energy.energy-overflow .energy-current{color:#86520d}
-#stage-energy-ad{font-size:10px;padding:2px 5px;color:#352338;background:#ffd294;border-color:#ffd294}
-#escape-card{position:absolute;left:50%;top:44%;translate:-50% -50%;width:max-content;max-width:92%;background:#2a1b36ee;border:2px solid #ffd391;border-radius:16px;padding:10px 16px;color:#ffe2a6;font-weight:800;font-size:clamp(16px,4.6vw,26px);text-align:center;box-shadow:0 0 26px #ffd39188;z-index:2}
+#stage-energy-ad{font-size:10px;padding:2px 5px;color:#352338;background:#E8B860;border-color:#E8B860}
+#escape-card{position:absolute;left:50%;top:44%;translate:-50% -50%;width:max-content;max-width:92%;background:#2a1b36ee;border:2px solid #E8B860;border-radius:14px;padding:10px 16px;color:#ffe2a6;font-weight:800;font-size:clamp(16px,4.6vw,26px);text-align:center;box-shadow:0 0 26px #e8b86088;z-index:2}
 #escape-card small{display:block;font-size:12px;color:#fff0dc;font-weight:400;margin-top:3px}
-#menu-strip{display:flex;align-items:stretch;gap:5px;padding:4px 6px;min-width:0;min-height:0;background:linear-gradient(145deg,var(--panel-top),var(--panel-bottom));border:1px solid var(--line);border-radius:13px}
-#menu-label{flex:none;width:30px;display:grid;place-items:center;text-align:center;color:var(--gold);font-size:11px;font-weight:700;line-height:1.1;writing-mode:vertical-rl}
-#menu-dishes{flex:1;min-width:0;display:flex;gap:5px}
-.menu-dish{flex:1 1 0;max-width:92px;min-width:0;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;padding:2px 3px;border-radius:10px;background:var(--recipe-bg)}
-.menu-dish svg{width:34px;height:34px}
-.menu-dish .lv{font-size:10px;white-space:nowrap;color:var(--muted)}
-.menu-dish .mark{position:absolute;top:1px;left:4px;font-size:11px;color:#f3b5ff}
+#menu-strip{display:flex;align-items:stretch;gap:5px;padding:2px 6px;min-width:0;min-height:0;background:linear-gradient(145deg,var(--panel-top),var(--panel-bottom));border:1px solid var(--line);border-radius:14px}
+#menu-label{flex:none;width:22px;display:grid;place-items:center;text-align:center;color:var(--gold);font-size:11px;font-weight:700;line-height:1.1;writing-mode:vertical-rl}
+#menu-dishes{flex:1;min-width:0;display:flex;gap:4px}
+.menu-dish{flex:1 1 0;max-width:92px;min-width:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 12px;justify-items:center;align-items:center;padding:0 2px;border-radius:14px;background:var(--recipe-bg)}
+.menu-dish>svg{grid-row:1;width:44.2px;height:44.2px;max-width:100%}
+.menu-dish .lv{grid-row:2;display:flex;align-items:baseline;gap:3px;line-height:1;font-size:10px;white-space:nowrap;color:var(--muted)}
+.menu-dish .side-timer{font-variant-numeric:tabular-nums;color:var(--ink)}
+.menu-dish .mark{display:inline-flex;align-items:center;gap:1px;white-space:nowrap;position:absolute;top:1px;left:3px;padding:0 2px;border-radius:3px;font-size:10px;color:var(--ink);background:var(--recipe-bg)}
+.menu-dish .mark svg{width:12px;height:12px;flex:none}
 .menu-dish .tick{position:absolute;top:0;right:4px;font-size:14px;font-weight:900;color:var(--ready)}
+.menu-dish .mark+.tick{top:15px}
 .menu-dish.ready{border-color:var(--ready);box-shadow:0 0 9px var(--ready)}
 .menu-dish.done{opacity:.55}.menu-dish.done svg{filter:grayscale(.5)}
-.menu-dish.side{border-style:dashed;border-color:var(--rush-edge);background:linear-gradient(145deg,var(--rush-top),var(--rush-bottom))}
+.menu-dish.side{flex-grow:1.15;border-style:dashed;border-color:var(--rush-edge);background:linear-gradient(145deg,var(--rush-top),var(--rush-bottom))}
 .menu-dish.merge-target{outline:2px solid var(--gold);outline-offset:1px}
 .menu-note{flex:1;display:grid;place-items:center;text-align:center;color:var(--gold);font-size:13px;font-weight:700}
 #toolbar{display:flex;gap:4px;margin-left:auto;flex:none}
@@ -414,7 +423,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 @keyframes stardust-twinkle{50%{scale:1.8;opacity:.3}}
 @keyframes card-in{from{scale:.4;opacity:0}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){
-  #game[data-mode="story"]{max-width:1260px;padding:10px 14px;gap:8px 14px;grid-template-columns:minmax(0,1fr) min(48vw,calc((100vh - 130px) * .9));grid-template-rows:64px minmax(0,1fr)}
+  #game[data-mode="story"]{max-width:1260px;padding:10px 14px;gap:8px 14px;grid-template-columns:minmax(0,1fr) min(48vw,calc((100vh - 130px) * .9));grid-template-rows:82px minmax(0,1fr)}
   #game[data-mode="story"] #stage{grid-column:1;grid-row:1 / 3}
   #game[data-mode="story"] #menu-strip{grid-column:2;grid-row:1}
   #game[data-mode="story"] main{grid-column:2;grid-row:2}
@@ -490,7 +499,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     F3: {bigStage: 5, smallStage: 1, level: 3, chains: ['E', 'A']},
     F4: {bigStage: 6, smallStage: 1, level: 4, chains: ['E', 'B']},
     F5: {bigStage: 7, smallStage: 1, level: 4, chains: ['D', 'C']},
-    F6: {bigStage: 8, smallStage: 1, level: 5, chains: ['A', 'D']}
+    F6: {bigStage: 8, smallStage: 1, level: 5, chains: ['A', 'D']},
+    N1: {bigStage: 4, smallStage: 6, level: 3, chains: ['B', 'C']},
+    N2: {bigStage: 5, smallStage: 4, level: 3, chains: ['D', 'E']},
+    N3: {bigStage: 5, smallStage: 7, level: 4, chains: ['A', 'C']},
+    N4: {bigStage: 6, smallStage: 4, level: 4, chains: ['B', 'D']},
+    N5: {bigStage: 6, smallStage: 7, level: 4, chains: ['E', 'C']},
+    N6: {bigStage: 7, smallStage: 4, level: 4, chains: ['A', 'E']},
+    N7: {bigStage: 7, smallStage: 7, level: 6, advanced: true, inputs: [{fusion: 'F1'}, {chain: 'E', level: 5}]},
+    N8: {bigStage: 8, smallStage: 5, level: 6, advanced: true, inputs: [{fusion: 'F5'}, {chain: 'A', level: 5}]}
   };
   const FLAVORS = ['ember', 'frost', 'nectar'];
   const SLOTS = ['baseline', 'advanced', 'magic'];
@@ -514,6 +531,29 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     ['A2 C2 D2', 'A3 D3 B2', 'B3 C3 D2', 'A4 C4 D2', 'D3* A3 C2', 'B5 C4 D3', 'A5 D5 B3 C2',
       'A5 D5* C4 B4', 'B6 D5* A4 C3', 'A6 B6 D5* C5'],
     ['F1+ C3', 'A4 B4 C4 D3', 'A5 B4 C3 D3', 'F2+ A5 B3 C4', 'A5 B5 C4 D4*',
+      'E5* N1+ C3 D3', 'E5 C4 A4 B4', 'F1+ E4* D4 C5', 'A4 D4 E5 C4 N1+', 'A4 B5 E5* F2+ B2'],
+    ['F3+ B5 C4 E3', 'B5 C4 D4 E4', 'B4 E5 C4 A4', 'N2+ B5 D3*', 'F3+ C5* E4 B5',
+      'B5 E5 C4 A3', 'N3+ B4 E4 A4', 'F1+ E5* B4', 'C5 E5 B2 N3+', 'B5 C5 E3* A2'],
+    ['F4+ A5 B4 C3', 'F4+ A4 E4 D4', 'A5 E4 B4 C4', 'N4+ E5 A4 D3*', 'F4+ A5* E5 C2',
+      'A5 B5 E4 C2', 'N5+ A4 E5 D3', 'F4+ E4* A5', 'A5 B3 E5 C2', 'A5 B5 E3* C2'],
+    ['F5+ C4 D4 A4', 'F5+ E4 A5 B4', 'C5 D4 A5 B4', 'N6+ C5 A4 E4*', 'F5+ D5* A5 B4',
+      'C5 D5 A4 B3', 'D5 C1 N7+', 'F5+ C5* A3 B3', 'C5 D4 A4 E3', 'C5 D5* A3 B3'],
+    ['F6+ B5 C4 E4', 'B5 A5 C5 E4', 'A4 E5 C5 D5', 'B5 D5 E5 C4* B3*', 'N8+ D2',
+      'B4 E3 D4 A4 F6+', 'C5 A5 E4 D4', 'F4+ D5* C5', 'A5 C5 E4 D2', 'F6+ B5 C3 E3*']
+  ];
+  function parseMenus(rows) {
+    let enchantedDishCount = 0;
+    return rows.map(stage => stage.map(menu => menu.split(' ').map(code => {
+      if (code.endsWith('+')) return {fusion: code.slice(0, -1)};
+      const magic = code.endsWith('*');
+      return {chain: code[0], level: Number(code[1]), magic,
+        ...(magic ? {flavor: FLAVORS[enchantedDishCount++ % FLAVORS.length]} : {})};
+    })));
+  }
+  const STORY_MENUS = parseMenus(STORY_DATA);
+  // Format 5 stored slot completion flags without the menu. Reconstruct those slots in their original order.
+  const V15_MENUS = parseMenus([...STORY_DATA.slice(0, 3),
+    ['F1+ C3', 'A4 B4 C4 D3', 'A5 B4 C3 D3', 'F2+ A5 B3 C4', 'A5 B5 C4 D4*',
       'E5* B4 C3 D3', 'E5 C4 A4 B4', 'F1+ E4* D4 C5', 'A4 D4 E5 C4', 'A5 B5 E5* F2+'],
     ['F3+ B5 C4 E3', 'B5 C4 D4 E4', 'B4 E5 C4 A4', 'C5 B5 E3 D3*', 'F3+ C5* E4 B5',
       'B5 E5 C4 A3', 'C5 B4 E4 A4', 'F1+ E5* B5', 'C5 E5 B2', 'B5 C5 E3*'],
@@ -523,14 +563,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       'C5 D5 A4 B3', 'D5 C5 A4 E2', 'F5+ C5* A3 B3', 'C5 D4 A4 E3', 'C5 D5* A3 B3'],
     ['F6+ B5 C4 E4', 'B5 A5 C5 E4', 'A4 E5 C5 D5', 'B5 D5 E5 C4*', 'F6+ B3* C4 E4',
       'B5 E5 D3 A4', 'C5 A5 E4 D4', 'F4+ D5* C5', 'A5 C5 E4 D2', 'F6+ B5 C3 E3*']
-  ];
-  let enchantedDishCount = 0;
-  const STORY_MENUS = STORY_DATA.map(stage => stage.map(menu => menu.split(' ').map(code => {
-    if (code.endsWith('+')) return {fusion: code.slice(0, -1)};
-    const magic = code.endsWith('*');
-    return {chain: code[0], level: Number(code[1]), magic,
-      ...(magic ? {flavor: FLAVORS[enchantedDishCount++ % FLAVORS.length]} : {})};
-  })));
+  ]);
   const STORY_ROOMS = ['kitchen', 'pantry', 'cellar', 'garden', 'market', 'harbor', 'tower', 'castle'];
   // v1.2.1: stage 3 small-clear energy 12→25; stage 2 big-clear energy 40→60. Stage 1 unchanged.
   // v1.4: spawn no longer uses STORY.bias.
@@ -559,21 +592,32 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (reachedStory(state.story, 4, 1)) state.story.reachedGarden = true;
     if (reachedStory(state.story, 4, 6)) state.story.eUnlocked = true;
   }
+  // Normalize ingredients once so matching, hints and recipe cards use the same pairs.
+  const fusionInputs = Object.fromEntries(Object.entries(FUSION_RECIPES).map(([id, recipe]) =>
+    [id, recipe.inputs ?? recipe.chains.map(chain => ({chain, level: recipe.level}))]));
+  const matchesIngredient = (item, ingredient) => !!item && !item.sealed && !item.flavor && (ingredient.fusion
+    ? item.fusion === ingredient.fusion
+    : !item.fusion && item.chain === ingredient.chain && item.level === ingredient.level);
+  function fusionForPair(unlocked, source, target) {
+    return unlocked.find(id => {
+      const [a, b] = fusionInputs[id];
+      return (matchesIngredient(source, a) && matchesIngredient(target, b)) ||
+        (matchesIngredient(source, b) && matchesIngredient(target, a));
+    });
+  }
   function previewFusion(state, from, to) {
     const source = isWorkspace(from) && state.board[from];
     const target = isWorkspace(to) && state.board[to];
-    if (!source || !target || source.chain === target.chain || source.level !== target.level ||
-        source.sealed || target.sealed || source.flavor || target.flavor || source.fusion || target.fusion) {
-      return fail('noFusion');
-    }
-    const fusion = unlockedFusions(state).find(id => {
-      const {chains, level} = FUSION_RECIPES[id];
-      return level === source.level && chains.includes(source.chain) && chains.includes(target.chain);
-    });
+    if (!source || !target || from === to) return fail('noFusion');
+    const fusion = fusionForPair(unlockedFusions(state), source, target);
     return fusion ? {ok: true, fusion} : fail('noFusion');
   }
   function fusionPartners(state, cell) {
-    return state.board.flatMap((_, to) => previewFusion(state, cell, to).ok ? [to] : []);
+    const source = isWorkspace(cell) && state.board[cell];
+    if (!source || source.sealed || source.flavor) return [];
+    const unlocked = unlockedFusions(state);
+    return state.board.flatMap((target, to) => target && to !== cell && isWorkspace(to) &&
+      fusionForPair(unlocked, source, target) ? [to] : []);
   }
   const isUnlocked = (state, chain) => unlockedChains(state).includes(chain);
   const isWorkspace = cell => Number.isInteger(cell) && cell >= COLS && cell < COLS * ROWS;
@@ -992,9 +1036,25 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   }
 
   // ---------------- v1.2 story mode ----------------
-  const freshStory = (now, bigStage = 1, cleared = []) => ({bigStage, smallStage: 1, cleared: [...cleared],
-    done: STORY_MENUS[bigStage - 1][0].map(() => false),
-    side: null, rush: 0, playMs: 0, startedAt: now, escape: null, complete: false});
+  function stageMenu(bigStage, smallStage, legacy = false) {
+    const dishes = (legacy ? V15_MENUS : STORY_MENUS)[bigStage - 1][smallStage - 1];
+    return {bigStage, smallStage, dishes: dishes.map(dish => ({...dish}))};
+  }
+  function currentMenu(story) {
+    const menu = story.menu;
+    return menu?.bigStage === story.bigStage && menu.smallStage === story.smallStage
+      ? menu.dishes : STORY_MENUS[story.bigStage - 1][story.smallStage - 1];
+  }
+  function resetMenu(story) {
+    story.menu = stageMenu(story.bigStage, story.smallStage);
+    story.done = story.menu.dishes.map(() => false);
+  }
+  function freshStory(now, bigStage = 1, cleared = []) {
+    const story = {bigStage, smallStage: 1, cleared: [...cleared],
+      side: null, rush: 0, playMs: 0, startedAt: now, escape: null, complete: false};
+    resetMenu(story);
+    return story;
+  }
   function validStory(story) {
     return story && Number.isInteger(story.bigStage) && story.bigStage >= 1 && story.bigStage <= STORY_MENUS.length &&
       Number.isInteger(story.smallStage) && story.smallStage >= 1 && story.smallStage <= STORY.small &&
@@ -1014,25 +1074,38 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (order.kind === 'magic') return order.expiresAt == null;
     return order.kind === 'craving' && nonnegative(order.expiresAt);
   }
-  function sanitizeStory(story, now) {
+  const validMenuDish = dish => dish?.fusion ? isFusion(dish.fusion) && !dish.flavor && !dish.magic :
+    validDish(dish) && (dish.magic ? FLAVORS.includes(dish.flavor) : !dish.flavor);
+  function sideFlavor(seed, expiresAt) {
+    return FLAVORS[((seed >>> 0) + Math.floor(expiresAt)) % FLAVORS.length];
+  }
+  function sanitizeStory(story, now, seed, legacyMenu = false) {
     if (!validStory(story)) return freshStory(now);
     if (story.bigStage <= 3 && story.cleared.includes(3) && (story.complete || story.bigStage === 3) &&
         !story.reachedGarden && !story.cleared.some(stage => stage >= 4)) {
       return {...freshStory(now, 4, story.cleared.filter(n => [1, 2, 3].includes(n))),
         introPending: 4};
     }
-    const menu = STORY_MENUS[story.bigStage - 1][story.smallStage - 1];
-    return {...freshStory(now), ...story,
+    const saved = story.menu;
+    const menu = saved?.bigStage === story.bigStage && saved.smallStage === story.smallStage &&
+      Array.isArray(saved.dishes) && saved.dishes.length && saved.dishes.every(validMenuDish)
+      ? {...saved, dishes: saved.dishes.map(dish => ({...dish}))} : stageMenu(story.bigStage, story.smallStage, legacyMenu);
+    let side = null;
+    if (nonnegative(story.side?.expiresAt)) {
+      if (validDish(story.side) && story.side.magic === true && !story.side.fusion) {
+        const flavor = FLAVORS.includes(story.side.flavor) ? story.side.flavor : sideFlavor(seed, story.side.expiresAt);
+        side = {...story.side, flavor};
+      } else if (isFusion(story.side.fusion) && !story.side.magic && !story.side.flavor) side = {...story.side};
+    }
+    return {...freshStory(now), ...story, menu, side,
       cleared: [...new Set(story.cleared.filter(n => Number.isInteger(n) && n >= 1 && n <= STORY_MENUS.length))].sort(),
-      done: menu.map((_, index) => story.done?.[index] === true),
-      side: (validDish(story.side) && story.side.magic === true ||
-        isFusion(story.side?.fusion) && !story.side.magic) && nonnegative(story.side.expiresAt) ? story.side : null,
+      done: menu.dishes.map((_, index) => story.done?.[index] === true),
       rush: Number.isFinite(story.rush) ? story.rush : 0, playMs: Number.isFinite(story.playMs) ? story.playMs : 0,
       escape: validEscape(story.escape) ? story.escape : null, complete: story.complete === true};
   }
   /** Switch a state into story mode; old saves (no story field) start at big stage 1, small stage 1, board kept. */
   function startStory(state, now) {
-    state.story = sanitizeStory(state.story, now);
+    state.story = sanitizeStory(state.story, now, state.seed);
     state.mode = 'story';
     syncStoryUnlocks(state);
     return state;
@@ -1043,14 +1116,14 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     return state;
   }
   function storyMenu(state, story = state.story) {
-    return STORY_MENUS[story.bigStage - 1][story.smallStage - 1].map((dish, index) =>
+    return currentMenu(story).map((dish, index) =>
       ({...dish, done: story.done[index] === true}));
   }
   const storyMatch = (dish, item) => !!item && !item.sealed && (dish.fusion
-    ? isFusion(dish.fusion) && item.fusion === dish.fusion && !dish.magic && !item.flavor
+    ? isFusion(dish.fusion) && item.fusion === dish.fusion && !dish.magic && !dish.flavor && !item.flavor
     : !item.fusion && item.chain === dish.chain && item.level === dish.level &&
-      !!item.flavor === !!dish.magic && (!dish.magic || !dish.flavor || item.flavor === dish.flavor));
-  const dishChains = dish => dish.fusion ? FUSION_RECIPES[dish.fusion].chains : [dish.chain];
+      (dish.magic ? !!dish.flavor && item.flavor === dish.flavor : !dish.flavor && !item.flavor));
+  const dishChains = dish => dish.fusion ? fusionInputs[dish.fusion].flatMap(dishChains) : [dish.chain];
   function storyNeeded(state) {
     if (!isStory(state) || state.story.complete) return [];
     const chains = storyMenu(state).filter(dish => !dish.done).flatMap(dishChains);
@@ -1066,7 +1139,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       const cell = find(dish);
       if (cell >= 0) used.add(cell);
       const base = dish.magic ? state.board.findIndex((item, index) => isWorkspace(index) &&
-        storyMatch({...dish, magic: false}, item)) : -1;
+        storyMatch({chain: dish.chain, level: dish.level}, item)) : -1;
       return {...dish, cell, ready: cell >= 0, infusable: base >= 0 && previewInfusion(state, base).ok, baseCell: base};
     });
     const side = state.story.side ? {...state.story.side, cell: find(state.story.side)} : null;
@@ -1078,11 +1151,13 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     const menu = storyMenu(state);
     const fusion = state.story.bigStage >= 5 && state.board.find(item =>
       isFusion(item?.fusion) && !menu.some(dish => !dish.done && dish.fusion === item.fusion));
+    const expiresAt = now + STORY.sideMs;
     const dish = fusion ? {fusion: fusion.fusion} : {
       chain: candidate?.chain ?? pick(state, [...new Set(menu.flatMap(dishChains))], rng),
-      level: candidate?.level ?? 3, magic: true
+      level: candidate?.level ?? 3, magic: true,
+      flavor: FLAVORS.includes(candidate?.flavor) ? candidate.flavor : sideFlavor(state.seed, expiresAt)
     };
-    state.story.side = {...dish, expiresAt: now + STORY.sideMs};
+    state.story.side = {...dish, expiresAt};
     state.story.rush -= 2;
   }
   function clearSmall(state, now) {
@@ -1097,7 +1172,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (story.smallStage < STORY.small) {
       story.smallStage++;
       syncStoryUnlocks(state);
-      story.done = storyMenu(state, {...story, done: []}).map(() => false);
+      resetMenu(story);
       return result;
     }
     const big = story.bigStage, first = !story.cleared.includes(big);
@@ -1121,7 +1196,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       story.smallStage = 1;
       if (big === 3 && next === 4) story.introPending = 4;
       syncStoryUnlocks(state);
-      story.done = storyMenu(state, {...story, done: []}).map(() => false);
+      resetMenu(story);
     } else {
       story.complete = true;
       story.done = storyMenu(state).map(() => true);
@@ -1186,19 +1261,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     syncStoryUnlocks(state);
     Object.assign(story, {bigStage, smallStage: 1, side: null, rush: 0, playMs: 0, startedAt: now,
       escape: null, complete: false});
-    story.done = storyMenu(state, {...story, done: []}).map(() => false);
+    resetMenu(story);
     return {ok: true};
   }
   /** Board full and nothing to merge or serve: the UI pulses the Sell button. */
   function storyStuck(state, {allowInfusion = true} = {}) {
     if (state.board.slice(COLS).some(item => !item)) return false;
     if (findIdlePair(state)) return false;
-    const fusions = unlockedFusions(state);
-    if (fusions.some(id => {
-      const {chains, level} = FUSION_RECIPES[id];
-      return chains.every(chain => state.board.some(item =>
-        item?.chain === chain && item.level === level && !item.sealed && !item.flavor && !item.fusion));
-    })) return false;
+    if (unlockedFusions(state).some(id => fusionInputs[id].every(ingredient =>
+      state.board.some(item => matchesIngredient(item, ingredient))))) return false;
     if (isStory(state)) {
       const {dishes, side} = storyReadiness(state);
       if (dishes.some(dish => dish.ready || (allowInfusion && dish.infusable)) || side?.ready) return false;
@@ -1225,7 +1296,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function packSave(state, savedAt) {
     const {saveMeta, ...payload} = state;
     const body = JSON.stringify(payload);
-    return JSON.stringify({...payload, saveMeta: {savedAt, checksum: checksum(body), format: 5}});
+    return JSON.stringify({...payload, saveMeta: {savedAt, checksum: checksum(body), format: 6}});
   }
   function inspectSave(raw) {
     const saved = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -1233,7 +1304,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     const {saveMeta, ...payload} = saved;
     // New state objects use null until they are packed into a checksummed save.
     if (saveMeta === null) return saved;
-    if (Object.hasOwn(saved, 'saveMeta') && (saveMeta?.format !== 5 || !nonnegative(saveMeta.savedAt) ||
+    if (Object.hasOwn(saved, 'saveMeta') && (![5, 6].includes(saveMeta?.format) || !nonnegative(saveMeta.savedAt) ||
         saveMeta.checksum !== checksum(JSON.stringify(payload)))) throw new TypeError('Invalid save checksum');
     return saved;
   }
@@ -1291,19 +1362,23 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       [saved.fusionSeen, saved.codex?.fusion].some(list => Array.isArray(list) && list.includes(id)));
     state.codex = {fusion: [...state.fusionSeen]};
     state.energy = Number.isFinite(saved.energy) ? Math.max(0, Math.min(REWARD_CAP, saved.energy)) : defaults.energy;
-    if (saved.story !== undefined) state.story = sanitizeStory(saved.story, now);
+    if (saved.story !== undefined || state.mode === 'story') {
+      const legacyMenu = !saved.story?.menu && saved.saveMeta?.format !== 6;
+      state.story = sanitizeStory(saved.story, now, state.seed, legacyMenu);
+    }
     syncStoryUnlocks(state);
     if (!['story', 'classic'].includes(state.mode)) delete state.mode;
-    if (state.mode === 'story') startStory(state, now);
     if (!Number.isInteger(state.baselineIndex) || state.baselineIndex < 0) state.baselineIndex = 0;
     if (!Number.isInteger(state.chapter) || state.chapter < 0 || state.chapter > CHAPTERS.length) state.chapter = 0;
     state.pendingShowcase = Array.isArray(state.pendingShowcase)
       ? state.pendingShowcase.filter(chain => CHAINS.includes(chain)) : [];
-    state.orders = {...saved.orders};
+    state.orders = {};
     for (const slot of SLOTS) {
-      if (!validOrder(state.orders[slot], slot)) state.orders[slot] = draw(state, slot);
+      const order = saved.orders?.[slot];
+      state.orders[slot] = validOrder(order, slot) ? {...order} : draw(state, slot);
     }
-    if (!validOrder(state.originalMagic, 'magic') || state.originalMagic.kind !== 'magic') state.originalMagic = null;
+    state.originalMagic = validOrder(saved.originalMagic, 'magic') && saved.originalMagic.kind === 'magic'
+      ? {...saved.originalMagic} : null;
     computeOffline(state, now);
     return state;
   }
@@ -1325,7 +1400,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     canAdEnergy, adEnergy, adCooldown, claimBubble, computeOffline, claimOffline,
     pauseTimers, resumeTimers, serialize, restore, loadSave, canCombine, discover, discoveredCount, findIdlePair, magicReward, unlockedChains, isUnlocked,
     checksum, packSave, inspectSave, syncDaily, REWARD_CAP, ACCESSORIES, LOGIN_ENERGY, DAILY_TASKS, DAILY_CHEST,
-    FUSION_RECIPES, unlockedFusions, previewFusion, fusionPartners, syncStoryUnlocks,
+    FUSION_RECIPES, fusionInputs, matchesIngredient, unlockedFusions, previewFusion, fusionPartners, syncStoryUnlocks,
     STORY, STORY_DATA, STORY_MENUS, STORY_ROOMS, isStory, startStory, setMode, storyMenu, storyMatch, storyNeeded,
     storyReadiness, storyDeliver, storyAck, storyReplay, storyStuck, storyProgress, storyTier, smallReward, bigReward};
 });
@@ -1479,6 +1554,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     'daily.fusion': '融合一道菜|Fuse a dish', 'daily.clear': '通過故事小關|Clear story levels',
     'daily.replay': '重玩並通過小關|Clear replayed levels', 'daily.highMerge': '合出 Lv.5 以上料理|Merge a Lv.5 or higher dish',
     dishes: '料理|Dishes', fusion: '融合|Fusion',
+    fusionDiscovered: '已發現 {count}/{total}|Discovered {count}/{total}',
+    advancedFusionHint: '融合料理也能再融合！|Fusion dishes can be fused again!',
     fusionLocked: '第 {big} 大關解鎖（{big}-{small}）|Unlocks in Stage {big} ({big}-{small})',
     fusionIntro: 'Cookie 發現可頌和濃湯放在一起好像更香……|Cookie noticed the croissant and chowder smelled even better together…',
     fusionDrag: '把可頌拖到濃湯上試試！|Drag the croissant onto the chowder!',
@@ -1488,6 +1565,10 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     'dish.F1': '可頌濃湯碗|Croissant Chowder Bowl', 'dish.F2': '拿鐵聖代|Latte Sundae',
     'dish.F3': '烤雞可頌堡|Roast Croissant Burger', 'dish.F4': '松露燉肋排|Truffle Braised Ribs',
     'dish.F5': '星河布蕾|Galaxy Brûlée', 'dish.F6': '水晶千層皇冠塔|Crystal Crown Tart',
+    'dish.N1': '星茶奶香燉湯|Star Tea Chowder', 'dish.N2': '蜜釉炙烤串|Honey-Glaze Skewer',
+    'dish.N3': '星星抹茶塔|Star Matcha Tart', 'dish.N4': '冰晶水果冷湯|Frost Fruit Consommé',
+    'dish.N5': '茶燻龍焰鴨|Tea-Smoked Dragon Duck', 'dish.N6': '龍焰窯烤披薩|Dragonkiln Pizza',
+    'dish.N7': '皇家酥皮燉肉派|Royal Puff Meat Pie', 'dish.N8': '銀河千層蛋糕|Galaxy Mille Cake',
     sellPick: '出售（先選料理）|Sell (pick a dish first)', sellPickHint: '先點一道用不到的料理，再按出售|Tap a dish you do not need, then Sell'
   };
   Object.entries(strings).forEach(([key, pair]) => add(key, ...pair.split('|')));
@@ -1518,7 +1599,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   let sequence = 0;
   const colors = {
     A: ['#fff1b4', '#c57439', '#673643'], B: ['#fff0c9', '#48a992', '#205451'],
-    C: ['#f7dbff', '#8d71de', '#42356d'], D: ['#e0f8ff', '#79beda', '#946ca7'],
+    C: ['#dcf4c8', '#65bba2', '#305e62'], D: ['#fff0db', '#e9a2b5', '#985676'],
     E: ['#ffcc82', '#bf5142', '#502925']
   };
   const palettes = {ember: '#ff9a55', frost: '#a9eaff', nectar: '#ffd477'};
@@ -1555,7 +1636,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
         + line('M31 34q-4 13 4 38M44 28q-3 18 1 47m12-46q5 20-2 46m14-39q6 11-4 35', caramel)
         + line('M23 48q25-24 52-4', flour, 2),
       fill => path('M14 54l6-7 7 1 5-7 8 2 10-5 10 5 8-2 5 7 7-1 6 7-3 17-9 9-8-1-6 6-10-2-10 2-6-6-8 1-9-9Z', fill)
-        + oval(50, 58, 31, 15, berry)
+        + path('M17 61q30 13 65-1l-3 9q-32 13-59 0Z', '#a26040')
+        + oval(50, 55, 31, 15, berry)
         + oval(39, 55, 8, 6, '#ef6c7c') + oval(54, 52, 8, 6, '#d94e62') + oval(65, 60, 8, 6, '#ef6c7c')
         + gems([[45, 52, 3], [63, 57, 3]], flour),
       fill => path('M13 45q10-8 23-5t23-4q13-5 26 4l3 33q-12 9-26 5t-29 3q-11 3-21-3Z', fill)
@@ -1573,7 +1655,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       fill => path('M12 47h76Q84 73 66 78H34Q16 73 12 47Z', fill)
         + oval(50, 47, 38, 12, cream) + oval(50, 48, 33, 8, '#76b877')
         + path('M29 47q12-7 24 2-16 5-24-2Zm24 0q9-9 21-6-6 10-21 6Z', green)
-        + line('M38 64q12 4 24 0', cream),
+        + line('M38 64q12 4 24 0', cream) + line('M43 39q-7-5-2-12m11 10q7-6 3-12', '#f0dfb8', 2),
       fill => line('M24 51Q5 45 9 59q3 7 17 9m50-17q19-6 15 8-3 7-17 9', green, 7)
         + path('M19 46h62q1 31-20 34H39Q18 77 19 46Z', fill)
         + oval(50, 47, 32, 12, cream) + oval(50, 48, 26, 7, '#e7b978')
@@ -1633,7 +1715,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
         + path('M21 43h58L63 71q-5 6-9 6v6h16v4H30v-4h16v-6q-4 0-9-6Z', fill)
         + line('M30 47h40m-30 8 7 14', ice, 4) + oval(53, 17, 6, 6, berry),
       fill => path('M15 52h70l-10 26q-24 10-50 0Z', fill)
+        + path('M19 58q32 12 62 0l-4 13q-28 13-54 0Z', '#995c6f')
         + oval(50, 52, 35, 12, '#ffcc80') + oval(50, 51, 30, 9, '#b8613e')
+        + path('M54 45q-7-13 0-17 7-3 8 5 3-9 11-7-1 12-19 19Z', '#d97f4c')
         + line('M28 53l10-4 5 3 8-5 7 6 13-3', gold, 2)
         + line('M24 61l5 13m8-10 3 13m10-12v14m12-15-3 13m15-16-5 13', ice, 2),
       fill => path('M13 57h74l-7 19-13 8H33l-13-8Z', '#b77463')
@@ -1671,48 +1755,131 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     ]
   };
 
+  // Highlight position and optical scale about the foot of each dish.
+  const framing = {
+    A: [[31,54,1.11],[28,49,1.04,1.12],[29,42,1.04,1.16],[34,51,1.10,1.23],[28,44,1.06,1.21],[41,32,1.12]],
+    B: [[39,47,1.17],[29,44,1.05,1.24],[32,45,1,1.22],[30,38,1.05],[33,57,1.05,1.10],[31,38,.96,1.07]],
+    C: [[29,44,1.05,1.07],[35,53,1.16],[31,35,1.04,1.13],[39,36,1.20],[33,56,1.19],[38,49,1,1.22]],
+    D: [[31,44,1.15],[35,48,1.22,1.08],[33,31,1.16],[34,49,1.13,1.27],[28,48,1.08,1.1],[36,23,1.22]],
+    E: [[31,61,1.06],[27,58,1.03,1.20],[28,42,1.04,1.1],[32,44,1.08,1.16],[34,52,1.09],[36,47,1,1.20]]
+  };
+  // A low, broad ellipse leaves a crescent of porcelain visible below the food.
+  function servingPlate(level, fusion, id) {
+    const raised = level >= 5;
+    const edge = raised ? '#E8B860' : level >= 3 ? '#83b4a8' : '#bc8a6e';
+    const foot = raised ? path('M35 79h30l-3 8q0 2 9 4v2q-20 6-42 0v-2q9-2 9-4Z', edge)
+      + line('M35 92q14 3 28 0', cream, 2) : '';
+    const ornament = level >= 3 ? line('M11 76q12 11 39 11t39-11', edge, raised ? 3 : 2) : '';
+    const jewels = level >= 6 || fusion ? path('M21 81l4 1-2 2-4-2Zm25 6 4-3 4 3-4 3Zm31-5 4-1-2 3-4 1Z', fusion ? '#806092' : green) : '';
+    return foot + path('M5 72c0-10 21-16 45-16s45 6 45 16v4c-2 10-23 16-45 16S7 85 5 76Z', raised ? edge : '#976654')
+      + oval(50,72,45,15,'url(#'+id+'-china)') + oval(50,72,38,10,fusion ? '#364c59' : '#ead2b7')
+      + line('M9 71q5-9 27-12', '#fff7dc', 2.5) + ornament + jewels;
+  }
+  // Plated garnishes have profiles that read even on the board's smallest cells.
+  const garnishes = {
+    A: path('M74 73q-3-8 1-12 5 2 4 8-1-11 6-13 3 6-2 12 5-6 11-4-3 8-15 9Z', '#eab85e'),
+    B: path('M72 74q0-11 12-16 0 9-8 13 8-6 16-5-5 8-20 8Z', '#6ea052'),
+    C: path('M72 71q-5-11 4-18 5 9 0 16 4-11 16-12-2 11-16 15Z', '#67a485'),
+    D: oval(76,70,5,5,berry) + oval(85,68,5,5,'#df7384') + path('M76 66q-3-8 2-11 6 5 5 10Z', '#739554'),
+    E: path('M74 74q-5-6-3-11l5 3 1-10 4 5 5-9 2 8-4 5 8-2-6 7Z', '#81a16c')
+  };
+  function paintedDish(shape, tones, frame, level, options, garnish, fusion = false, advanced = false) {
+    const [light, mid, dark] = tones;
+    const id = 'dish-light-' + ++sequence;
+    const {flavor, sealed, silhouette} = options;
+    const food = shape(silhouette ? '#21182d' : 'url(#'+id+')');
+    const [x, y, sx = 1, sy = 1] = frame;
+    const transform = `translate(50 76) scale(${sx} ${sy}) translate(-50 -82)`;
+    const gloss = line(`M${x-3} ${y+2}q2-4 7-5`, '#fff7db', 3) + oval(x+6,y-4,1.5,1.2,'#fffaf0');
+    const plated = servingPlate(level, fusion, id)
+      + `<g transform="${transform}">` + food + (silhouette ? '' : gloss) + '</g>'
+      + (level >= 4 ? garnish : '') + (level >= 5 ? gems([[19,73,3],[24,75,1.7]],gold) : '');
+    const burst = advanced ? gems([[15,25,10],[24,13,4],[85,32,7]], '#ffdb75')
+      + line('M10 43l5-4m63-24-2 6m16 0-5 4', '#fff1b2', 2) : '';
+    if (silhouette) {
+      return svg(('<g stroke="#21182d" stroke-width="1.5">' + plated + burst + '</g>')
+        .replace(/(fill|stroke)="(?!none")[^"]+"/g, '$1="#21182d"'));
+    }
+    const aura = fusion || flavor ? oval(50,51,49,46,'url(#'+id+'-aura)') : '';
+    const badge = flavor ? `<g transform="translate(63 54) scale(.37)"><circle cx="50" cy="50" r="39" fill="#302238" stroke="${palettes[flavor]}" stroke-width="5"/>${flavorMark(flavor)}</g>` : '';
+    return svg(`<defs><linearGradient id="${id}" x1="10%" y1="4%" x2="86%" y2="88%"><stop stop-color="#fff5ce"/><stop offset=".22" stop-color="${light}"/><stop offset=".49" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="${id}-china" x2=".85" y2=".8"><stop stop-color="#fff9e8"/><stop offset=".52" stop-color="${fusion ? '#f7ce7d' : '#fae6cc'}"/><stop offset="1" stop-color="${fusion ? '#ad733d' : '#b18c80'}"/></linearGradient>
+      <radialGradient id="${id}-shadow"><stop stop-color="#2e191d" stop-opacity=".72"/><stop offset="1" stop-color="#2e191d" stop-opacity="0"/></radialGradient>
+      ${aura ? `<radialGradient id="${id}-aura"><stop offset=".55" stop-color="${palettes[flavor] || gold}" stop-opacity=".48"/><stop offset="1" stop-color="${palettes[flavor] || gold}" stop-opacity="0"/></radialGradient>` : ''}</defs>
+      ${aura}${oval(53,level >= 5 ? 92 : 87,46,7,'url(#'+id+'-shadow)')}
+      <g stroke="#4A2E22" stroke-width="1.5" stroke-linejoin="round">${plated}</g>
+      ${burst}${badge}${sealed ? seal() : ''}`);
+  }
   function dishSvg(chain, level, options = {}) {
     const shape = dishes[chain]?.[level - 1];
-    if (typeof shape !== 'function') return '';
-    const [light, mid, dark] = colors[chain];
-    if (options.silhouette) {
-      return svg(shape('#21182d').replace(/(fill|stroke)="(?!none")#[\da-f]+"/gi, '$1="#21182d"'));
-    }
-    const id = 'dish-light-' + ++sequence;
-    const {flavor, sealed} = options;
-    const aura = flavor ? `<circle cx="50" cy="51" r="44" stroke="${palettes[flavor]}" stroke-width="3" fill="${palettes[flavor]}" fill-opacity=".15"/>` : '';
-    const badge = flavor ? `<g transform="translate(63 54) scale(.37)"><circle cx="50" cy="50" r="39" fill="#302238" stroke="${palettes[flavor]}" stroke-width="5"/>${flavorMark(flavor)}</g>` : '';
-    const glow = level >= 5 ? `${oval(50, 88, 44, 7, mid)}${oval(50, 87, 33, 4, light)}` : '';
-    const sparkle = level >= 4 ? gems([[14, 28, 5], [86, 20, 6], [86, 37, 3]], light) : '';
-    return svg(`<defs><linearGradient id="${id}" x2=".28" y2="1"><stop stop-color="${light}"/><stop offset=".56" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>${aura}${glow}${shape(`url(#${id})`)}${sparkle}${badge}${sealed ? seal() : ''}`);
+    return typeof shape === 'function' ? paintedDish(shape, colors[chain], framing[chain][level - 1], level, options, garnishes[chain]) : '';
   }
   const fusedDishes = {
-    F1: oval(50, 73, 39, 16, green) + oval(50, 65, 39, 12, cream)
-      + path('M19 59Q27 24 51 29q24 2 30 30L66 49q-16-14-32 0Z', '#db8b3b')
+    F1: fill => path('M11 60h78l-5 16q-7 13-34 13T16 76Z',green) + oval(50,60,39,13,cream)
+      + oval(50,60,33,8,'#d6a463') + line('M20 74q11 10 29 10', '#acd2ae', 3)
+      + path('M19 59Q27 24 51 29q24 2 30 30L66 49q-16-14-32 0Z', fill)
       + line('M37 34l5 12m10-16 2 11m10-6-4 12', '#ffda81', 4),
-    F2: path('M25 52h50L61 85H39Z', '#99c5dc') + oval(50, 51, 25, 9, caramel)
-      + path('M28 49q0-12 13-14-3-9 7-15 8-3 7-10 12 11 8 22 9 5 9 17Z', cream)
+    F2: fill => path('M25 52h50L61 85H39Z', '#99c5dc') + oval(50, 51, 25, 9, caramel)
+      + path('M28 49q0-12 13-14-3-9 7-15 8-3 7-10 12 11 8 22 9 5 9 17Z', fill)
       + line('M38 38q13 8 24 1', '#b87959', 4),
-    F3: path('M14 66h72q-3 17-36 17T14 66', '#d18437')
+    F3: fill => path('M14 66h72q-3 17-36 17T14 66', '#d18437')
       + path('M12 63l12-11 11 4 15-6 14 5 14-4 10 12-14 7-17-4-17 4-13-4Z', '#79a34a')
-      + oval(50, 55, 34, 11, caramel) + path('M13 51q10-26 37-26t37 26q-37 12-74 0Z', gold)
+      + oval(50, 55, 34, 11, caramel) + path('M13 51q10-26 37-26t37 26q-37 12-74 0Z', fill)
       + line('M34 30l6 22m10-27v28m15-23-5 23', '#c77834', 4),
-    F4: oval(50, 67, 43, 18, green) + oval(50, 63, 37, 13, '#8a4d42')
+    F4: fill => oval(50, 67, 43, 18, green) + oval(50, 63, 37, 13, fill)
       + line('M29 50l7 18m10-23 8 22m10-26 8 20', '#eed2a2', 8)
       + line('M28 47l5 13m12-18 6 15m12-19 6 16', '#be633e', 12)
       + oval(37, 67, 7, 4, char) + oval(70, 61, 6, 4, char),
-    F5: path('M17 56h66l-8 21q-25 14-50 0Z', violet) + oval(50, 56, 33, 13, '#7662bc')
+    F5: fill => path('M17 56h66l-8 21q-25 14-50 0Z', violet) + oval(50, 56, 33, 13, fill)
       + line('M27 58q23-18 45-2', pink, 4) + gems([[39, 53, 6], [61, 59, 4], [60, 34, 7]], cream),
-    F6: path('M17 57h66l-8 22H25Z', '#c88748') + line('M24 64h52M27 72h46', cream, 4)
-      + path('M17 58l2-27 17 13 14-25 14 25 17-13 2 27Z', lilac)
-      + gems([[50, 41, 9], [29, 51, 5], [71, 51, 5]], ice)
+    F6: fill => path('M17 57h66l-8 22H25Z', '#c88748') + line('M24 64h52M27 72h46', cream, 4)
+      + path('M17 58l2-27 17 13 14-25 14 25 17-13 2 27Z', fill)
+      + gems([[50, 41, 9], [29, 51, 5], [71, 51, 5]], ice),
+    N1: fill => path('M15 49h70q-4 32-34 33T15 49Z', fill) + oval(50,49,35,12,cream)
+      + oval(50,49,29,8,'#76a77c') + line('M32 49q8-8 19-2t16-1',cream)
+      + path('M56 43q-3-15 15-20-1 17-15 20Z',green) + gems([[40,47,4]],gold),
+    N2: fill => line('M17 85l63-66',caramel,4) + line('M36 86l49-48',caramel,3)
+      + path('M20 62l13-13 17 11-15 16ZM38 45l13-13 16 12-14 14ZM55 30l12-13 15 12-12 12Z',fill)
+      + path('M45 68l9-10 10 9-10 10Zm15-15 9-11 11 9-10 11Z',ruby)
+      + line('M27 61l7 5m11-22 7 4m10-21 7 4',gold,3),
+    N3: fill => path('M13 56l8 19q29 16 58 0l8-19Z','#c58752') + oval(50,56,37,14,fill)
+      + path('M28 54q-1-7 12-10-6-8 9-12 5-2 7-9 13 9 7 17 13 3 10 14-19 9-45 0Z',fill)
+      + line('M41 44q9 5 20 1','#d3e8a6') + gems([[57,22,8],[29,58,4]],gold),
+    N4: fill => path('M13 43h74Q82 69 55 74v6l12 2v4H33v-4l12-2v-6Q18 69 13 43Z',fill)
+      + oval(50,43,37,11,'#bfceda') + oval(50,44,30,8,'#b16c92')
+      + path('M31 43l4-14 14 3-4 13Zm24 1 2-13 13 2-2 13Z',ice) + oval(49,40,5,5,berry),
+    N5: fill => path('M13 66q3-17 22-20 14-16 30-6 8-3 6-13-7-10 5-15 11-4 13 5l7 3-8 4q-1 24-12 38-20 24-58 14Z',fill)
+      + path('M25 61q13-17 36-13-3 19-30 19Z','#b66743') + line('M35 60l15-7',gold)
+      + path('M61 75q8-15 21-12-6 12-21 12Z',green),
+    N6: fill => path('M9 60q-2-17 38-30 24-6 43 7L71 75q-35 14-60-7Z',fill)
+      + path('M15 59q9-15 34-23 18-5 34 2L66 66q-30 13-51-2Z','#e28c4c')
+      + oval(34,56,7,5,ruby) + oval(60,42,6,4,ruby) + oval(60,59,6,4,ruby)
+      + path('M38 46q0-8 11-9 2 8-11 9Zm5 16q3-9 12-7-3 8-12 7Z',green),
+    N7: fill => path('M12 54h76l-9 22q-30 14-58 0Z','#965f53')
+      + path('M10 55q4-25 39-29 31-3 41 26l-6 7-8-2-8 6-9-3-9 6-9-4-10 2-6-6-9 2Z',fill)
+      + line('M30 45l8-6m7 5 9-8m5 9 8-8',caramel,3) + line('M25 70q25 9 51-2',gold),
+    N8: fill => path('M16 45l47-23 23 14v40L36 87 16 72Z',fill)
+      + path('M16 45l20 13 50-22-23-14Z','#8a76b9')
+      + line('M19 54l17 10 46-17M19 64l17 10 46-16',cream,4)
+      + path('M36 58l50-22v40L36 87Z','#776296')
+      + line('M38 64l45-18m-45 27 45-16m-45 25 44-15',cream,2.8)
+      + path('M29 43q9-14 25-9t19-2q-6 11-21 7t-23 4Z','#c4d8ef') + gems([[52,34,5],[67,38,3]],gold)
+  };
+  const galaxy = ['#f6dffb', '#b593d6', '#594479'];
+  const fusionFinish = {
+    F1: [colors.A,'B',34,40,1.06,1.16], F2: [colors.D,'D',43,33,1.24], F3: [colors.A,'E',30,40,1.07,1.11],
+    F4: [colors.E,'E',28,46,1,1.23], F5: [galaxy,'D',34,53,1.20,1.12], F6: [galaxy,'A',28,45,1.18,1.07],
+    N1: [colors.B,'C',28,47,1.13,1.11], N2: [colors.E,'E',31,58,1.13], N3: [colors.C,'C',41,43,1.1],
+    N4: [colors.C,'D',37,34,1.09,1.20], N5: [colors.E,'C',38,45,1], N6: [colors.A,'B',35,43,1.04,1.18],
+    N7: [colors.A,'E',37,36,1.04,1.14], N8: [galaxy,'D',43,37,1.12,1.06]
   };
   const dish = (item, options) => {
     if (!item) return '';
     if (!item.fusion) return dishSvg(item.chain, item.level, {...item, ...options});
     const shape = fusedDishes[item.fusion];
-    if (typeof shape !== 'string') return '';
-    return svg(options?.silhouette ? shape.replace(/(fill|stroke)="#[\da-f]+"/gi, '$1="#21182d"') : shape);
+    if (typeof shape !== 'function') return '';
+    const [palette, garnish, ...frame] = fusionFinish[item.fusion];
+    return paintedDish(shape, palette, frame, 5, options ?? {}, garnishes[garnish], true, item.fusion === 'N7' || item.fusion === 'N8');
   };
 
   function crest(chapter) {
@@ -1922,8 +2089,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     return [sash, `<g data-mech="boxes" data-count="${boxes}" data-open="${open}">${stack}</g>`];
   }
   const kitchenBackground = [
-    `<rect x="-300" width="${W + 600}" height="${H}" fill="#4b3047"/>
-      <rect x="-300" y="112" width="${W + 600}" height="${FLOOR - 112}" fill="#5a3b52"/>${wallTiles('#64445b')}
+    `<rect x="-300" width="${W + 600}" height="${H}" fill="#553b39"/>
+      <rect x="-300" y="112" width="${W + 600}" height="${FLOOR - 112}" fill="#694b46"/>${wallTiles('#785851')}
       <rect x="248" y="14" width="92" height="66" rx="4" fill="#2c3a6e" stroke="#9a6a43" stroke-width="5"/>
       <g fill="#ffe7a8">${star(270, 32, 3)}${star(318, 58, 2.5)}${star(300, 30, 2)}</g><circle cx="318" cy="34" r="8" fill="#fff2c4"/>
       `,
@@ -2029,7 +2196,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
         <rect x="38" y="212" width="74" height="47" rx="9" fill="#a16251"/>`
     },
     market: {
-      wall: '#432a45', floor: '#2e243b', trim: '#b55f5b', light: '#ffba7d', exit: {x: 291, y: 215},
+      wall: '#714846', floor: '#412e39', trim: '#b55f5b', light: '#ffba7d', exit: {x: 291, y: 215},
       scenery: `<path d="M0 211V80h122v131m16 0V53h74v158m14 0V90h134v121" fill="#624253"/>
         <path d="M2 129h175l-16 23H0m224-43h136v23H239" fill="#af505d"/>
         <path d="M16 153h120v61H16" fill="#8c594c"/>
@@ -2050,7 +2217,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
         <path d="M69 151l36-38 36 38Zm147-39 39-42 39 42Z" fill="#e8b7c9"/><path d="M91 184h29m119-26h31m-31 32h31" stroke="#e2b6c4" stroke-width="8"/>`
     },
     castle: {
-      wall: '#3f355a', floor: '#302539', trim: '#b69471', light: '#ffe5a2', exit: {x: 284, y: 167},
+      wall: '#53334b', floor: '#392332', trim: '#b69471', light: '#ffe5a2', exit: {x: 284, y: 167},
       scenery: `<path d="M32 219V92l42-39 42 39v127m94 0V92l42-39 42 39v127" fill="#65517a" stroke="#8c7595" stroke-width="5"/>
         <path d="M46 111h56v64H46zm178 0h56v64h-56z" fill="#543b67"/>
         <path d="M143 53h53v83l-27-16-26 16z" fill="#a95065"/><path d="M154 86l7 7 8-16 8 16 8-7-4 17h-24Z" fill="#ffcf83"/>
@@ -2078,10 +2245,76 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     };
     ROOMS[name] = [mechanism, progress => ({x: 57 + Math.min(10, progress) * 13, y: FLOOR, s: CAT_SCALE}), background];
   }
+  // Foreground props sit below the walking line and frame the play area at either side.
+  const foreground = {
+    kitchen: `<path d="M-32 299q-8-42 31-44 31-3 48 34l-2 11Z" fill="#a66d4f"/><path d="M-10 266q6 6 8 15m4-17q9 6 13 17m1-11q9 7 10 14" fill="none" stroke="#e0ad79" stroke-width="4"/>
+      <path d="M309 298l16-23 46-3v28Z" fill="#693d49"/><path d="M326 282l40-4m-45 12 44-4" stroke="#bd8a83" stroke-width="2"/>`,
+    pantry: `<path d="M-12 270l43 2 10 34h-55Z" fill="#9b7047"/><path d="M-9 281l45 2m-47 9 49 2" stroke="#4f3a2f" stroke-width="3"/>
+      <path d="M323 291q3-19 18-18 13-5 24 11v16h-43Z" fill="#a66939"/><path d="M335 279q5-18 17-17-4 12-17 17Z" fill="#93a36b"/>`,
+    cellar: `<path d="M-14 297l8-38 12 13 8-24 15 32 10-12 10 30Z" fill="#534774"/><path d="M14 248l-3 40 18-8Z" fill="#a08aba"/>
+      <path d="M314 301l15-20 7 4 7-24 19 23v17Z" fill="#605786"/><path d="M343 261l-2 29 10-8Z" fill="#b29acb"/>`,
+    garden: `<path d="M-8 300v-46q18 3 27 23-1-21 8-35 14 22 6 43 13-14 30-13-5 19-22 28Zm306 0q9-19 28-22-8-10-6-28 21 9 25 30 7-22 20-31v51Z" fill="#305e4f"/>
+      <path d="M0 288l21 11m2-49 3 31m303 9 15 10" stroke="#85af83" stroke-width="2"/>`,
+    market: `<path d="M-9 292v-19l61 4-4 23H-9Z" fill="#704548"/><g fill="#c88153"><circle cx="4" cy="273" r="8"/><circle cx="19" cy="274" r="9"/><circle cx="38" cy="274" r="7"/></g>
+      <path d="M-6 282l55 3m270 5 44-9" stroke="#c7986d" stroke-width="4"/><path d="M314 297l48-15v18Z" fill="#8d4756"/>`,
+    harbor: `<path d="M5 300v-42l15-1v43m312 0v-30l12-1v31" fill="#735448"/><path d="M-12 266q33 36 61 9m259 5q27 19 60-6" fill="none" stroke="#ccad82" stroke-width="4"/>
+      <path d="M19 292l74-6m164 9 67-6" stroke="#8d8982" stroke-width="2"/>`,
+    tower: `<path d="M-16 300v-37h16v12h13v-11h13v12h16v24Zm331 0v-23h11v-13h15v10h14v-12h14v38Z" fill="#786889"/>
+      <path d="M-8 284h47m279 2h45" stroke="#be9ea8" stroke-width="3"/>`,
+    castle: `<path d="M82 300l41-34h96l41 34Z" fill="#813f54"/><path d="M93 300l37-34m121 34-39-34" stroke="#c59e68" stroke-width="2"/>
+      <path d="M-8 295h52l-7-8H5v-9h25v-27H9v27H-8Zm329 5h47v-14h-13v-30h-17v30h-10Z" fill="#88635d"/>`
+  };
+  const lantern = (x, y) => `<g transform="translate(${x} ${y})">
+    <path d="M0-63v41m-6 4v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#61493d" stroke-width="2.5"/>
+    <path d="M-11-13l5-6H6l5 6-3 4 2 15-5 8H-5l-5-8 2-15Z" fill="#44363a"/>
+    <path d="M-6-9H6L7 6 3 10h-6l-4-4Z" fill="#ffc269"/><path d="M-3 6q-2-5 3-11 0 5 3 8l-2 4Z" fill="#fff3ae"/>
+    <path d="M-9-13H9M-7 10H7" stroke="#d59f61" stroke-width="2"/></g>`;
+  // Floor still lifes sit beneath the walking line. Suspended props stay at the outer walls.
+  const stillLife = {
+    kitchen: `<g stroke="#674937" stroke-width="2"><path d="M54 279l10-5h15l-2 9q12 11 2 16H54q-8-7 0-16Z" fill="#72a69b"/>
+      <path d="M78 280q19-6 12 7-2 4-8 4" fill="none"/><path d="M56 281l14 2" stroke="#c2e0cb"/>
+      <path d="M277 291l29-12 3 4-29 13Z" fill="#a66b41"/><path d="M283 291l-7 4m24-12 8-3" stroke="#edbb7c" stroke-width="5"/></g>`,
+    pantry: lantern(122,91) + `<path d="M275 277l-4-7 18 1-3 7q24 22 1 22h-11q-23-2-1-23Z" fill="#d5b17b" stroke="#786047" stroke-width="2"/>
+      <path d="M274 278l13-1m-9 6-4 9m6-16 7 7" fill="none" stroke="#92614c" stroke-width="2"/>`,
+    cellar: `<g transform="translate(44 268)"><path d="M0 3q17-8 34 0 5 15 0 29H0Q-5 18 0 3Z" fill="#885943" stroke="#583d36" stroke-width="2"/>
+      <ellipse cx="17" cy="3" rx="17" ry="4" fill="#c28e5d"/><path d="M-1 10q19 5 37 0m-37 13q17 5 37 0" fill="none" stroke="#a9a797" stroke-width="4"/></g>
+      <path d="M302 277h9v13l6 3v3h-22v-3l7-3Z" fill="#b3895b"/><path d="M302 265h9v15h-9Z" fill="#f7ddae"/>
+      <path d="M306 266q-8-4 1-16 1 8 4 10 0 6-5 6Z" fill="#ffd279"/>`,
+    garden: lantern(30,112) + `<g transform="translate(300 274)" stroke="#345b53" stroke-width="2">
+      <path d="M19 5q8-15 17-4 4 8-8 11" fill="none" stroke-width="4"/><path d="M2 7h23l3 16q-13 6-27 0L-9 9l-7-5 5-4 13 11Z" fill="#88b5a3"/>
+      <ellipse cx="12" cy="7" rx="11" ry="3" fill="#497c6c"/></g>`,
+    market: `<g transform="translate(268 278)"><path d="M0 7q17-26 32 0" fill="none" stroke="#bd8b57" stroke-width="4"/>
+      <path d="M-4 6h40l-6 15H3Z" fill="#c58c50" stroke="#704641" stroke-width="2"/><path d="M0 12h32m-29 5h26m-21-9 3 12m6-12v13m7-13-2 12" stroke="#8c5f43"/></g>
+      <g transform="translate(25 147)" stroke="#e7b974" stroke-width="2" fill="none"><path d="M0-36v22m-10 0h20M0-14l-11 18m11-18 11 18"/><path d="M-14 4h28Q0 20-14 4Z" fill="#ba845d"/></g>`,
+    harbor: `<g fill="none" stroke="#c99b67" stroke-width="3"><ellipse cx="66" cy="288" rx="20" ry="7"/><ellipse cx="66" cy="287" rx="13" ry="4"/><path d="M62 286q-7 8 12 7t25 5"/></g>
+      <g transform="translate(309 281) rotate(14)"><path d="M-7-9q7-7 14 0l4 15q-1 8-11 8T-11 6Z" fill="#d66a54" stroke="#684c46" stroke-width="2"/>
+      <path d="M-9-2q9 4 18 0l2 6q-10 5-22 0Z" fill="#f2dec0"/><path d="M-2-11v-6h4v6" fill="none" stroke="#cbb38b" stroke-width="2"/></g>`,
+    tower: `<path d="M42 291l31-7 16 6-31 8Z" fill="#a080aa"/><path d="M43 292l15 6 31-7v4l-31 7-15-6Z" fill="#e1c69e"/>
+      <g transform="translate(312 270)"><path d="M-4 12H4l2 10 9 3v3h-30v-3l9-3Z" fill="#b79164"/><circle r="12" fill="#eda96d"/>
+      <g fill="none" stroke="#ebc287" stroke-width="2"><ellipse rx="18" ry="7" transform="rotate(-36)"/><ellipse rx="7" ry="18" transform="rotate(-36)"/></g><circle cx="-4" cy="-4" r="3" fill="#fff3c6"/></g>`,
+    castle: lantern(40,127) + `<path d="M290 277q9 3 17 0l-3 8q12 4 7 10-10 7-23 0-4-7 6-10Z" fill="#dfb470" stroke="#7b5650" stroke-width="2"/>
+      <path d="M305 280q14-5 10 5l-8 4m-15-1q-3 4 1 5" fill="none" stroke="#ffe1a1" stroke-width="2"/>`
+  };
+  const lights = {
+    kitchen: [307,44,105,83], pantry: [122,91,78,76], cellar: [307,261,87,82],
+    garden: [30,112,93,96], market: [153,110,91,79], harbor: [102,101,117,106],
+    tower: [312,270,86,78], castle: [40,127,97,96]
+  };
+  function roomLighting(name) {
+    const id = 'room-light-' + name, [x,y,rx,ry] = lights[name];
+    return `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="145" cy="120" r="247">
+        <stop stop-color="#fff1c8" stop-opacity=".04"/><stop offset=".55" stop-color="#331f32" stop-opacity="0"/>
+        <stop offset="1" stop-color="#1b1824" stop-opacity=".225"/></radialGradient>
+        <radialGradient id="${id}-warm"><stop stop-color="#fff0a9" stop-opacity=".65"/>
+        <stop offset=".27" stop-color="#ffcc79" stop-opacity=".37"/><stop offset="1" stop-color="#ffb261" stop-opacity="0"/></radialGradient></defs>
+      <rect x="-300" width="${W+600}" height="${H}" fill="url(#${id})" pointer-events="none"/>
+      <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id}-warm)"/>`;
+  }
   function roomLayers(name, progress) {
     const [mechanisms, , background] = ROOMS[name];
     const [first, second] = mechanisms(progress);
-    return [background[0], first, background[1], second ?? ''];
+    return [`<g data-depth="far">${background[0]}</g>`, `<g data-depth="mid">${first}</g>`,
+      background[1] + `<g data-depth="near">${foreground[name]}${stillLife[name]}</g>` + roomLighting(name), second ?? ''];
   }
   function room(name, progress) { return roomLayers(name, progress).join(''); }
   function catSpot(name, progress) { return ROOMS[name][1](progress); }
@@ -2233,7 +2466,7 @@ window.SpellbistroPlatformAdapter = {
     }
     function exportCode(state, savedAt = clock()) {
       const {saveMeta, ...payload} = state;
-      const json = JSON.stringify({format: 5, savedAt, state: payload});
+      const json = JSON.stringify({format: 6, savedAt, state: payload});
       const bytes = new TextEncoder().encode(json);
       const body = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
       return 'CK1:' + body + '.' + logic.checksum(body);
@@ -2243,7 +2476,7 @@ window.SpellbistroPlatformAdapter = {
       if (!match || logic.checksum(match[1]) !== match[2]) throw new TypeError('Invalid save code');
       const bytes = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0));
       const payload = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
-      if (payload?.format !== 5 || !Number.isFinite(payload.savedAt) || payload.savedAt < 0) {
+      if (![5, 6].includes(payload?.format) || !Number.isFinite(payload.savedAt) || payload.savedAt < 0) {
         throw new TypeError('Invalid save code');
       }
       logic.inspectSave(payload.state);
@@ -2484,7 +2717,8 @@ window.SpellbistroPlatformAdapter = {
   const itemLevel = item => item.fusion ? FUSION_RECIPES[item.fusion].level : item.level;
   const saleValue = item => logic.SELL[itemLevel(item)] * (item.fusion ? 2 : 1);
   const level = item => t('level', {level: itemLevel(item)});
-  const recipeCodes = id => FUSION_RECIPES[id].chains.map(chain => chain + FUSION_RECIPES[id].level).join('＋');
+  const recipeCodes = id => logic.fusionInputs[id].map(item => item.fusion ?? item.chain + item.level).join('＋');
+  const dishIcon = art.dish;
   const seconds = ms => t('seconds', {seconds: Math.max(0, Math.ceil(ms / 1000))});
   const remaining = expires => seconds(expires - (state.pausedAt ?? now()));
   const text = (id, value) => { if ($(id).textContent !== String(value)) $(id).textContent = value; };
@@ -2646,7 +2880,7 @@ window.SpellbistroPlatformAdapter = {
     const distance = Math.abs(index % logic.COLS - cell % logic.COLS) +
       Math.abs(Math.floor(index / logic.COLS) - Math.floor(cell / logic.COLS));
     const [low, high] = ARC_DESKTOP;
-    entry.animations = [arc(start, end, art.dish(item), distance > 3 ? SPAWN_FLY_FAR : SPAWN_FLY,
+    entry.animations = [arc(start, end, dishIcon(item), distance > 3 ? SPAWN_FLY_FAR : SPAWN_FLY,
       narrow.matches ? ARC_MOBILE : low + Math.random() * (high - low), () => {
         if (!reveal(cell, entry)) return;
         itemMotion(cell, item, scaleFrames(1, '1.15,.85', .95, 1), LAND, backOut);
@@ -2664,7 +2898,7 @@ window.SpellbistroPlatformAdapter = {
     const end = center(cells[index]), entry = conceal(index, item);
     const frames = [{transform: transform(start, DRAG_SCALE)}, {transform: transform(end)}];
     if (bounce) frames.splice(1, 0, {transform: transform(end, .93), offset: .8});
-    entry.animations = [effect(sprite(start, art.dish(item)), frames, duration,
+    entry.animations = [effect(sprite(start, dishIcon(item)), frames, duration,
       () => reveal(index, entry), 'ease-out')];
   }
   function mergeFeel(start, end, source, target, outcome) {
@@ -2673,7 +2907,7 @@ window.SpellbistroPlatformAdapter = {
     if (reduced.matches) { itemMotion(cell, item); return; }
     const entry = conceal(cell, item);
     entry.animations = [[start, source], [end, target]].map(([point, dish]) =>
-      effect(sprite(point, art.dish(dish)), [{transform: transform(point)},
+      effect(sprite(point, dishIcon(dish)), [{transform: transform(point)},
         {transform: transform(end, .7)}], MERGE_IN, () => {
           if (!reveal(cell, entry)) return;
           itemMotion(cell, item, scaleFrames(0, 1.25, 1), MERGE_POP, backOut);
@@ -2696,7 +2930,7 @@ window.SpellbistroPlatformAdapter = {
     const roll = {coins, start: Infinity};
     coinRolls.add(roll);
     updateCoins();
-    arc(start, end, art.dish(item), 360, 45, () => {
+    arc(start, end, dishIcon(item), 360, 45, () => {
       if (!coinRolls.has(roll)) return;
       effect(sprite(end, '✓', 'spark'), [{opacity: 1}, {opacity: 0}], 400);
       arc(end, center(counter), '+' + fmt(coins), 400, 22, () => {
@@ -2721,10 +2955,10 @@ window.SpellbistroPlatformAdapter = {
   function infusionFeel(index, source, item) {
     if (reduced.matches) { itemMotion(index, item); return; }
     const start = center(cells[index]), altar = center(cells[2]), entry = conceal(index, item);
-    entry.animations = [arc(start, altar, art.dish(source), 300, 35, () => {
+    entry.animations = [arc(start, altar, dishIcon(source), 300, 35, () => {
       ring(altar, 'var(--gold)', 400);
-      entry.animations = [effect(sprite(altar, art.dish(item)), [{opacity: .65}, {opacity: 1}], 400, () => {
-        entry.animations = [arc(altar, center(cells[index]), art.dish(item), 300, 35, () => {
+      entry.animations = [effect(sprite(altar, dishIcon(item)), [{opacity: .65}, {opacity: 1}], 400, () => {
+        entry.animations = [arc(altar, center(cells[index]), dishIcon(item), 300, 35, () => {
           if (reveal(index, entry)) itemMotion(index, item, scaleFrames(.85, 1.15, 1), 140, backOut);
         })];
       })];
@@ -2774,7 +3008,7 @@ window.SpellbistroPlatformAdapter = {
       const stamp = JSON.stringify([item, id === 'altar' && state.charge, locked, hot]);
       const pressed = String(selected === index || (id === 'altar' && state.charge === 100));
       const className = ['cell', id && 'facility', id === 'altar' && 'altar', locked && 'locked',
-        !item && !id && 'empty', item?.sealed && 'sealed', selected === index && 'selected',
+        !item && !id && 'empty', item?.sealed && 'sealed', item?.flavor && 'flavor-' + item.flavor, selected === index && 'selected',
         masked.has(index) && 'concealed', partners.includes(index) && 'fusion-ready',
         tutorialPair.includes(index) && 'fusion-guide', pointer?.target === index && 'merge-target',
         pointer?.dragging && pointer.from === index && 'held', index === guided && 'ftue-pulse', hintPair?.includes(index) && 'hint-pulse'].filter(Boolean).join(' ');
@@ -2786,7 +3020,7 @@ window.SpellbistroPlatformAdapter = {
         item ? (item.sealed ? t('sealedName', {dish: dish(item)}) : dish(item)) + ' · ' + badge : t('empty', {number: index + 1});
       if (cell.dataset.stamp !== stamp) {
         cell.dataset.stamp = stamp;
-        const icon = id === 'altar' ? art.altar(state.charge) : id ? art.generator(id, locked, hot) : item ? art.dish(item) : '';
+        const icon = id === 'altar' ? art.altar(state.charge) : id ? art.generator(id, locked, hot) : item ? dishIcon(item) : '';
         cell.innerHTML = icon + (badge ? '<span class="badge"></span>' : '');
       }
       const badgeNode = cell.querySelector('.badge');
@@ -2812,7 +3046,7 @@ window.SpellbistroPlatformAdapter = {
         next.dataset.stamp = stamp;
         const craving = order.kind === 'craving';
         next.innerHTML = `
-          <div class="order-icon">${art.dish(order)}</div>
+          <div class="order-icon">${dishIcon(order)}</div>
           <div class="order-meta">
             <div class="order-type">${esc(t(order.kind))} · ◉${fmt(order.reward)}${craving ? '<br><span class="craving-timer"></span>' : ''}</div>
             <strong class="order-name">${esc(dish(order))} <small>${esc(level(order))}</small></strong>
@@ -2840,7 +3074,7 @@ window.SpellbistroPlatformAdapter = {
       const facility = logic.FACILITIES[index];
       const icon = facility === 'altar' ? art.altar(state.charge) :
         facility ? (logic.isUnlocked(state, facility) ? art.generator(facility) : '') :
-        item ? art.dish(item) : '';
+        item ? dishIcon(item) : '';
       return `<g transform="translate(${261 + index % 6 * 64} ${93 + Math.floor(index / 6) * 64})">
         <rect width="58" height="58" rx="10" fill="${color(item?.sealed ? 'seal-bottom' : 'cell-bottom')}"
           stroke="${color(item?.sealed ? 'seal-edge' : 'cell-edge')}"/>
@@ -2958,10 +3192,9 @@ window.SpellbistroPlatformAdapter = {
         accessoryIcons[id] + ' ' + esc(t('accessory.' + id))).join(' · ') : esc(t('noAccessories'))}</p>`;
   }
   function recipeIcons(id, known) {
-    const {chains, level} = FUSION_RECIPES[id];
-    return `<div class="fusion-icons">${known ? chains.map(chain =>
-      `<span title="${esc(dish({chain, level}))}">${art.dishSvg(chain, level)}</span>`).join('＋') + ' → ' : ''}
-      ${art.dish({fusion: id}, {silhouette: !known})}</div>`;
+    return `<div class="fusion-icons">${known ? logic.fusionInputs[id].map(item =>
+      `<span title="${esc(dish(item))}">${dishIcon(item)}</span>`).join('＋') + ' → ' : ''}
+      ${dishIcon({fusion: id}, {silhouette: !known})}</div>`;
   }
   function fusionPanel() {
     const unlocked = logic.unlockedFusions(state);
@@ -3084,7 +3317,9 @@ window.SpellbistroPlatformAdapter = {
     let heading, content, choices = '', actions;
     const cancel = button(t('cancel'), 'cancel');
     if (isAlmanac) {
-      heading = t('almanacTitle', {count: logic.discoveredCount(state)});
+      heading = modal.tab === 'fusion'
+        ? t('fusionDiscovered', {count: logic.unlockedFusions(state).length, total: Object.keys(FUSION_RECIPES).length})
+        : t('almanacTitle', {count: logic.discoveredCount(state)});
       choices = modal.tab === 'fusion' ? fusionPanel() : logic.CHAINS.map(chain => `<section class="recipe-row"><h3>${esc(t('chain.' + chain))}</h3>${
         Array.from({length: 6}, (_, index) => {
           const level = index + 1;
@@ -3138,9 +3373,13 @@ window.SpellbistroPlatformAdapter = {
           (step === 'paste' ? button(t('savePreview'), 'save-preview', 'primary') : button(t('savePaste'), 'save-paste')) +
           button(t('close'), 'cancel');
       }
-    } else if (modal.type === 'gardenIntro' || modal.type === 'fusionIntro') {
+    } else if (['gardenIntro', 'fusionIntro', 'advancedFusionHint'].includes(modal.type)) {
       heading = t(modal.type);
-      actions = (modal.type === 'fusionIntro' ? button(t('fusionSkip'), 'fusion-skip') : '') +
+      if (modal.type === 'advancedFusionHint') {
+        content = dish({fusion: 'N7'}) + ' · ' + recipeCodes('N7');
+        choices = recipeIcons('N7', true);
+      }
+      actions = (modal.type !== 'gardenIntro' ? button(t('fusionSkip'), 'fusion-skip') : '') +
         button(t('continue'), 'story-notice', 'primary');
     } else if (modal.type === 'newRecipe') {
       heading = t('fusionNew');
@@ -3289,9 +3528,11 @@ window.SpellbistroPlatformAdapter = {
     } else if (tutorialActive() && !story.fusionTutorial) {
       if (state.board.some(item => item?.fusion === 'F1')) story.fusionTutorial = 'done';
       else modal = {type: 'fusionIntro'};
+    } else if (story.bigStage === 7 && story.smallStage === 7 && story.advancedFusionHint !== 'done') {
+      modal = {type: 'advancedFusionHint'};
     } else {
       const announced = Array.isArray(story.recipeNotices) ? story.recipeNotices : [];
-      const recipe = Object.entries(FUSION_RECIPES).find(([id, entry]) => id !== 'F1' && !announced.includes(id) &&
+      const recipe = Object.entries(FUSION_RECIPES).find(([id, entry]) => id !== 'F1' && id !== 'N7' && !announced.includes(id) &&
         entry.bigStage === story.bigStage && entry.smallStage === story.smallStage);
       if (recipe) modal = {type: 'newRecipe', recipe: recipe[0]};
     }
@@ -3300,6 +3541,7 @@ window.SpellbistroPlatformAdapter = {
     const {type, recipe} = modal;
     if (type === 'gardenIntro') delete state.story.introPending;
     else if (type === 'fusionIntro') state.story.fusionTutorial = skip ? 'done' : 'guided';
+    else if (type === 'advancedFusionHint') state.story.advancedFusionHint = 'done';
     else if (type === 'newRecipe' && recipe !== 'F1') {
       const notices = state.story.recipeNotices;
       state.story.recipeNotices = [...(Array.isArray(notices) ? notices : []), recipe];
@@ -3466,24 +3708,22 @@ window.SpellbistroPlatformAdapter = {
       html = `<div class="menu-note">${esc(story.complete && !escapeRun && !story.escape ? t('escape.' + logic.STORY_ROOMS.length) : t('escape.' + (escapeRun || story.escape).bigStage))}</div>`;
     } else {
       const {dishes, side} = logic.storyReadiness(state);
-      const sideFlavor = logic.FLAVORS[state.nextFlavor];
       data = JSON.stringify([lang, dishes.map(d => [d.fusion, d.chain, d.level, d.magic, d.flavor, d.done, d.ready, d.infusable]),
-        side && [side.fusion, side.chain, side.level, sideFlavor, side.ready]]);
+        side && [side.fusion, side.chain, side.level, side.flavor, side.ready]]);
       const slot = (entry, key, extra = '') => {
-        const item = entry.fusion ? {fusion: entry.fusion} : {chain: entry.chain, level: entry.level, flavor: entry.flavor};
-        const name = dish(item);
+        const name = dish(entry);
         const label = key === 'side' ? t('sideDish') + ' · ' + name : name;
         const status = entry.done ? t('served') : entry.ready ? t('ready') : entry.infusable ? t('infusable') : t('waiting');
         return `<button type="button" class="menu-dish ${entry.done ? 'done' : ''} ${entry.ready ? 'ready' : ''} ${extra}" data-menu="${key}"
-          aria-label="${esc(label + ' · ' + level(item) + ' · ' + status)}" title="${esc(label)}">
-          ${art.dish(item)}
-          <span class="lv">${esc(entry.fusion ? recipeCodes(entry.fusion) : level(item))}${key === 'side' ? ' · <span class="side-timer"></span>' : ''}</span>
-          ${entry.magic ? '<span class="mark" aria-hidden="true">✦</span>' : ''}${entry.done ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</button>`;
+          aria-label="${esc(label + ' · ' + level(entry) + ' · ' + status)}" title="${esc(label)}">
+          ${dishIcon(entry)}
+          <span class="lv">${esc(entry.fusion ? recipeCodes(entry.fusion) : level(entry))}${key === 'side' ? '<span class="side-timer"></span>' : ''}</span>
+          ${entry.flavor ? `<span class="mark" aria-hidden="true">${art.flavor(entry.flavor)}${esc(t(entry.flavor))}</span>` : ''}${entry.done ? '<span class="tick" aria-hidden="true">✓</span>' : ''}</button>`;
       };
       // Artwork gets fresh gradient IDs on every call, so compare the data, not the markup.
       if (data !== menuStamp) {
         html = dishes.map((entry, index) => slot(entry, index)).join('');
-        if (side) html += slot({...side, flavor: sideFlavor}, 'side', 'side');
+        if (side) html += slot(side, 'side', 'side');
       }
     }
     if (html !== undefined && (data ?? html) !== menuStamp) {
@@ -3522,7 +3762,7 @@ window.SpellbistroPlatformAdapter = {
     result(outcome, 'deliver');
     if (!outcome.ok) return false;
     if (!reduced.matches) {
-      arc(start, end, art.dish(item), 360, 45, () => effect(sprite(end, '✓', 'spark'), [{opacity: 1}, {opacity: 0}], 400), 'dish');
+      arc(start, end, dishIcon(item), 360, 45, () => effect(sprite(end, '✓', 'spark'), [{opacity: 1}, {opacity: 0}], 400), 'dish');
     }
     if (outcome.kind === 'side') toast('sideServed', {energy: outcome.energy});
     if (outcome.bigCleared) runEscape(outcome.escape);
@@ -3635,7 +3875,7 @@ window.SpellbistroPlatformAdapter = {
     }
     const stamp = JSON.stringify(isDish ? item : null);
     if (stamp !== inspectorIconStamp) {
-      const icon = isDish ? art.dish(item) : '';
+      const icon = isDish ? dishIcon(item) : '';
       $('inspector-icon').hidden = !icon;
       $('inspector-icon').innerHTML = icon;
       inspectorIconStamp = stamp;
@@ -3741,10 +3981,12 @@ window.SpellbistroPlatformAdapter = {
       const preview = logic.previewInfusion(state, from);
       if (preview.ok) {
         selected = from;
-        const pending = storyOn() && !state.story.complete && !state.story.escape
-          ? logic.storyMenu(state).filter(dish => dish.magic && !dish.done) : [];
+        const active = storyOn() && !state.story.complete && !state.story.escape;
+        const pending = active ? logic.storyMenu(state).filter(dish => dish.magic && !dish.done) : [];
+        if (active && state.story.side?.magic) pending.push(state.story.side);
         const matching = pending.find(dish => dish.chain === preview.chain && dish.level === preview.level);
-        modal = {type: 'infusion', cell: from, preview, flavor: matching?.flavor ?? pending[0]?.flavor ?? preview.flavor};
+        modal = {type: 'infusion', cell: from, preview,
+          flavor: matching?.flavor ?? pending[0]?.flavor ?? preview.flavor};
       }
       result(preview);
       return preview.ok;
@@ -3771,8 +4013,8 @@ window.SpellbistroPlatformAdapter = {
     } else if (outcome.kind === 'fusion') {
       const end = center(cells[to]);
       if (!reduced.matches) {
-        ring(end, '#ffda77', 480);
-        burst(end, '#ffda77', 10, 520);
+        ring(end, '#E8B860', 480);
+        burst(end, '#E8B860', 10, 520);
         itemMotion(to, outcome.item, scaleFrames(.8, 1.2, 1), 360, backOut);
       }
     } else slide(start, to, source, 120);
@@ -3815,7 +4057,7 @@ window.SpellbistroPlatformAdapter = {
     if (!pointer.dragging) {
       pointer.dragging = true;
       interrupt(pointer.from);
-      ghost.innerHTML = art.dish(item);
+      ghost.innerHTML = dishIcon(item);
       ghost.hidden = false;
       renderBoard();
     }
@@ -4087,7 +4329,7 @@ window.SpellbistroPlatformAdapter = {
     render();
   };
   function dismissModal() {
-    if (['gardenIntro', 'fusionIntro', 'newRecipe'].includes(modal.type)) closeStoryNotice();
+    if (['gardenIntro', 'fusionIntro', 'advancedFusionHint', 'newRecipe'].includes(modal.type)) closeStoryNotice();
     else {
       modal = null;
       if (!escapeRun) openReward();
