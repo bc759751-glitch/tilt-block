@@ -2334,6 +2334,138 @@ window.SpellbistroPlatformAdapter = {
 </script><script>
 'use strict';
 (function (root) {
+  const AD_VIDEO_CHANCE = 0.25;
+  const AD_VIDEOS = ['ad-videos/ad1.mp4', 'ad-videos/ad2.mp4'];
+  const AD_VIDEO_IDS = ['ad1', 'ad2'];
+  const FAKE_AD_MS = 1200;
+  const AD_VIDEO_TIMEOUT_MS = 15000;
+  const AD_VIDEO_STALL_MS = 5000;
+  const FAIL_SRC = 'ad-videos/missing.mp4';
+
+  function readOverride(search, hook) {
+    const candidates = [hook];
+    if (typeof search === 'string') {
+      const query = search.startsWith('?') ? search.slice(1) : search;
+      candidates.push(new URLSearchParams(query).get('ad'));
+    }
+    for (const raw of candidates) {
+      if (raw == null || raw === '') continue;
+      const value = String(raw).trim().toLowerCase();
+      if (value === 'skip' || value === 'ad1' || value === 'ad2' || value === 'fail') return value;
+    }
+    return undefined;
+  }
+
+  function decideRewardedAd({ random = Math.random, chance = AD_VIDEO_CHANCE, videos = AD_VIDEOS, override } = {}) {
+    if (override === 'skip') return { type: 'skip' };
+    if (override === 'ad1') return { type: 'video', id: 'ad1', src: videos[0] };
+    if (override === 'ad2') return { type: 'video', id: 'ad2', src: videos[1] };
+    if (override === 'fail') return { type: 'video', id: 'fail', src: FAIL_SRC };
+    if (random() >= chance) return { type: 'skip' };
+    const index = Math.min(Math.max(videos.length - 1, 0), Math.floor(random() * videos.length));
+    return { type: 'video', id: AD_VIDEO_IDS[index] || 'ad' + (index + 1), src: videos[index] };
+  }
+
+  function currentOverride() {
+    try {
+      return readOverride(root.location && root.location.search, root.SpellbistroAdOverride);
+    } catch {
+      return undefined;
+    }
+  }
+
+  function playAdVideo(src) {
+    const doc = root.document;
+    if (!doc || !doc.body) return Promise.resolve(true);
+    return new Promise(resolve => {
+      let settled = false;
+      let timeoutId, stallId;
+      const overlay = doc.createElement('div');
+      const video = doc.createElement('video');
+      function cleanup() {
+        root.clearTimeout(timeoutId);
+        root.clearTimeout(stallId);
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch {}
+        overlay.remove();
+      }
+      function finish() {
+        if (settled) return;
+        settled = true;
+        root.clearTimeout(timeoutId);
+        root.clearTimeout(stallId);
+        try { video.pause(); } catch {}
+        resolve(true);
+        root.setTimeout(cleanup, 0);
+      }
+      function armStall() {
+        root.clearTimeout(stallId);
+        stallId = root.setTimeout(finish, AD_VIDEO_STALL_MS);
+      }
+      overlay.id = 'ad-video-overlay';
+      overlay.setAttribute('role', 'presentation');
+      overlay.style.cssText = 'position:fixed;inset:0;background:#000;z-index:20;display:grid;place-items:center;';
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.playsInline = true;
+      video.setAttribute('preload', 'auto');
+      video.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#000;';
+      overlay.appendChild(video);
+      doc.body.appendChild(overlay);
+      video.addEventListener('ended', finish);
+      video.addEventListener('error', finish);
+      video.addEventListener('abort', finish);
+      video.addEventListener('waiting', armStall);
+      video.addEventListener('stalled', armStall);
+      video.addEventListener('playing', () => root.clearTimeout(stallId));
+      video.src = src;
+      timeoutId = root.setTimeout(finish, AD_VIDEO_TIMEOUT_MS);
+      try {
+        video.muted = false;
+        const attempt = video.play();
+        if (attempt && typeof attempt.then === 'function') {
+          attempt.catch(() => {
+            if (settled) return;
+            video.muted = true;
+            const retry = video.play();
+            if (retry && typeof retry.then === 'function') retry.catch(finish);
+          });
+        }
+      } catch {
+        finish();
+      }
+    });
+  }
+
+  function showRewarded() {
+    const decision = decideRewardedAd({ override: currentOverride() });
+    if (decision.type !== 'video') {
+      return new Promise(resolve => root.setTimeout(resolve, FAKE_AD_MS, true));
+    }
+    return playAdVideo(decision.src);
+  }
+
+  const api = {
+    AD_VIDEO_CHANCE, AD_VIDEOS, FAKE_AD_MS, AD_VIDEO_TIMEOUT_MS, AD_VIDEO_STALL_MS, FAIL_SRC,
+    readOverride, decideRewardedAd, playAdVideo, showRewarded
+  };
+  function isWebAdapter(adapter) {
+    if (!adapter) return false;
+    if (root.document && root.document.getElementById('portal-sdk')) return false;
+    const keys = Object.keys(adapter);
+    return keys.length === 1 && keys[0] === 'showRewarded';
+  }
+  if (isWebAdapter(root.SpellbistroPlatformAdapter)) root.SpellbistroPlatformAdapter.showRewarded = showRewarded;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.SpellbistroAds = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script><script>
+'use strict';
+(function (root) {
   const SAVE_KEY = 'spellbistro-v1.0-save';
   const BACKUP_KEY = SAVE_KEY + '-backup';
   const LEGACY_KEYS = ['spellbistro-v0.2-save', 'spellbistro-v0.1-save'];
