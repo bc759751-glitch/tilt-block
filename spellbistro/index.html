@@ -429,12 +429,78 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   #game[data-mode="story"] main{grid-column:2;grid-row:2}
   .stage-hud{font-size:15px}
 }
+#stage[data-room="rooftop"]{background:#282841}
+#classic-cookie{padding:0;background:transparent;border:0;width:40px;height:42px;flex:none}
+#classic-cookie svg{width:100%;height:100%}
+#cat-pos[role="button"],#classic-cookie{cursor:pointer}
+.paw-meter{color:#766272}.paw-meter .lit{color:#ffd373}
+.paw-full #cat-anim,#classic-cookie.paw-full{filter:drop-shadow(0 0 4px #ffd171)}
+.cell.paw-target{outline:3px solid #ffda87;outline-offset:-3px;box-shadow:inset 0 0 12px #ffcf6777}
+#paw-cancel{font-size:11px;border-color:var(--gold)}
+#paw-instruction{position:absolute;bottom:3px;right:4px;max-width:56%;margin:0;padding:3px 6px;border-radius:6px;background:#30223ae6;color:#ffe3a6;font-size:11px}
+.mouse-icon{position:absolute;inset:4% 9% 0;display:grid;place-items:end center;font-size:calc(var(--cell) * .54);line-height:1.15}
+.mouse-icon b{position:absolute;top:0;right:0;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:conic-gradient(#ffd079 var(--time),#514051 0);color:#fff3db;font-size:10px;line-height:1}
+.mouse-icon b span{display:grid;place-items:center;width:15px;height:15px;background:#3b2942;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+  #stage .paw-full #cat-anim,#classic-cookie.paw-full svg{animation:cat-hop .7s ease-out}
+  .mouse-urgent .mouse-icon{animation:mouse-flash .5s ease-in-out infinite alternate}
+}
+@keyframes mouse-flash{to{opacity:.45}}
+/* v1.8 §4.4: toasts stack downward below the top bar; top is set in JS. */
+#toast-stack{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;align-items:center;gap:4px;width:max-content;max-width:calc(100vw - 16px);pointer-events:none}
+#toast-stack #toast,#toast-stack #daily-toast{position:static;transform:none;max-width:100%}
+#readonly-banner{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:12;background:var(--toast-bg);color:var(--gold);border:1px solid var(--toast-edge);border-radius:10px;padding:8px 12px;font-size:13px;text-align:center;width:max-content;max-width:calc(100vw - 16px);pointer-events:none}
+#game.save-loading{cursor:progress}
+#toast-stack [hidden]{display:none}
+/* v1.8 §4.3 mouse alert: ring 45% of the cell, two 0.4 s shakes and a 1 s border flash (flash only with reduced motion). */
+.mouse-icon b{width:calc(var(--cell) * .45);height:calc(var(--cell) * .45);font-size:calc(var(--cell) * .2)}
+.mouse-icon b span{width:calc(var(--cell) * .36);height:calc(var(--cell) * .36)}
+.cell.mouse-flash{animation:mouse-border 1s steps(1,end)}
+@keyframes mouse-border{0%,50%{box-shadow:inset 0 0 0 3px #ff6f61}25%,75%,100%{box-shadow:inset 0 0 0 3px #ffe08a}}
+@media(prefers-reduced-motion:no-preference){.cell.mouse-shake .mouse-icon{animation:mouse-shake .4s ease-in-out 2}}
+@keyframes mouse-shake{0%,100%{translate:0}20%{translate:-12% 0;rotate:-8deg}40%{translate:12% 0;rotate:8deg}60%{translate:-8% 0;rotate:-5deg}80%{translate:6% 0;rotate:4deg}}
+/* v1.8 §4.1 sun cell: a gold glow drawn above the cell texture and dish. */
+/* v1.9: the sun is a warm beam slanting in from the window plus a warm glow at the bottom of the cell (no frame). */
+.cell.sun-cell::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:radial-gradient(ellipse 72% 34% at 50% 100%,#ffd77ad9,#ffc24a66 55%,transparent 82%),linear-gradient(118deg,transparent 14%,#fff3c070 28%,#ffe08a4d 50%,transparent 66%)}
+.cell.box-cell{cursor:default}
+.box-peek{position:absolute;pointer-events:none;z-index:6;display:grid;place-items:center}
+.box-peek{align-items:start}
+.box-peek svg{width:86%;height:100%}
+@media(prefers-reduced-motion:no-preference){.box-peek svg{animation:box-peek 1s ease-out both}}
+@media(prefers-reduced-motion:reduce){.box-peek{animation:box-fade .8s ease-out both}}
+@keyframes box-peek{0%{translate:0 35%;opacity:0}30%{translate:0 -8%;opacity:1}75%{translate:0 -8%;opacity:1}100%{translate:0 -8%;opacity:0}}
+@keyframes box-fade{0%{opacity:0}35%{opacity:1}100%{opacity:0}}
+#escape-card,.menu-note{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+#stage[data-room="boxcastle"] #escape-card{top:27%}
+#stage[data-room="fridge"]{background:#0d1a2e}
+#stage[data-room="fridge"] #escape-card{top:31%}
+/* v2.0 double-layer frost: light-blue corner crystals above dish but below level badge (z-index 7); never blocks selection/enchant/seal */
+.cell.ice-cell{box-shadow:inset 0 0 0 2px rgba(155,224,255,.72)}
+.cell.ice-1{box-shadow:inset 0 0 0 1.5px rgba(155,224,255,.45)}
+.ice-overlay{position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit}
+.ice-overlay svg{width:100%;height:100%;display:block}
+.ice-pip{position:absolute;top:2px;left:3px;font-size:10px;line-height:1;font-weight:700;padding:1px 3px;border-radius:6px;background:rgba(15,48,82,.82);color:#d9f4ff;border:1px solid rgba(155,224,255,.75);z-index:6;pointer-events:none}
+.stage-free{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;background:rgba(130,210,255,.22);border:1px solid rgba(165,230,255,.8);color:#e8f8ff;font-size:12px;font-weight:700;white-space:nowrap}
+.ice-thaw-fx{position:absolute;pointer-events:none;z-index:6;border-radius:10px;background:radial-gradient(circle,rgba(205,243,255,.9),rgba(130,210,255,.35) 55%,transparent 75%)}
+@media(prefers-reduced-motion:no-preference){.ice-thaw-fx{animation:ice-thaw .55s ease-out both}}
+@media(prefers-reduced-motion:reduce){.ice-thaw-fx{animation:box-fade .55s ease-out both}}
+@keyframes ice-thaw{0%{scale:.75;opacity:1}100%{scale:1.25;opacity:0}}
+.cell .badge{z-index:7}
+#board.story-ended{opacity:.35}
+@media(prefers-reduced-motion:no-preference){.cell.sun-cell::after{animation:sun-glow 2.4s ease-in-out infinite alternate}}
+@keyframes sun-glow{to{opacity:.6}}
+#stage[data-room="windowsill"]{background:#6b4f3a}
+#stage [data-pose="sleep"] .cat-eyes{opacity:0}
+#stage [data-pose="sleep"] .cat-eyes-happy{opacity:1}
+#stage [data-pose="sleep"] .cat-mouth{opacity:.6}
+@media(prefers-reduced-motion:no-preference){#stage [data-pose="sleep"] #cat-anim{animation:cat-breathe 3.2s ease-in-out infinite}}
+@keyframes cat-breathe{50%{scale:1.03 .97}}
 </style>
 </head>
 <body>
 <div id="game">
   <header>
-    <div class="brand"><span class="brand-mark" id="crest" aria-hidden="true"></span><h1 id="title"></h1></div>
+    <div class="brand"><span class="brand-mark" id="crest" aria-hidden="true"></span><button id="classic-cookie" hidden></button><h1 id="title"></h1></div>
     <div class="meters">
       <div class="meter" id="coins"><span aria-hidden="true">◉</span><span id="coin-label"></span><strong id="coin-value"></strong></div>
       <div class="meter" id="energy"><span aria-hidden="true">ϟ</span><span id="energy-label"></span><strong id="energy-value"><span class="energy-current"></span>/<span class="energy-cap"></span></strong></div><button id="energy-ad" type="button" hidden></button>
@@ -443,7 +509,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   </header>
   <section id="stage" hidden>
     <div id="stage-scene" aria-hidden="true"></div>
-    <div class="stage-hud"><strong id="stage-label"></strong><button id="daily-story" data-daily-button type="button"></button><span class="stage-energy" id="stage-energy"><span aria-hidden="true">ϟ</span><strong id="stage-energy-value"><span class="energy-current"></span>/<span class="energy-cap"></span></strong><button id="stage-energy-ad" type="button" hidden></button></span></div>
+    <div class="stage-hud"><strong id="stage-label"></strong><button id="daily-story" data-daily-button type="button"></button><span class="stage-energy" id="stage-energy"><span aria-hidden="true">ϟ</span><strong id="stage-energy-value"><span class="energy-current"></span>/<span class="energy-cap"></span></strong><button id="stage-energy-ad" type="button" hidden></button></span><span class="stage-free" id="stage-free-spawn" hidden></span></div>
+    <span id="paw-instruction" hidden></span>
     <div id="escape-card" role="status" hidden></div>
     <div id="fusion-coach" data-fusion-coach hidden><span id="fusion-instruction"></span><button id="fusion-skip" type="button"></button></div>
   </section>
@@ -464,6 +531,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       <button id="renovate-btn" type="button"></button>
     </div></section>
     <div id="actions">
+      <button id="paw-cancel" type="button" hidden></button>
       <button id="bubble" type="button" hidden></button>
       <div id="inspector">
         <span id="inspector-icon" aria-hidden="true" hidden></span><strong id="inspector-label"></strong>
@@ -477,8 +545,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
 </div>
 <div id="fly-layer" aria-hidden="true"></div>
 <div id="ghost" aria-hidden="true" hidden></div>
-<div id="toast" role="status" hidden></div>
-<div id="daily-toast" role="status" hidden></div>
+<div id="toast-stack"><div id="toast" role="status" hidden></div><div id="daily-toast" role="status" hidden></div></div>
+<div id="readonly-banner" role="status" hidden></div>
 <div id="browser-hint" role="status" hidden><span id="browser-hint-text"></span><button id="browser-hint-close" type="button"></button></div>
 <div id="fusion-arrow" aria-hidden="true" hidden>☝</div>
 <div id="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></section></div>
@@ -539,15 +607,37 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     ['F5+ C4 D4 A4', 'F5+ E4 A5 B4', 'C5 D4 A5 B4', 'N6+ C5 A4 E4*', 'F5+ D5* A5 B4',
       'C5 D5 A4 B3', 'D5 C1 N7+', 'F5+ C5* A3 B3', 'C5 D4 A4 E3', 'C5 D5* A3 B3'],
     ['F6+ B5 C4 E4', 'B5 A5 C5 E4', 'A4 E5 C5 D5', 'B5 D5 E5 C4* B3*', 'N8+ D2',
-      'B4 E3 D4 A4 F6+', 'C5 A5 E4 D4', 'F4+ D5* C5', 'A5 C5 E4 D2', 'F6+ B5 C3 E3*']
+      'B4 E3 D4 A4 F6+', 'C5 A5 E4 D4', 'F4+ D5* C5', 'A5 C5 E4 D2', 'F6+ B5 C3 E3*'],
+    ['A6 B5 C5 E5 B3', 'B5 C6 D5 E5', 'N2+ A5 B5',
+      'E3*frost A5 D5 E5',
+      'F4+ A5 C5 D4',
+      'E5*nectar B5 D5 A3',
+      'N6+ B5 D5 C3 D1',
+      'D5*ember C5 A5',
+      'N7+ D4 A3',
+      'F6+ N8+ A1'],
+    // v1.8 big stage 10「午後陽光窗台」(GDD v1.8 §5): 3–5 dishes, from 10-3 at least one fusion or enchanted dish.
+    // v1.9: retuned after the sun change (+2 charge, 45–60 s) so 50% stays in 85–115 and 0% is 10–20% slower.
+    ['D4 E2 E6 D3 E4', 'A6 B5 E5 E4 D3', 'F1+ A6 C5 D4 B4', 'D4*ember E5 B5 D5 A4',
+      'F4+ A6 B4 B5 C4', 'N3+ B5 E5 C4 A2', 'D5*frost D5 C5 C1 E4', 'N5+ A5 E5 A4 B1',
+      'B4*nectar C5 E5 A5 B1', 'N1+ N8+ B5 D1 A2'],
+    // v1.9 big stage 11「紙箱城堡」(GDD v1.9 §5): 3–5 dishes, existing fusions only, enchanted at 11-4/11-7/11-9.
+    // v1.9 r1 (box count 2): closest version found, see notes/v1.9/balance-v1.9.md.
+    ['N3+ D3 B4 B3 F2+', 'A6 B5 C5 D5 F4+', 'F4+ E6 E5 E5 F5+', 'C5*nectar A3 D5 A5 D4',
+      'C6 D4 E5 C2', 'N5+ D5 C5 D3 B5', 'D5*frost D3 D5 C5 B2', 'N3+ D5 B5 D1 C1',
+      'C5*ember F2+ A5', 'N3+ E5 E4 A1 A2'],
+    // v2.0 big stage 12「深夜冰箱」(GDD v2.0 §5): 3–5 dishes, existing fusions only, enchanted at 12-4/12-7/12-9.
+    ['D5 B5 D5 E4', 'A6 A5 B5 B4', 'F2+ A5 B5 D5 C5', 'D5*frost B4 A5 E3',
+      'C5 D5 E5 B5', 'N5+ D5 C5 B5 D1', 'C5*nectar N4+ E5 A5 D4', 'F5+ D5 C5',
+      'D5*ember E5 E5 B5 B1', 'N8+ C5 B4 A2']
   ];
   function parseMenus(rows) {
     let enchantedDishCount = 0;
     return rows.map(stage => stage.map(menu => menu.split(' ').map(code => {
       if (code.endsWith('+')) return {fusion: code.slice(0, -1)};
-      const magic = code.endsWith('*');
+      const magic = code.includes('*');
       return {chain: code[0], level: Number(code[1]), magic,
-        ...(magic ? {flavor: FLAVORS[enchantedDishCount++ % FLAVORS.length]} : {})};
+        ...(magic ? {flavor: code.split('*')[1] || FLAVORS[enchantedDishCount++ % FLAVORS.length]} : {})};
     })));
   }
   const STORY_MENUS = parseMenus(STORY_DATA);
@@ -564,10 +654,10 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     ['F6+ B5 C4 E4', 'B5 A5 C5 E4', 'A4 E5 C5 D5', 'B5 D5 E5 C4*', 'F6+ B3* C4 E4',
       'B5 E5 D3 A4', 'C5 A5 E4 D4', 'F4+ D5* C5', 'A5 C5 E4 D2', 'F6+ B5 C3 E3*']
   ]);
-  const STORY_ROOMS = ['kitchen', 'pantry', 'cellar', 'garden', 'market', 'harbor', 'tower', 'castle'];
+  const STORY_ROOMS = ['kitchen', 'pantry', 'cellar', 'garden', 'market', 'harbor', 'tower', 'castle', 'rooftop', 'windowsill', 'boxcastle', 'fridge'];
   // v1.2.1: stage 3 small-clear energy 12→25; stage 2 big-clear energy 40→60. Stage 1 unchanged.
   // v1.4: spawn no longer uses STORY.bias.
-  const STORY = {small: 10, smallEnergy: [0, 12, 12, 25, 25, 25, 27, 28, 35], bigEnergy: [0, 40, 60, 40, 60, 60, 62, 60, 60],
+  const STORY = {small: 10, smallEnergy: [0, 12, 12, 25, 25, 25, 27, 28, 35, 35, 35, 33, 33], bigEnergy: [0, 40, 60, 40, 60, 60, 62, 60, 60, 80, 80, 80, 80],
     sideEnergy: 5, sideMs: 90000, bias: .6, sideFrom: 6};
   const smallReward = story => STORY.smallEnergy[story.bigStage];
   const bigReward = story => STORY.bigEnergy[story.bigStage];
@@ -708,6 +798,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       pendingOffline: 0, orders: {}, baselineIndex: 0, pendingShowcase: [],
       deliveries: 0, rushCount: 0, originalMagic: null, lastFlavor: null, flavorStreak: 0,
       daily: {date: null, tasks: [], chestClaimed: false}, streak: {date: null, day: 0},
+      paw: {unlocked: false, charge: 0}, mouseSeen: false, sunSeen: false, boxSeen: false, boxes: null, iceSeen: false, ice: null,
       accessories: [], fusionSeen: [], codex: {fusion: []}, saveMeta: null,
       discovered: [], ftue: 0, bubble: null, adEnergyUntil: 0, pausedAt: null
     };
@@ -767,10 +858,135 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     state.pausedAt = null;
     tick(state, now);
   }
+  function unlockPaw(state) {
+    if (state.story?.bigStage === 9 && !state.paw.unlocked) state.paw = {unlocked: true, charge: 7};
+  }
+  // v1.7-r2: a delivery charges 2 prints, a caught mouse 1 (cap 8).
+  function chargePaw(state, amount = 1) {
+    if (state.paw.unlocked) state.paw.charge = Math.min(8, state.paw.charge + amount);
+  }
+  function plainDish(state, cell, maxLevel) {
+    const item = isWorkspace(cell) && state.board[cell];
+    return !!item && validDish(item) && item.level <= maxLevel && !item.sealed && !item.flavor && !item.fusion;
+  }
+  const pawTarget = (state, cell) => plainDish(state, cell, 4);
+  function pawUse(state, cell) {
+    if (!state.paw.unlocked) return fail('pawLocked');
+    if (state.paw.charge !== 8) return fail('pawCharging');
+    if (!pawTarget(state, cell)) return fail('pawPick');
+    const item = state.board[cell];
+    item.level++;
+    discover(state, item.chain, item.level);
+    state.paw.charge = 0;
+    return {ok: true, cell, item};
+  }
+
+  // Transient clock and independent random stream, intentionally absent from saves and codes.
+  const mouseClocks = new WeakMap();
+  // v1.8-r2: the anti-frustration streak survives a trip to classic mode within the same session (still never saved).
+  const keptThefts = new WeakMap();
+  const mouseEnabled = state => isStory(state) && state.story.bigStage === 9 && state.story.smallStage >= 2 &&
+    !state.story.escape && !state.story.complete;
+  const mouseStatus = state => mouseClocks.get(state)?.mouse ?? null;
+  function neighbors(cell) {
+    return [cell - COLS, cell + COLS, ...(cell % COLS ? [cell - 1] : []),
+      ...(cell % COLS < COLS - 1 ? [cell + 1] : [])].filter(isWorkspace);
+  }
+  // v1.7-r2: interval 75±15 s (60–90 s).
+  const mouseInterval = (clock, rng) => 60000 + random(clock, rng) * 30000;
+  function mouseTick(state, dtMs, rng, excludeCells = []) {
+    if (!mouseEnabled(state) || state.pausedAt !== null || !Number.isFinite(dtMs) || dtMs <= 0) return;
+    let clock = mouseClocks.get(state);
+    if (!clock) {
+      clock = {seed: (state.seed ^ 0x92a71bcd) >>> 0, mouse: null, thefts: keptThefts.get(state) ?? 0};
+      keptThefts.delete(state);
+      clock.wait = mouseInterval(clock, rng);
+      mouseClocks.set(state, clock);
+    }
+    if (clock.mouse) {
+      clock.mouse.remaining -= dtMs;
+      if (clock.mouse.remaining > 0) return;
+      // v1.8 §4.2: after two thefts in a row the mice stop stealing until one is caught (not saved).
+      const targets = (clock.thefts ?? 0) >= 2 ? [] :
+        neighbors(clock.mouse.cell).filter(cell => plainDish(state, cell, 1) && !excludeCells.includes(cell));
+      if (targets.length) {
+        state.board[pick(clock, targets, rng)] = null;
+        clock.thefts = (clock.thefts ?? 0) + 1;
+      }
+      clock.mouse = null;
+      clock.wait = mouseInterval(clock, rng);
+      return 'left';
+    }
+    clock.wait = Math.max(0, clock.wait - dtMs);
+    if (clock.wait) return;
+    const sites = state.board.flatMap((item, cell) => !item && isWorkspace(cell) &&
+      neighbors(cell).some(n => plainDish(state, n, 1)) ? [cell] : []);
+    if (!sites.length) return;
+    clock.mouse = {cell: pick(clock, sites, rng), remaining: 10000};
+    return 'appeared';
+  }
+  function mouseCatch(state, rng) {
+    const clock = mouseClocks.get(state);
+    if (!mouseEnabled(state) || !clock?.mouse || state.pausedAt !== null) return fail('noMouse');
+    clock.mouse = null;
+    clock.thefts = 0;
+    clock.wait = mouseInterval(clock, rng);
+    chargePaw(state);
+    return {ok: true};
+  }
+  const mouseThefts = state => mouseClocks.get(state)?.thefts ?? keptThefts.get(state) ?? 0;
+  // v1.8 §4.1 sun cell (big stage 10 only): one workspace cell, moves every 60±10 s of active play. Transient like the mouse.
+  const sunClocks = new WeakMap();
+  const sunEnabled = state => isStory(state) && state.story.bigStage === 10 && !state.story.escape && !state.story.complete;
+  // v1.9: tunable sun charge (+2, GDD range +2..+3) and move interval (GDD range 45-60 s).
+  const SUN = {charge: 2, minMs: 45000, spanMs: 15000};
+  const sunInterval = (clock, rng) => SUN.minMs + random(clock, rng) * SUN.spanMs;
+  function sunStatus(state) {
+    const clock = sunEnabled(state) && sunClocks.get(state);
+    return clock ? {cell: clock.cell, remaining: clock.wait} : null;
+  }
+  function sunPlace(clock, rng, avoid) {
+    const cells = Array.from({length: WORKSPACE}, (_, i) => i + COLS).filter(cell => cell !== avoid);
+    clock.cell = pick(clock, cells, rng);
+    clock.wait = sunInterval(clock, rng);
+  }
+  /** Starts the sun on first call (returns 'appeared'); afterwards advances dtMs of active play and returns 'moved' on a move. */
+  function sunTick(state, dtMs, rng) {
+    if (!sunEnabled(state) || state.pausedAt !== null) return;
+    let clock = sunClocks.get(state);
+    if (!clock) {
+      clock = {seed: (state.seed ^ 0x5a17e11) >>> 0};
+      sunPlace(clock, rng, -1);
+      sunClocks.set(state, clock);
+      return 'appeared';
+    }
+    if (!Number.isFinite(dtMs) || dtMs <= 0) return;
+    clock.wait = Math.max(0, clock.wait - dtMs);
+    if (clock.wait) return;
+    sunPlace(clock, rng, clock.cell);
+    return 'moved';
+  }
+  /** Tutorial/demo helper: put the sun on a given workspace cell and restart its timer. */
+  function sunMoveTo(state, cell, rng) {
+    const clock = sunEnabled(state) && sunClocks.get(state);
+    if (!clock || !isWorkspace(cell)) return fail('noSun');
+    clock.cell = cell;
+    clock.wait = sunInterval(clock, rng);
+    return {ok: true};
+  }
+  function sunBonus(state, result) {
+    if ((result.kind === 'merge' || result.kind === 'fusion') && sunStatus(state)?.cell === result.cell) {
+      const before = state.paw.charge;
+      chargePaw(state, SUN.charge);
+      result.sun = true;
+      result.sunCharge = state.paw.charge - before;
+    }
+    return result;
+  }
   function nearestEmpty(state, origin) {
     let result = -1, best = Infinity;
     for (let cell = COLS; cell < COLS * ROWS; cell++) {
-      if (state.board[cell]) continue;
+      if (state.board[cell] || mouseStatus(state)?.cell === cell) continue;
       const distance = Math.abs(Math.floor(cell / COLS) - Math.floor(origin / COLS)) +
         Math.abs(cell % COLS - origin % COLS);
       if (distance < best) {
@@ -787,21 +1003,23 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (generator.overheatUntil) return fail('overheated');
     const cell = nearestEmpty(state, FACILITIES.indexOf(chain));
     if (cell < 0) return fail('full');
-    if (state.energy < 1) return fail('noEnergy');
+    const useFree = iceStageActive(state) && (state.ice?.freeSpawns ?? 0) > 0;
+    if (!useFree && state.energy < 1) return fail('noEnergy');
     const item = {chain, level: random(state, rng) < .85 ? 1 : 2};
     state.board[cell] = item;
     discover(state, item.chain, item.level);
     if (state.ftue === 0) state.ftue = 1;
-    state.energy--;
+    if (useFree) state.ice.freeSpawns--;
+    else state.energy--;
     if (++generator.count === 12) generator.overheatUntil = now + 30000;
     advanceDaily(state, 'spawn', now);
-    return {ok: true, kind: 'spawn', cell, item};
+    return useFree ? {ok: true, kind: 'spawn', cell, item, freeSpawn: true} : {ok: true, kind: 'spawn', cell, item};
   }
   function move(state, from, to, now, rng) {
-    if (!isWorkspace(from) || !isWorkspace(to) || from === to) return fail('invalidMove');
+    if (!isWorkspace(from) || !isWorkspace(to) || from === to || mouseStatus(state)?.cell === to) return fail('invalidMove');
     tick(state, now);
     const source = state.board[from], target = state.board[to];
-    if (!source || source.sealed) return fail('invalidMove');
+    if (!source || source.sealed || source.box || target?.box) return fail('invalidMove');
     if (canCombine(source, target)) {
       state.ftue = 2;
       const kind = target.sealed ? 'unseal' : 'merge';
@@ -814,7 +1032,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
         state.bubble = {...item, origin: to, expiresAt: now + 45000};
       }
       advanceDaily(state, 'merge', now, item.level >= 5 ? 'highMerge' : null);
-      return {ok: true, kind, cell: to, item};
+      return thawIce(state, openBoxes(state, sunBonus(state, {ok: true, kind, cell: to, item})));
     }
     const fusion = previewFusion(state, from, to);
     if (fusion.ok) {
@@ -823,7 +1041,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       state.board[to] = item;
       syncStoryUnlocks(state);
       advanceDaily(state, 'fusion', now);
-      return {ok: true, kind: 'fusion', cell: to, item};
+      return thawIce(state, openBoxes(state, sunBonus(state, {ok: true, kind: 'fusion', cell: to, item})));
     }
     if (target?.sealed) return fail('invalidMove');
     state.board[from] = target || null;
@@ -832,7 +1050,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   }
   function sell(state, cell, {confirmed = false} = {}) {
     const item = isWorkspace(cell) && state.board[cell];
-    if (!item || item.sealed) return fail('invalidMove');
+    if (!item || item.sealed || item.box) return fail('invalidMove');
     if ((item.level >= 4 || item.flavor) && !confirmed) return {ok: false, needsConfirm: true};
     // Enchantment does not change the sale price.
     const coins = isFusion(item.fusion) ? 2 * SELL[FUSION_RECIPES[item.fusion].level] : SELL[item.level];
@@ -842,7 +1060,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   }
   function previewInfusion(state, cell) {
     const item = isWorkspace(cell) && state.board[cell];
-    if (!item || item.fusion || item.sealed || item.flavor || !isUnlocked(state, item.chain) ||
+    if (!item || item.box || item.fusion || item.sealed || item.flavor || !isUnlocked(state, item.chain) ||
         item.level < 3 || item.level > 5) return fail('notInfusable');
     if (state.charge !== 100) return fail('notCharged');
     return {ok: true, chain: item.chain, level: item.level, flavor: FLAVORS[state.nextFlavor],
@@ -894,6 +1112,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     state.flavorStreak = state.lastFlavor ? 1 : 0;
     state.coins += order.reward + bonus;
     state.deliveries++;
+    chargePaw(state, 2);
     state.rushCount++;
     if (order.kind === 'craving') {
       state.energy = Math.max(state.energy, Math.min(ENERGY_CAP, state.energy + 10));
@@ -1060,13 +1279,29 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       Number.isInteger(story.smallStage) && story.smallStage >= 1 && story.smallStage <= STORY.small &&
       Array.isArray(story.cleared);
   }
+  /**
+   * v1.9.1 audit 04: rebuild one board cell from its legal fields only. A box keeps just {box}; a known fusion keeps just
+   * {fusion}; an ordinary dish keeps chain, level and, when set, sealed / a known flavor. Unknown fusion ids or stray keys
+   * are dropped, so a dish with a valid chain and level survives as an ordinary dish.
+   */
+  function rebuildItem(item) {
+    if (!item || typeof item !== 'object') return null;
+    if (item.box === true) return {box: true};
+    if (isFusion(item.fusion)) return {fusion: item.fusion};
+    if (!validDish(item)) return null;
+    const dish = {chain: item.chain, level: item.level};
+    if (item.sealed === true) dish.sealed = true;
+    if (typeof item.flavor === 'string' && FLAVORS.includes(item.flavor)) dish.flavor = item.flavor;
+    return dish;
+  }
   const validDish = item => item && CHAINS.includes(item.chain) &&
     Number.isInteger(item.level) && item.level >= 1 && item.level <= 6;
   const nonnegative = value => Number.isFinite(value) && value >= 0;
   const validEscape = escape => escape && Number.isInteger(escape.bigStage) &&
     escape.bigStage >= 1 && escape.bigStage <= STORY_MENUS.length &&
     [escape.ms, escape.energy, escape.coins].every(nonnegative) &&
-    typeof escape.first === 'boolean' && escape.final === (escape.bigStage === STORY_MENUS.length);
+    typeof escape.first === 'boolean' && (escape.final === (escape.bigStage === STORY_MENUS.length) ||
+      ([8, 9, 10, 11].includes(escape.bigStage) && escape.final === true));
   function validOrder(order, slot) {
     if (!validDish(order) || !nonnegative(order.reward)) return false;
     if (slot !== 'magic') return order.kind === slot && order.flavor == null && order.expiresAt == null;
@@ -1098,7 +1333,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       } else if (isFusion(story.side.fusion) && !story.side.magic && !story.side.flavor) side = {...story.side};
     }
     return {...freshStory(now), ...story, menu, side,
-      cleared: [...new Set(story.cleared.filter(n => Number.isInteger(n) && n >= 1 && n <= STORY_MENUS.length))].sort(),
+      cleared: [...new Set(story.cleared.filter(n => Number.isInteger(n) && n >= 1 && n <= STORY_MENUS.length))].sort((a, b) => a - b),
       done: menu.dishes.map((_, index) => story.done?.[index] === true),
       rush: Number.isFinite(story.rush) ? story.rush : 0, playMs: Number.isFinite(story.playMs) ? story.playMs : 0,
       escape: validEscape(story.escape) ? story.escape : null, complete: story.complete === true};
@@ -1107,12 +1342,20 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function startStory(state, now) {
     state.story = sanitizeStory(state.story, now, state.seed);
     state.mode = 'story';
+    unlockPaw(state);
     syncStoryUnlocks(state);
+    syncBoxes(state);
+    syncIce(state);
     return state;
   }
   function setMode(state, mode, now) {
     if (mode === 'story') return startStory(state, now);
+    const thefts = mouseClocks.get(state)?.thefts;
+    if (thefts) keptThefts.set(state, thefts);
+    mouseClocks.delete(state);
     state.mode = 'classic';
+    syncBoxes(state);
+    syncIce(state);
     return state;
   }
   function storyMenu(state, story = state.story) {
@@ -1160,7 +1403,252 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     state.story.side = {...dish, expiresAt};
     state.story.rush -= 2;
   }
+  // v1.9 surprise boxes (big stage 11). They sit on the board as {box: true}; state.boxes keeps the current small
+  // stage's positions and which ones are open. Boxes use their own seeded stream so gameplay RNG is untouched.
+  const BOX = {stage: 11, count: 2, firstCount: 1, lv3: .30};
+  const boxStageActive = state => isStory(state) && state.story.bigStage === BOX.stage && !state.story.complete;
+  function boxRandom(state) {
+    const b = state.boxes;
+    let x = (Math.imul((state.seed >>> 0) ^ 0xb0c5ca57, 2654435761) ^ Math.imul(b.big * 100 + b.small, 40503) ^
+      Math.imul(b.draws + 1, 0x9e3779b1)) >>> 0;
+    b.draws++;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  const clearBoardBoxes = state => state.board.forEach((item, cell) => { if (item?.box) state.board[cell] = null; });
+  /** Keep board boxes in step with the story: new boxes at each stage-11 small stage start, none elsewhere. */
+  function syncBoxes(state) {
+    if (!boxStageActive(state)) {
+      clearBoardBoxes(state);
+      if (!isStory(state) && state.boxes) return state; // classic mode: keep positions for when story resumes
+      state.boxes = null;
+      return state;
+    }
+    const {bigStage: big, smallStage: small} = state.story;
+    const b = state.boxes;
+    if (b?.big === big && b.small === small) {
+      b.cells.forEach((cell, i) => {
+        if (b.opened[i]) return;
+        if (!state.board[cell]) state.board[cell] = {box: true};
+        else if (!state.board[cell].box) b.opened[i] = true; // cell taken meanwhile: the box is gone
+      });
+      return state;
+    }
+    clearBoardBoxes(state);
+    state.boxes = {big, small, cells: [], opened: [], draws: 0};
+    const count = small === 1 ? BOX.firstCount : BOX.count;
+    for (let n = 0; n < count; n++) {
+      const empty = state.board.map((item, cell) => cell).filter(cell => cell >= COLS && cell < COLS * ROWS && !state.board[cell]);
+      if (!empty.length) break;
+      const cell = empty[Math.floor(boxRandom(state) * empty.length)];
+      state.board[cell] = {box: true};
+      state.boxes.cells.push(cell);
+      state.boxes.opened.push(false);
+    }
+    return state;
+  }
+  const boxNeighbors = cell => [cell - COLS, cell + COLS, cell % COLS ? cell - 1 : -1, cell % COLS < COLS - 1 ? cell + 1 : -1]
+    .filter(isWorkspace);
+  /** Cells holding an unopened box next to cell. */
+  const adjacentBoxes = (state, cell) => boxNeighbors(cell).filter(n => state.board[n]?.box);
+  /** A merge or fusion result opens every orthogonally adjacent box into a plain Lv.2 (70%) or Lv.3 (30%) dish. */
+  function openBoxes(state, result) {
+    if (!result.ok || result.kind === 'unseal' || !state.boxes) return result;
+    const cells = adjacentBoxes(state, result.cell);
+    if (!cells.length) return result;
+    const chains = [...new Set(currentMenu(state.story).flatMap(dishChains))].filter(chain => isUnlocked(state, chain));
+    const opened = cells.map(cell => {
+      const chain = chains[Math.floor(boxRandom(state) * chains.length)] ?? CHAINS[0];
+      const item = {chain, level: boxRandom(state) < BOX.lv3 ? 3 : 2};
+      state.board[cell] = item;
+      discover(state, chain, item.level);
+      const index = state.boxes.cells.indexOf(cell);
+      if (index >= 0) state.boxes.opened[index] = true;
+      return {cell, item};
+    });
+    return {...result, boxes: opened};
+  }
+  /** A mergeable pair [from, to] whose result lands next to a box (the box intro demo), or null. */
+  function findBoxPair(state) {
+    if (!state.boxes || !state.board.some(item => item?.box)) return null;
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        const source = state.board[from], target = state.board[to];
+        if (from === to || !canCombine(source, target) || target.sealed) continue;
+        if (adjacentBoxes(state, to).length) return [from, to];
+        if (adjacentBoxes(state, from).length) return [to, from];
+      }
+    }
+    return null;
+  }
+  /**
+   * Box intro demo (GDD v1.9 §4.1): a pair whose merge lands next to a box. When there is none, one unopened box moves
+   * onto an empty cell beside a mergeable pair's target (like the sun demo moves the sun). Fails when no pair exists.
+   */
+  function boxDemo(state) {
+    const direct = findBoxPair(state);
+    if (direct) return {ok: true, pair: direct};
+    const b = state.boxes;
+    const index = b ? b.cells.findIndex((cell, i) => !b.opened[i] && state.board[cell]?.box) : -1;
+    if (index < 0) return fail('noBox');
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        const source = state.board[from], target = state.board[to];
+        if (from === to || !canCombine(source, target) || target.sealed) continue;
+        const spot = boxNeighbors(to).find(cell => !state.board[cell]);
+        if (spot === undefined) continue;
+        state.board[b.cells[index]] = null;
+        state.board[spot] = {box: true};
+        b.cells[index] = spot;
+        return {ok: true, pair: [from, to], moved: spot};
+      }
+    }
+    return fail('noPair');
+  }
+  /** v1.9.1 audit 01: read-only check whether boxDemo() could succeed (a pair next to a box, or a pair plus an empty
+   *  neighbour cell a box could move to). Used to re-offer a postponed box intro only once a demo is possible. */
+  function boxDemoPossible(state) {
+    if (!state.boxes || !state.board.some(item => item?.box)) return false;
+    if (findBoxPair(state)) return true;
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        const source = state.board[from], target = state.board[to];
+        if (from === to || !canCombine(source, target) || target.sealed) continue;
+        if (boxNeighbors(to).some(cell => !state.board[cell])) return true;
+      }
+    }
+    return false;
+  }
+  function validBoxes(boxes) {
+    return !!boxes && Number.isInteger(boxes.big) && Number.isInteger(boxes.small) && Array.isArray(boxes.cells) &&
+      Array.isArray(boxes.opened) && boxes.cells.length === boxes.opened.length && boxes.cells.length <= BOX.count &&
+      boxes.cells.every(cell => Number.isInteger(cell) && cell >= COLS && cell < COLS * ROWS) &&
+      new Set(boxes.cells).size === boxes.cells.length && boxes.opened.every(v => typeof v === 'boolean') &&
+      Number.isInteger(boxes.draws) && boxes.draws >= 0;
+  }
+
+  // v2.0 double-layer frost (GDD v2.0 §4.1): story big stage 12 overlay, does not occupy cells or lock dishes.
+  // 12-1 has 1 frost cell, 12-2..12-10 have 2; each starts at 2 layers. Normal merge or fusion landing orthogonally
+  // adjacent reduces each adjacent frost by 1 layer; thawing 2->0 grants 1 free spawn (up to 2 granted per small stage).
+  const ICE = {stage: 12, firstCount: 1, count: 2, layers: 2, maxFree: 2};
+  const iceStageActive = state => isStory(state) && state.story.bigStage === ICE.stage && !state.story.complete;
+  function iceRandom(state) {
+    const ic = state.ice;
+    let x = ((state.seed >>> 0) ^ Math.imul(ic.big, 0x517cc1b7) ^ Math.imul(ic.small, 0x7f4a7c15) ^
+      Math.imul(ic.draws + 1, 0x9e3779b1)) >>> 0;
+    ic.draws++;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  function syncIce(state) {
+    if (!iceStageActive(state)) {
+      if (!isStory(state) && state.ice) return state; // classic mode: keep valid stage-12 ice until story resumes
+      state.ice = null;
+      return state;
+    }
+    const {bigStage: big, smallStage: small} = state.story;
+    if (state.ice?.big === big && state.ice.small === small) return state;
+    state.ice = {big, small, cells: [], layers: [], freeSpawns: 0, granted: 0, draws: 0};
+    const count = small === 1 ? ICE.firstCount : ICE.count;
+    const pool = Array.from({length: WORKSPACE}, (_, i) => COLS + i);
+    for (let n = 0; n < count && pool.length; n++) {
+      const idx = Math.floor(iceRandom(state) * pool.length);
+      state.ice.cells.push(pool.splice(idx, 1)[0]);
+      state.ice.layers.push(ICE.layers);
+    }
+    return state;
+  }
+  /** Active frost cells (layers > 0) orthogonally adjacent to cell. */
+  function adjacentIce(state, cell) {
+    if (!iceStageActive(state) || !state.ice) return [];
+    const near = boxNeighbors(cell);
+    return state.ice.cells.filter((c, i) => state.ice.layers[i] > 0 && near.includes(c));
+  }
+  /** A normal merge or fusion result reduces every orthogonally adjacent frost cell by 1 layer; 2->0 grants 1 free spawn (cap 2/small stage). */
+  function thawIce(state, result) {
+    if (!result.ok || result.kind === 'unseal' || !iceStageActive(state) || !state.ice) return result;
+    const near = boxNeighbors(result.cell);
+    const changes = [];
+    for (let i = 0; i < state.ice.cells.length; i++) {
+      if (state.ice.layers[i] <= 0 || !near.includes(state.ice.cells[i])) continue;
+      state.ice.layers[i]--;
+      const thawed = state.ice.layers[i] === 0;
+      let granted = false;
+      if (thawed && state.ice.granted < ICE.maxFree) {
+        state.ice.granted++;
+        state.ice.freeSpawns++;
+        granted = true;
+      }
+      changes.push({cell: state.ice.cells[i], layers: state.ice.layers[i], thawed, granted});
+    }
+    return changes.length ? {...result, ice: changes} : result;
+  }
+  /** A mergeable pair [from, to] whose result lands orthogonally adjacent to an active frost cell, or null. */
+  function findIcePair(state) {
+    if (!iceStageActive(state) || !state.ice || !state.ice.layers.some(l => l > 0)) return null;
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        const source = state.board[from], target = state.board[to];
+        if (from === to || !canCombine(source, target) || target.sealed) continue;
+        if (adjacentIce(state, to).length) return [from, to];
+        if (adjacentIce(state, from).length) return [to, from];
+      }
+    }
+    return null;
+  }
+  /** Frost intro demo (GDD v2.0 §4.2): lights a pair merging next to frost, moving one active frost overlay beside a pair if needed. */
+  function iceDemo(state) {
+    const direct = findIcePair(state);
+    if (direct) return {ok: true, pair: direct};
+    const ic = iceStageActive(state) && state.ice;
+    const index = ic ? ic.layers.findIndex(l => l > 0) : -1;
+    if (index < 0) return fail('noIce');
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        const source = state.board[from], target = state.board[to];
+        if (from === to || !canCombine(source, target) || target.sealed) continue;
+        const spot = boxNeighbors(to).find(cell => !ic.cells.includes(cell));
+        if (spot === undefined) continue;
+        ic.cells[index] = spot;
+        return {ok: true, pair: [from, to], moved: spot};
+      }
+    }
+    return fail('noPair');
+  }
+  function iceDemoPossible(state) {
+    if (!iceStageActive(state) || !state.ice || !state.ice.layers.some(l => l > 0)) return false;
+    if (findIcePair(state)) return true;
+    for (let from = COLS; from < COLS * ROWS; from++) {
+      for (let to = COLS; to < COLS * ROWS; to++) {
+        const source = state.board[from], target = state.board[to];
+        if (from === to || !canCombine(source, target) || target.sealed) continue;
+        if (boxNeighbors(to).some(cell => !state.ice.cells.includes(cell))) return true;
+      }
+    }
+    return false;
+  }
+  function validIce(ice) {
+    return !!ice && ice.big === ICE.stage && Number.isInteger(ice.small) && ice.small >= 1 && ice.small <= STORY.small &&
+      Array.isArray(ice.cells) && Array.isArray(ice.layers) && ice.cells.length === ice.layers.length &&
+      ice.cells.length <= ICE.count &&
+      ice.cells.every(cell => Number.isInteger(cell) && cell >= COLS && cell < COLS * ROWS) &&
+      new Set(ice.cells).size === ice.cells.length &&
+      ice.layers.every(l => Number.isInteger(l) && l >= 0 && l <= ICE.layers) &&
+      Number.isInteger(ice.freeSpawns) && ice.freeSpawns >= 0 && ice.freeSpawns <= ICE.maxFree &&
+      Number.isInteger(ice.granted) && ice.granted >= 0 && ice.granted <= ICE.maxFree &&
+      ice.freeSpawns <= ice.granted &&
+      Number.isInteger(ice.draws) && ice.draws >= 0;
+  }
+
   function clearSmall(state, now) {
+    const result = clearSmallStage(state, now);
+    syncBoxes(state);
+    syncIce(state);
+    return result;
+  }
+  function clearSmallStage(state, now) {
     const story = state.story;
     const small = smallReward(story);
     const cap = story.bigStage <= 3 ? ENERGY_CAP : REWARD_CAP;
@@ -1184,6 +1672,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       story.cleared.sort((a, b) => a - b);
       if (!state.pendingChest) state.pendingChest = {chapter: state.chapter, coins, story: big};
     }
+    mouseClocks.delete(state);
     story.escape = {bigStage: big, ms: story.playMs, energy: bigPlus, coins, first,
       final: big === STORY_MENUS.length};
     const next = Array.from({length: STORY_MENUS.length}, (_, i) => i + 1).find(n => !story.cleared.includes(n));
@@ -1194,6 +1683,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (next) {
       story.bigStage = next;
       story.smallStage = 1;
+      state.paw.charge = 0;
+      unlockPaw(state);
       if (big === 3 && next === 4) story.introPending = 4;
       syncStoryUnlocks(state);
       resetMenu(story);
@@ -1224,6 +1715,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     }
     state.board[cell] = null;
     state.deliveries++;
+    chargePaw(state, 2);
     if (target === 'side') {
       story.side = null;
       state.energy = Math.max(state.energy, Math.min(ENERGY_CAP, state.energy + STORY.sideEnergy));
@@ -1259,9 +1751,15 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       return bigStage === story.bigStage ? {ok: true, continued: true} : fail('locked');
     }
     syncStoryUnlocks(state);
+    if (bigStage !== story.bigStage) state.paw.charge = 0;
+    mouseClocks.delete(state);
     Object.assign(story, {bigStage, smallStage: 1, side: null, rush: 0, playMs: 0, startedAt: now,
       escape: null, complete: false});
+    unlockPaw(state);
     resetMenu(story);
+    state.ice = null;
+    syncBoxes(state);
+    syncIce(state);
     return {ok: true};
   }
   /** Board full and nothing to merge or serve: the UI pulses the Sell button. */
@@ -1296,7 +1794,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function packSave(state, savedAt) {
     const {saveMeta, ...payload} = state;
     const body = JSON.stringify(payload);
-    return JSON.stringify({...payload, saveMeta: {savedAt, checksum: checksum(body), format: 6}});
+    return JSON.stringify({...payload, saveMeta: {savedAt, checksum: checksum(body), format: 10}});
   }
   function inspectSave(raw) {
     const saved = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -1304,7 +1802,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     const {saveMeta, ...payload} = saved;
     // New state objects use null until they are packed into a checksummed save.
     if (saveMeta === null) return saved;
-    if (Object.hasOwn(saved, 'saveMeta') && (![5, 6].includes(saveMeta?.format) || !nonnegative(saveMeta.savedAt) ||
+    if (Object.hasOwn(saved, 'saveMeta') && (![5, 6, 7, 8, 9, 10].includes(saveMeta?.format) || !nonnegative(saveMeta.savedAt) ||
         saveMeta.checksum !== checksum(JSON.stringify(payload)))) throw new TypeError('Invalid save checksum');
     return saved;
   }
@@ -1312,7 +1810,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     const {saveMeta, ...payload} = state;
     return saveMeta ? packSave(state, saveMeta.savedAt) : JSON.stringify(payload);
   }
-  function restore(json, now) {
+  function restore(json, now, codeFormat) {
     const saved = inspectSave(json);
     const defaults = create(saved.seed, now);
     const state = {...defaults, ...saved};
@@ -1325,12 +1823,14 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     if (state.pausedAt !== null && !nonnegative(state.pausedAt)) state.pausedAt = null;
     if (!validDish(state.bubble) || !isWorkspace(state.bubble.origin) || !nonnegative(state.bubble.expiresAt)) {
       state.bubble = null;
+    } else {
+      // v1.9.1 audit 04: rebuild from allowed fields only (no unknown fusion or stray keys).
+      state.bubble = {...rebuildItem(state.bubble), origin: state.bubble.origin, expiresAt: state.bubble.expiresAt};
     }
     if (state.pendingChest && !nonnegative(state.pendingChest.coins)) state.pendingChest = null;
     state.board = fixedRow().concat(Array.from({length: WORKSPACE}, (_, i) => {
       const item = saved.board?.[i + (saved.board.length === WORKSPACE ? 0 : COLS)];
-      if (isFusion(item?.fusion)) return {fusion: item.fusion};
-      return validDish(item) ? {...item} : null;
+      return rebuildItem(item);
     }));
     state.discovered = [];
     if (Array.isArray(saved.discovered)) {
@@ -1362,12 +1862,69 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       [saved.fusionSeen, saved.codex?.fusion].some(list => Array.isArray(list) && list.includes(id)));
     state.codex = {fusion: [...state.fusionSeen]};
     state.energy = Number.isFinite(saved.energy) ? Math.max(0, Math.min(REWARD_CAP, saved.energy)) : defaults.energy;
+    const paw = saved.paw;
+    state.paw = paw?.unlocked === true ? {unlocked: true, charge: Number.isFinite(paw.charge)
+      ? Math.max(0, Math.min(8, Math.trunc(paw.charge))) : 0} : defaults.paw;
+    state.mouseSeen = saved.mouseSeen === true;
+    state.sunSeen = saved.sunSeen === true;
+    state.boxSeen = saved.boxSeen === true;
+    state.boxes = validBoxes(saved.boxes) ? structuredClone(saved.boxes) : null;
+    state.iceSeen = saved.iceSeen === true;
+    state.ice = validIce(saved.ice) ? structuredClone(saved.ice) : null;
     if (saved.story !== undefined || state.mode === 'story') {
-      const legacyMenu = !saved.story?.menu && saved.saveMeta?.format !== 6;
+      const format = saved.saveMeta?.format ?? codeFormat ?? (saved.iceSeen !== undefined ? 10 : saved.boxSeen !== undefined ? 9 : saved.sunSeen !== undefined ? 8 : saved.paw ? 7 : undefined);
+      const legacyMenu = !saved.story?.menu && saved.story?.bigStage <= 8 && (format ?? 5) <= 5;
       state.story = sanitizeStory(saved.story, now, state.seed, legacyMenu);
+      const story = state.story;
+      // v1.7 (Hacker): only a finished v1.6 story (complete, or its stage-8 final card still pending) jumps to 9-1.
+      // A save that was mid-replay of an earlier big stage keeps that replay; clearing it then leads to 9-1 naturally.
+      if ((format ?? 5) < 7 && story.bigStage <= 8 &&
+          (story.complete || (story.bigStage === 8 && story.escape?.bigStage === 8 && story.escape?.final))) {
+        if (!story.cleared.includes(8)) story.cleared.push(8);
+        const escape = story.escape?.bigStage === 8 ? {...story.escape, final: false} : null;
+        Object.assign(story, freshStory(now, 9, story.cleared), {escape});
+      }
+      // v1.8: a finished v1.7 story (complete, or its 9-10 final card still pending) continues at 10-1.
+      // v1.8-r2: the same applies when the finished save last replayed an earlier big stage (bigStage < 9, complete).
+      if ((format ?? 5) < 8 && story.cleared.length < STORY_MENUS.length &&
+          ((story.bigStage === 9 && (story.complete || (story.escape?.bigStage === 9 && story.escape?.final))) ||
+           (story.complete && story.cleared.includes(9)))) {
+        if (!story.cleared.includes(9)) story.cleared.push(9);
+        story.cleared.sort((a, b) => a - b);
+        const escape = story.escape ? {...story.escape, final: false} : null;
+        Object.assign(story, freshStory(now, 10, story.cleared), {escape});
+        // A normal 9→10 clear resets the paw; keep the migrated save consistent. A replay task left over from the finished
+        // story can no longer count (10 is not cleared yet), so it goes back to a clear task like any unfinished save.
+        if (state.paw.unlocked) state.paw.charge = 0;
+        for (const task of state.daily?.tasks ?? []) if (task.type === 'replay' && task.progress < task.target) task.type = 'clear';
+      }
+      // v1.9: a finished v1.8 story (complete, or its 10-10 final card still pending) continues at 11-1, as in v1.8.
+      if ((format ?? 5) < 9 && story.cleared.length < STORY_MENUS.length &&
+          ((story.bigStage === 10 && (story.complete || (story.escape?.bigStage === 10 && story.escape?.final))) ||
+           (story.complete && story.cleared.includes(10)))) {
+        if (!story.cleared.includes(10)) story.cleared.push(10);
+        story.cleared.sort((a, b) => a - b);
+        const escape = story.escape ? {...story.escape, final: false} : null;
+        Object.assign(story, freshStory(now, 11, story.cleared), {escape});
+        if (state.paw.unlocked) state.paw.charge = 0;
+        for (const task of state.daily?.tasks ?? []) if (task.type === 'replay' && task.progress < task.target) task.type = 'clear';
+      }
+      // v2.0: a finished v1.9 story (complete, or its 11-10 final card still pending) continues at 12-1.
+      if ((format ?? 5) < 10 && story.cleared.length < STORY_MENUS.length &&
+          ((story.bigStage === 11 && (story.complete || (story.escape?.bigStage === 11 && story.escape?.final))) ||
+           (story.complete && story.cleared.includes(11)))) {
+        if (!story.cleared.includes(11)) story.cleared.push(11);
+        story.cleared.sort((a, b) => a - b);
+        const escape = story.escape ? {...story.escape, final: false} : null;
+        Object.assign(story, freshStory(now, 12, story.cleared), {escape});
+        if (state.paw.unlocked) state.paw.charge = 0;
+        for (const task of state.daily?.tasks ?? []) if (task.type === 'replay' && task.progress < task.target) task.type = 'clear';
+      }
+      if (isStory(state)) unlockPaw(state);
     }
     syncStoryUnlocks(state);
     if (!['story', 'classic'].includes(state.mode)) delete state.mode;
+    if (state.story) { syncBoxes(state); syncIce(state); } else { state.boxes = null; state.ice = null; }
     if (!Number.isInteger(state.baselineIndex) || state.baselineIndex < 0) state.baselineIndex = 0;
     if (!Number.isInteger(state.chapter) || state.chapter < 0 || state.chapter > CHAPTERS.length) state.chapter = 0;
     state.pendingShowcase = Array.isArray(state.pendingShowcase)
@@ -1400,7 +1957,11 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     canAdEnergy, adEnergy, adCooldown, claimBubble, computeOffline, claimOffline,
     pauseTimers, resumeTimers, serialize, restore, loadSave, canCombine, discover, discoveredCount, findIdlePair, magicReward, unlockedChains, isUnlocked,
     checksum, packSave, inspectSave, syncDaily, REWARD_CAP, ACCESSORIES, LOGIN_ENERGY, DAILY_TASKS, DAILY_CHEST,
+    SUN, BOX, syncBoxes, adjacentBoxes, findBoxPair, boxDemo, boxDemoPossible, boxStageActive, validBoxes,
+    ICE, syncIce, adjacentIce, findIcePair, iceDemo, iceDemoPossible, iceStageActive, validIce,
     FUSION_RECIPES, fusionInputs, matchesIngredient, unlockedFusions, previewFusion, fusionPartners, syncStoryUnlocks,
+    pawUse, pawTarget, mouseEnabled, mouseStatus, mouseTick, mouseCatch, mouseThefts,
+    sunEnabled, sunStatus, sunTick, sunMoveTo,
     STORY, STORY_DATA, STORY_MENUS, STORY_ROOMS, isStory, startStory, setMode, storyMenu, storyMatch, storyNeeded,
     storyReadiness, storyDeliver, storyAck, storyReplay, storyStuck, storyProgress, storyTier, smallReward, bigReward};
 });
@@ -1516,12 +2077,59 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
     'room.market': '熱鬧夜市小巷|Night Market Alley',
     'room.harbor': '清晨港口魚市|Dawn Harbor Fish Market',
     'room.tower': '雲端甜點塔|Cloudtop Dessert Tower',
+    'room.rooftop': '星光屋頂|Starlit Rooftop',
+    'room.windowsill': '午後陽光窗台|Sunny Afternoon Windowsill',
+    'escape.10': 'Cookie 在窗台的陽光裡瞇起眼睛，舒服地睡著了。Zzz…|Cookie squints in the windowsill sunshine and drifts off to sleep. Zzz…',
+    sunIntro: '午後的陽光|Afternoon sunshine',
+    sunIntroBody: '窗外的陽光斜斜照進工作區的一格，大約每 45–60 秒會移到別格。合成時讓結果落在陽光格上，貓掌就多充 {n} 格；送出料理照常充 2 格。|Sunlight slants in from the window onto one workspace cell and moves to another cell every 45–60 seconds. When a merge result lands on the sunny cell, the paw charges {n} extra prints; serving a dish still charges 2.',
+    sunDemo: '看示範|Show me',
+    'room.boxcastle': '紙箱城堡|Cardboard Box Castle',
+    'escape.11': 'Cookie 戴著紙皇冠，在紙箱城堡裡睡午覺。|Cookie naps in the cardboard castle, wearing a paper crown.',
+    boxIntro: '驚喜紙箱|Surprise boxes',
+    boxIntroBody: '工作區出現了紙箱！合成時讓結果落在紙箱的上下左右，紙箱就會打開，跑出一份 Lv.2 或 Lv.3 的食材。紙箱不能拖，也不能用貓掌；過關時沒打開的紙箱會消失。|Boxes have appeared on the workspace! When a merge result lands right next to a box (up, down, left or right), the box pops open with a Lv.2 or Lv.3 ingredient. Boxes can’t be dragged or pawed, and unopened boxes vanish when you clear the stage.',
+    boxDemo: '看示範|Show me',
+    readOnlyTab: '另一個分頁正在玩這個遊戲，這裡只能查看和匯出存檔碼。關掉另一個分頁後會自動接續。|Another tab is playing this game. Here you can only look and export the save code. It resumes automatically when the other tab closes.',
+    readOnlyBlocked: '另一個分頁正在玩，這裡暫時不能操作|Another tab is playing, so this one is read-only for now',
+    boxDemoLater: '目前沒有可以合成的配對，先在棋盤上整理或生成料理，等等再看紙箱示範。|There is no pair to merge right now. Tidy up or make dishes on the board first; the box demo will come back later.',
+    boxDemoHint: '把發亮的兩道料理合在紙箱旁邊看看！|Merge the two glowing dishes next to the box!',
+    boxName: '驚喜紙箱|Surprise box',
+    boxOpened: '紙箱打開了！|The box popped open!',
+    'room.fridge': '深夜冰箱|Midnight Fridge',
+    'escape.12': 'Cookie 找到了半夜的第一口宵夜，卻在冰箱前打了個大呵欠。|Cookie found a midnight snack, then let out a giant yawn in front of the fridge.',
+    iceIntro: '深夜冰霜|Midnight frost',
+    iceIntroBody: '工作區結上了雙層冰霜！冰霜不占格，也不會鎖住底下的料理。在冰霜的上下左右完成兩次普通合成或融合，就能完全解凍並獲得 1 次免費生成（每小關最多 2 次）；有額度時即使體力為 0 也能生成。|Double-layer frost has formed on the workspace! It does not occupy the cell or lock the dish underneath. Complete two normal merges or fusions orthogonally next to a frosted cell to melt it and gain 1 free spawn (up to 2 per small stage), usable even at 0 energy.',
+    iceDemo: '看示範|Show me',
+    iceSkip: '略過|Skip',
+    iceDemoLater: '目前沒有可以合成的配對，先在棋盤上整理或生成料理，等等再看冰霜示範。|There is no pair to merge right now. Tidy up or make dishes on the board first; the frost demo will come back later.',
+    iceDemoHint: '把發亮的兩道料理合在冰霜旁邊看看！|Merge the two glowing dishes next to the frost!',
+    iceLabel: '冰霜 {n} 層|Frost {n} layer(s)',
+    iceFree: '免費生成 ×{n}|Free spawn ×{n}',
+    iceCracked: '冰霜裂開了！再相鄰合成一次即可解凍|Frost cracked! Merge beside it once more to melt',
+    iceThawed: '冰霜完全解凍！獲得 1 次免費生成|Frost melted! +1 free spawn',
+    boxHint: '紙箱不能移動，在旁邊合成就會打開|Boxes can’t be moved — merge next to one to open it',
+    allDone: '全部完成 ✓|All done ✓',
+    replayConfirm: '重玩第 {n} 大關會清掉目前第 {m} 大關的進度，確定嗎？|Replaying big stage {n} will clear your progress in big stage {m}. Are you sure?',
+    sunDemoHint: '把一道發亮的料理拖到陽光格上合成看看！|Drag a glowing dish onto the sunny cell to merge!',
+    sunBonus: '陽光合成！貓掌 +{n}|Sunny merge! Paw +{n}',
+    sunLabel: '陽光格|sunny cell',
+    'escape.9': 'Cookie 終於回到家了，窩回最喜歡的軟墊上。|Cookie finally made it home and curled up on a favorite cushion.',
+    pawIntro: 'Cookie 的貓掌|Cookie’s helping paw',
+    pawIntroBody: '腳邊已經亮了 7 格。交付一道菜就能充滿！點 Cookie，再點一道普通的 Lv.1–4 料理，牠會幫忙升一級。|Seven paw prints are lit. Serve a dish to fill the last one! Tap Cookie, then a plain Lv.1–4 dish to raise it one level.',
+    pawEnergy: '貓掌能量 {charge}/8|Paw energy {charge}/8',
+    pawPick: '選擇一道未封印的普通 Lv.1–4 料理|Choose an unsealed, plain Lv.1–4 dish',
+    pawLocked: '貓掌尚未解鎖|Cookie’s paw is still locked',
+    pawCharging: '貓掌能量尚未充滿|Cookie’s paw is still charging',
+    noMouse: '老鼠已經跑走了|The mouse has gone',
+    mouseIntro: '屋頂上的小偷|A rooftop thief',
+    mouseIntroBody: '有老鼠！在倒數結束前點牠，貓掌能量就會加一格。慢了，牠可能叼走旁邊一道普通 Lv.1 料理。|A mouse! Tap it before the countdown ends to charge one paw print. If it gets away, it may take a nearby plain Lv.1 dish.',
+    mouseLabel: '趕走老鼠，剩下 {s} 秒|Catch the mouse, {s} seconds left',
+    mouseCaught: '抓到了！|Caught it!',
     'room.castle': '月光城堡宴會|Moonlit Castle Banquet',
     'escape.4': 'Cookie 從溫室天窗跳了出去！|Cookie leapt through the greenhouse skylight!',
     'escape.5': 'Cookie 鑽過夜市人群溜走了！|Cookie slipped through the night market crowd!',
     'escape.6': 'Cookie 跳上了出港的小船！|Cookie jumped aboard a boat leaving the harbor!',
     'escape.7': 'Cookie 爬到了雲端塔頂！|Cookie climbed to the top of the tower in the clouds!',
-    'escape.8': 'Cookie 被城堡廚師收為小幫手，大冒險完成！|The castle chef took Cookie on as a helper. The adventure is complete!',
+    'escape.8': 'Cookie 被城堡廚師收為小幫手，宴會後踏上了屋頂！|The castle chef took Cookie on as a helper. After the banquet, Cookie stepped onto the rooftop!',
     gardenIntro: 'Cookie 衝出地窖，聞到外面的香味……|Cookie dashed out of the cellar and caught a delicious scent…',
     saveCode: '存檔碼|Save code', saveCopy: '複製存檔碼|Copy save code',
     saveDownload: '下載 .txt|Download .txt', savePaste: '貼上匯入|Paste to import',
@@ -2298,7 +2906,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   const lights = {
     kitchen: [307,44,105,83], pantry: [122,91,78,76], cellar: [307,261,87,82],
     garden: [30,112,93,96], market: [153,110,91,79], harbor: [102,101,117,106],
-    tower: [312,270,86,78], castle: [40,127,97,96]
+    tower: [312,270,86,78], castle: [40,127,97,96], rooftop: [279,185,81,72], windowsill: [188,150,128,96], boxcastle: [294,70,96,80], fridge: [255,130,125,110]
   };
   function roomLighting(name) {
     const id = 'room-light-' + name, [x,y,rx,ry] = lights[name];
@@ -2310,7 +2918,156 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
       <rect x="-300" width="${W+600}" height="${H}" fill="url(#${id})" pointer-events="none"/>
       <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id}-warm)"/>`;
   }
+  // A continuous skyline behind the roof ridge. The lit doorway is revealed at the final step.
+  const roofSky = `<defs><linearGradient id="roof-sky" x2="0" y2="1"><stop stop-color="#151831"/>
+    <stop offset=".6" stop-color="#3b3e6a"/><stop offset="1" stop-color="#a96e79"/></linearGradient>
+    <pattern id="roof-tiles" width="32" height="14" patternUnits="userSpaceOnUse"><path d="M0 0q8 9 16 0t16 0M-8 8q8 9 16 0t16 0t16 0" fill="none" stroke="#bc8795" stroke-opacity=".38" stroke-width="2"/></pattern></defs>
+    <rect x="-900" width="2160" height="300" fill="url(#roof-sky)"/>
+    <g fill="#f8deae">${Array.from({length:96}, (_,i) => star((i*103)%1200-420, 12+(i*37)%122, 1+i%3*.6)).join('')}</g>
+    <path d="M255 48a22 22 0 0 0 29 27 22 22 0 1 1-29-27" fill="#f9deb3"/>
+    ${Array.from({length:32}, (_,i) => {
+      const x = i*43-480, y = 127+(i*23)%45;
+      return `<g transform="translate(${x} ${y})"><path d="M-4 8L20-12 44 8v72H-4Z" fill="#454466"/>
+        <path d="M4 19h4v7H4zm17 4h5v8h-5zm9 18h4v6h-4Z" fill="#d8ab85"/></g>`;
+    }).join('')}`;
+  function rooftop(p) {
+    const home = p === 10;
+    const mid = home ? `<path d="M-400 264V89H760v175Z" fill="#9c6965"/><path d="M-70 99L181 12l250 87Z" fill="#594054"/>
+      <path d="M139 263V142a46 46 0 0 1 92 0v121Z" fill="#654252" stroke="#e3ad80" stroke-width="8"/>
+      <path d="M151 261V145a34 34 0 0 1 68 0v116Z" fill="#ffd398"/>
+      <path d="M154 258V149l29-18v119Z" fill="#aa775c"/><circle cx="175" cy="202" r="3" fill="#f6c581"/>
+      <path d="M58 148h47v48H58zm207 0h43v48h-43Z" fill="#ffcf81" stroke="#5a4959" stroke-width="6"/>
+      <path d="M81 148v48m-23-25h47m182-23v48m-21-25h43" stroke="#8e6259" stroke-width="4"/>
+      <ellipse cx="184" cy="263" rx="43" ry="10" fill="#785263"/><ellipse cx="184" cy="261" rx="38" ry="8" fill="#d59b9c"/>` :
+      `<path d="M-300 255l205-83 120 47 150-98 145 100 151-69 250 104Z" fill="#503f59"/>
+      <path d="M-300 248L166 173l410 95H-300Z" fill="#986271"/><path d="M-300 248L166 173l410 95H-300Z" fill="url(#roof-tiles)"/>
+      <path d="M48 198v-76h27v71Z" fill="#865963"/><path d="M43 119h37v10H43Z" fill="#be8882"/>
+      <path d="M49 144h24m-24 16h25m-16-29v13m7 1v13" stroke="#b27d7a" stroke-width="2"/>
+      <path d="M63 122q100 47 246-20" fill="none" stroke="#d7c3b8" stroke-width="2"/>
+      <path d="M120 137l20 1-3 18-19-3Zm39-1 15-2 3 23-17 1Z" fill="#cabac1"/>
+      <path d="M205 128l19-4 6 23-21 2Z" fill="#89aab4"/>
+      <path d="M253 223v-55l26-23 26 23v61Z" fill="#705569"/><path d="M245 169l34-33 35 33" fill="#533f58" stroke="#ac7881" stroke-width="5"/>
+      <rect x="264" y="171" width="30" height="33" rx="3" fill="#ffcb82"/><path d="M279 171v33m-15-16h30" stroke="#785866" stroke-width="3"/>`;
+    return [`<g data-depth="far">${roofSky}</g>`, `<g data-depth="mid" data-mech="roof" data-open="${home}" data-lit="${p}">${mid}</g>`,
+      `<g data-depth="near"><path d="M-700 267q450-17 700-4t1060 1v45H-700Z" fill="#564557"/>
+      <path d="M-700 270h1800v33H-700Z" fill="url(#roof-tiles)"/>${roomLighting('rooftop')}</g>`, ''];
+  }
+  ROOMS.rooftop = [rooftop, p => ({x: p === 10 ? 184 : 55+p*18, y: FLOOR, s: CAT_SCALE})];
+  EXITS.rooftop = {x:184, y:FLOOR};
+  // v1.8 big stage 10: the afternoon windowsill at home. Each small stage lets one more patch of sunlight
+  // onto the sill; step 10 fills the cushion with sun and Cookie falls asleep there (Zzz in the top layer).
+  function windowsill(p) {
+    const done = p >= 10, lit = Math.min(10, p);
+    const far = '<defs><linearGradient id="sill-sky" x2="0" y2="1"><stop stop-color="#8fc6e8"/><stop offset="1" stop-color="#ffe3b0"/></linearGradient>' +
+      '<linearGradient id="sill-beam" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#fff2b8" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient></defs>' +
+      '<rect x="-300" width="' + (W + 600) + '" height="' + H + '" fill="#8a6548"/>' +
+      '<path d="M-300 0h960v300H-300Z" fill="#8a6548"/><path d="M-300 150h960" stroke="#a37a58" stroke-width="2" opacity=".5"/>' +
+      '<rect x="74" y="26" width="220" height="150" rx="6" fill="url(#sill-sky)"/>' +
+      '<circle cx="248" cy="62" r="20" fill="#fff4c4"/><circle cx="248" cy="62" r="30" fill="#fff1b0" opacity=".35"/>' +
+      '<path d="M96 132q22-20 44-4 18-16 38 2 16-10 28 4Z" fill="#fffdf4" opacity=".85"/>' +
+      '<path d="M70 22h228v158H70Z" fill="none" stroke="#f3dcc0" stroke-width="10"/><path d="M184 24v154M72 100h224" stroke="#f3dcc0" stroke-width="7"/>';
+    const patches = Array.from({length: 10}, (_, i) => {
+      const x = 46 + i * 29, on = i < lit;
+      return '<ellipse cx="' + x + '" cy="195" rx="12" ry="4" fill="' + (on ? '#ffe38f' : '#7c5a40') + '" opacity="' + (on ? '.95' : '.6') + '"/>';
+    }).join('');
+    const mid = '<path d="M30 180h308v12H30Z" fill="#e6c79f"/><path d="M26 192h316v8H26Z" fill="#b98e66"/>' +
+      '<path d="M26 18q20 70 4 166h-24V18Z" fill="#d9776f"/><path d="M342 18q-20 70-4 166h24V18Z" fill="#d9776f"/>' +
+      '<path d="M46 180q-6-18 6-26 12 8 6 26Z" fill="#7fae6d"/><path d="M40 180h24l-3 -8H43Z" fill="#c9774f"/>' +
+      '<g data-mech="sun" data-lit="' + lit + '" data-open="' + done + '">' + patches + '</g>' +
+      '<path d="M110 176L60 262h230l-30-86Z" fill="url(#sill-beam)" opacity="' + (0.25 + lit * 0.06).toFixed(2) + '"/>';
+    // The cushion is drawn after the floor so it stays visible (v1.8-r2).
+    const cushion = done ? '<ellipse cx="184" cy="262" rx="62" ry="13" fill="#ffe7a0" opacity=".75"/><ellipse cx="184" cy="261" rx="44" ry="9" fill="#e7a3a6"/><ellipse cx="184" cy="259" rx="38" ry="6" fill="#f6c6bf"/>' :
+      '<ellipse cx="184" cy="261" rx="44" ry="9" fill="#b98289"/><ellipse cx="184" cy="259" rx="38" ry="6" fill="#d3a1a4"/>';
+    const near = '<rect x="-300" y="' + (FLOOR - 6) + '" width="' + (W + 600) + '" height="' + (H - FLOOR + 6) + '" fill="#5b3f2f"/>' +
+      '<path d="M-300 ' + (FLOOR + 14) + 'h960M-300 ' + (FLOOR + 30) + 'h960" stroke="#73513c" stroke-width="2"/>' +
+      cushion +
+      '<g transform="translate(300 270)"><path d="M0 0h34l-4 22H4Z" fill="#c98f5f" stroke="#6d4a35" stroke-width="2"/><path d="M8 0q9-24 18 0" fill="none" stroke="#e2c08d" stroke-width="3"/></g>' +
+      '<g transform="translate(14 276)"><path d="M0 0q14-10 28 0v14H0Z" fill="#8fb3c8"/><circle cx="14" cy="-3" r="4" fill="#ffd27a"/></g>' + roomLighting('windowsill');
+    const zzz = done ? '<g data-sleep="zzz" fill="#fff3c9" stroke="#6b4f3a" stroke-width="1.5" paint-order="stroke" font-family="sans-serif" font-weight="700"><text x="222" y="226" font-size="14">Z</text>' +
+      '<text x="238" y="211" font-size="18">Z</text><text x="258" y="193" font-size="22">Z</text></g>' : '';
+    return ['<g data-depth="far">' + far + '</g>', '<g data-depth="mid">' + mid + '</g>', '<g data-depth="near">' + near + '</g>', zzz];
+  }
+  ROOMS.windowsill = [windowsill, p => ({x: p >= 10 ? 184 : 55 + p * 18, y: FLOOR, s: CAT_SCALE})];
+  EXITS.windowsill = {x: 184, y: FLOOR};
+  // v1.9 big stage 11「紙箱城堡」: each small stage stacks one more cardboard block onto the castle; step 10 adds
+  // the paper flag, and Cookie wears a paper crown (top layer) on the existing sitting pose.
+  function boxcastle(p) {
+    const done = p >= 10, built = Math.min(10, p);
+    const far = '<rect x="-300" width="' + (W + 600) + '" height="' + H + '" fill="#c99d73"/>' +
+      '<path d="M-300 0h960v300H-300Z" fill="#c99d73"/><path d="M-300 60h960M-300 120h960M-300 180h960" stroke="#b58a62" stroke-width="2" opacity=".45"/>' +
+      '<rect x="252" y="34" width="84" height="70" rx="5" fill="#ffe7b4" stroke="#f3dcc0" stroke-width="7"/><path d="M294 36v66M254 69h80" stroke="#f3dcc0" stroke-width="5"/>';
+    const spots = [[70, 236], [110, 236], [150, 236], [218, 236], [258, 236], [90, 206], [130, 206], [238, 206], [110, 176], [238, 176]];
+    const blocks = spots.map(([x, y], i) => i < built ?
+      '<g transform="translate(' + x + ' ' + y + ')"><rect width="38" height="30" rx="2" fill="#d9a86c" stroke="#8a6040" stroke-width="2"/>' +
+      '<path d="M0 8h38M19 0v8" stroke="#b27f4e" stroke-width="2"/><path d="M8 2h6M24 2h6" stroke="#f0d3a3" stroke-width="2"/></g>' :
+      '<rect x="' + x + '" y="' + y + '" width="38" height="30" rx="2" fill="none" stroke="#a07a55" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55"/>').join('');
+    const flag = done ? '<path d="M128 176v-34" stroke="#7a5638" stroke-width="3"/><path d="M128 142l24 7-24 8Z" fill="#fff3d6" stroke="#c98f5f" stroke-width="1.5"/>' +
+      '<path d="M256 176v-30" stroke="#7a5638" stroke-width="3"/><path d="M256 146l20 6-20 7Z" fill="#ffd9a0" stroke="#c98f5f" stroke-width="1.5"/>' : '';
+    const mid = '<g data-mech="boxes" data-lit="' + built + '" data-open="' + done + '">' + blocks + flag + '</g>';
+    const near = '<rect x="-300" y="' + (FLOOR - 6) + '" width="' + (W + 600) + '" height="' + (H - FLOOR + 6) + '" fill="#6b4a33"/>' +
+      '<path d="M-300 ' + (FLOOR + 14) + 'h960M-300 ' + (FLOOR + 30) + 'h960" stroke="#83603f" stroke-width="2"/>' +
+      '<g transform="translate(20 268)"><rect width="34" height="24" rx="2" fill="#cf9b62" stroke="#7a5638" stroke-width="2"/><path d="M0 7h34" stroke="#a87545" stroke-width="2"/></g>' +
+      '<g transform="translate(310 272)"><rect width="30" height="20" rx="2" fill="#c38f58" stroke="#7a5638" stroke-width="2" transform="rotate(-8)"/></g>' + roomLighting('boxcastle');
+    return ['<g data-depth="far">' + far + '</g>', '<g data-depth="mid">' + mid + '</g>', '<g data-depth="near">' + near + '</g>', ''];
+  }
+  ROOMS.boxcastle = [boxcastle, p => ({x: p >= 10 ? 184 : 55 + p * 18, y: FLOOR, s: CAT_SCALE})];
+  EXITS.boxcastle = {x: 184, y: FLOOR};
+  // v2.0 big stage 12「深夜冰箱」: dark-blue midnight kitchen with the slightly ajar fridge door as main cool light source;
+  // each small stage cleared (1..10) lights up another item/shelf inside the fridge.
+  function fridge(p) {
+    const done = p >= 10, lit = Math.min(10, p);
+    const far = '<rect x="-300" width="' + (W + 600) + '" height="' + H + '" fill="#0d1a2e"/>' +
+      '<rect x="-300" y="0" width="960" height="260" fill="#11223b"/>' +
+      '<path d="M-300 58h960M-300 116h960M-300 174h960" stroke="#1b3152" stroke-width="1.5" opacity=".55"/>' +
+      '<rect x="28" y="34" width="76" height="62" rx="4" fill="#091325" stroke="#223a5e" stroke-width="5"/>' +
+      '<circle cx="76" cy="54" r="10" fill="#dbeeff" opacity=".8"/><circle cx="80" cy="51" r="8.5" fill="#091325"/>' +
+      '<circle cx="44" cy="48" r="1.4" fill="#cfe9ff"/><circle cx="58" cy="76" r="1.2" fill="#cfe9ff"/>';
+    const glowOp = (.28 + lit * .065).toFixed(2);
+    const cone = '<polygon points="222,52 92,268 232,268 228,248" fill="#bfe8ff" opacity="' + (.12 + lit * .022).toFixed(2) + '"/>';
+    const body = '<rect x="218" y="38" width="108" height="220" rx="8" fill="#233b5c" stroke="#48688f" stroke-width="2.5"/>' +
+      '<rect x="224" y="46" width="92" height="204" rx="5" fill="#1b3554"/>' +
+      '<rect x="226" y="48" width="88" height="200" rx="4" fill="#b9e6ff" opacity="' + glowOp + '"/>' +
+      '<path d="M226 98h88M226 146h88M226 196h88" stroke="#6aa6cc" stroke-width="2" opacity=".85"/>';
+    const items = [
+      [236, 62, 18, 28, '#e8f7ff'],
+      [260, 68, 24, 22, '#ffd9a8'],
+      [288, 66, 20, 24, '#ffc2d1'],
+      [236, 114, 20, 24, '#ff9aa2'],
+      [262, 116, 22, 22, '#fff0b8'],
+      [288, 114, 20, 24, '#a8e6cf'],
+      [236, 162, 24, 24, '#d9b8ff'],
+      [266, 164, 20, 22, '#9ee0ff'],
+      [290, 164, 18, 22, '#ffbc85'],
+      [246, 208, 48, 30, '#ffe89e']
+    ];
+    const shelves = items.map(([x, y, w, h, col], i) => i < lit
+      ? '<g data-shelf="' + (i + 1) + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + col + '" stroke="#3c6285" stroke-width="1.5"/>' +
+        '<rect x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + Math.max(4, w - 6) + '" height="4" rx="1.5" fill="#fff" opacity=".55"/></g>'
+      : '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="#162942" stroke="#2c4a6e" stroke-width="1" opacity=".6"/>').join('');
+    const door = '<polygon points="316,42 346,56 346,246 316,256" fill="#2f4c73" stroke="#5b7fa8" stroke-width="2"/>' +
+      '<rect x="323" y="108" width="4" height="36" rx="2" fill="#9bc7e6"/>';
+    const yawn = done ? '<g data-yawn="true"><circle cx="196" cy="186" r="10" fill="#dff4ff" opacity=".88"/><text x="196" y="190" text-anchor="middle" font-size="11" fill="#1c3b5e">Z</text></g>' : '';
+    const mid = '<g data-mech="fridge" data-lit="' + lit + '" data-open="' + done + '">' + cone + body + shelves + door + yawn + '</g>';
+    const near = '<rect x="-300" y="' + (FLOOR - 6) + '" width="' + (W + 600) + '" height="' + (H - FLOOR + 6) + '" fill="#0b1526"/>' +
+      '<path d="M-300 ' + (FLOOR + 14) + 'h960M-300 ' + (FLOOR + 30) + 'h960" stroke="#182a45" stroke-width="2"/>' +
+      '<polygon points="100,' + (FLOOR - 6) + ' 228,' + (FLOOR - 6) + ' 244,' + H + ' 76,' + H + '" fill="#9ddcff" opacity="' + (.1 + lit * .018).toFixed(2) + '"/>' +
+      roomLighting('fridge');
+    return ['<g data-depth="far">' + far + '</g>', '<g data-depth="mid">' + mid + '</g>', '<g data-depth="near">' + near + '</g>', ''];
+  }
+  ROOMS.fridge = [fridge, p => ({x: p >= 10 ? 192 : 55 + p * 14, y: FLOOR, s: CAT_SCALE})];
+  EXITS.fridge = {x: 192, y: FLOOR};
+  // v1.9-r1: Cookie's paper crown lives on the cat itself (cat coordinates: head top near y -85, ears reach -90), drawn large
+  // and tilted so it reads at least as clearly as the ears.
+  const crown = () => '<g data-crown="paper" transform="translate(0 -79) rotate(-5)">' +
+    '<path d="M-19 0L-24 -30L-10 -17L0 -36L10 -17L24 -30L19 0Z" fill="#ffe9a8" stroke="#a9753a" stroke-width="2.2" stroke-linejoin="round"/>' +
+    '<path d="M-19 -2H19" stroke="#a9753a" stroke-width="2"/><path d="M-15 -8H15" stroke="#e7b96a" stroke-width="3"/>' +
+    '<circle cx="-24" cy="-31" r="3" fill="#e98f7d" stroke="#a9753a" stroke-width="1.2"/><circle cx="0" cy="-37" r="3.4" fill="#e98f7d" stroke="#a9753a" stroke-width="1.2"/>' +
+    '<circle cx="24" cy="-31" r="3" fill="#e98f7d" stroke="#a9753a" stroke-width="1.2"/><circle cx="0" cy="-14" r="2.6" fill="#7fb6d6" stroke="#a9753a" stroke-width="1"/></g>';
   function roomLayers(name, progress) {
+    if (name === 'rooftop') return rooftop(progress);
+    if (name === 'windowsill') return windowsill(progress);
+    if (name === 'boxcastle') return boxcastle(progress);
+    if (name === 'fridge') return fridge(progress);
     const [mechanisms, , background] = ROOMS[name];
     const [first, second] = mechanisms(progress);
     return [`<g data-depth="far">${background[0]}</g>`, `<g data-depth="mid">${first}</g>`,
@@ -2320,7 +3077,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gri
   function catSpot(name, progress) { return ROOMS[name][1](progress); }
   const sparkles = () => `<g class="stardust" fill="#ffe7a8">${Array.from({length: 14}, (_, i) =>
     `<g style="--i:${i}">${star(30 + (i * 53) % 300, 30 + (i * 37) % 220, 3 + i % 3)}</g>`).join('')}</g>`;
-  const api = {cat, room, roomLayers, catSpot, sparkles, box, EXITS, W, H, FLOOR, CAT_SCALE, COLORS: {FUR, SHADE, BELLY, EYE, NOSE, PAD}};
+  const api = {cat, crown, room, roomLayers, catSpot, sparkles, box, EXITS, W, H, FLOOR, CAT_SCALE, COLORS: {FUR, SHADE, BELLY, EYE, NOSE, PAD}};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else window.SpellbistroStoryArt = api;
 })();
@@ -2598,7 +3355,7 @@ window.SpellbistroPlatformAdapter = {
     }
     function exportCode(state, savedAt = clock()) {
       const {saveMeta, ...payload} = state;
-      const json = JSON.stringify({format: 6, savedAt, state: payload});
+      const json = JSON.stringify({format: 10, savedAt, state: payload});
       const bytes = new TextEncoder().encode(json);
       const body = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
       return 'CK1:' + body + '.' + logic.checksum(body);
@@ -2608,7 +3365,7 @@ window.SpellbistroPlatformAdapter = {
       if (!match || logic.checksum(match[1]) !== match[2]) throw new TypeError('Invalid save code');
       const bytes = Uint8Array.from(atob(match[1]), char => char.charCodeAt(0));
       const payload = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
-      if (![5, 6].includes(payload?.format) || !Number.isFinite(payload.savedAt) || payload.savedAt < 0) {
+      if (![5, 6, 7, 8, 9, 10].includes(payload?.format) || !Number.isFinite(payload.savedAt) || payload.savedAt < 0) {
         throw new TypeError('Invalid save code');
       }
       logic.inspectSave(payload.state);
@@ -2616,7 +3373,7 @@ window.SpellbistroPlatformAdapter = {
     }
     async function importCode(code, now = clock(), canWrite = () => true) {
       const payload = parseCode(code);
-      const state = logic.restore(payload.state, now);
+      const state = logic.restore(payload.state, now, payload.format);
       return enqueue(async () => {
         const current = await readAllNow(now, () => false);
         if (current.unavailable) return {...unavailableWrite, state: null};
@@ -2710,6 +3467,8 @@ window.SpellbistroPlatformAdapter = {
           });
         },
         unavailable: () => unavailable,
+        // v1.9.1 audit 03: a Web Locks request is still being decided (not yet known to be held elsewhere).
+        pending: () => pending,
         canWrite() {
           if (!held || locks) return held;
           try { held = readLease()?.owner === owner && renewLease(); }
@@ -2836,9 +3595,12 @@ window.SpellbistroPlatformAdapter = {
   const requestedMode = new URLSearchParams(location.search).get('mode');
   // Storage also keeps the preference in memory when localStorage is blocked.
   if (validMode(requestedMode)) platform.storage.set(modeKey, requestedMode);
+  let pawSelecting = false, lastMouseTime = null, mouseAlertUntil = 0;
   function applyMode() {
     const preferred = platform.storage.get(modeKey);
     const mode = validMode(preferred) ? preferred : validMode(state.mode) ? state.mode : 'story';
+    pawSelecting = false;
+    lastMouseTime = null;
     logic.setMode(state, mode, now());
   }
   applyMode();
@@ -2846,11 +3608,16 @@ window.SpellbistroPlatformAdapter = {
   const t = (key, vars) => i18n.t(lang, key, vars);
   const dish = item => i18n.dishName(lang, item);
   const {FUSION_RECIPES} = logic;
-  const itemLevel = item => item.fusion ? FUSION_RECIPES[item.fusion].level : item.level;
+  // v1.9.1 audit 04: safe fallback if an unknown fusion id ever reaches the UI.
+  const itemLevel = item => item.fusion ? (FUSION_RECIPES[item.fusion]?.level ?? item.level ?? 1) : item.level;
   const saleValue = item => logic.SELL[itemLevel(item)] * (item.fusion ? 2 : 1);
   const level = item => t('level', {level: itemLevel(item)});
   const recipeCodes = id => logic.fusionInputs[id].map(item => item.fusion ?? item.chain + item.level).join('＋');
-  const dishIcon = art.dish;
+  // v1.9 surprise box and the Cookie that peeks out when one opens.
+  const BOX_ICON = '<svg class="box-icon" viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><path d="M8 18l16-7 16 7v19l-16 7-16-7Z" fill="#d9a86c" stroke="#7a5638" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M8 18l16 7 16-7M24 25v19" fill="none" stroke="#7a5638" stroke-width="2"/><path d="M14 15.5l16 7" stroke="#f0d3a3" stroke-width="3"/>' +
+    '<text x="15.5" y="38" font-size="10" text-anchor="middle" fill="#7a5638" font-weight="700" font-family="sans-serif">?</text></svg>';
+  const dishIcon = (item, ...rest) => item?.box ? BOX_ICON : art.dish(item, ...rest);
   const seconds = ms => t('seconds', {seconds: Math.max(0, Math.ceil(ms / 1000))});
   const remaining = expires => seconds(expires - (state.pausedAt ?? now()));
   const text = (id, value) => { if ($(id).textContent !== String(value)) $(id).textContent = value; };
@@ -3117,6 +3884,7 @@ window.SpellbistroPlatformAdapter = {
       const pixels = value + 'px';
       if (style.getPropertyValue(name) !== pixels) style.setProperty(name, pixels);
     }
+    if (typeof placeToasts === 'function') placeToasts();
   }
   new ResizeObserver(fit).observe($('board-wrap'));
   window.addEventListener('resize', fit);
@@ -3130,38 +3898,55 @@ window.SpellbistroPlatformAdapter = {
     const origin = pointer?.from ?? selected;
     const partners = modal || origin == null ? [] : logic.fusionPartners(state, origin);
     const guided = !modal && !adMuted ? logic.ftueTarget(state) : -1;
+    const mouse = state.mouseSeen && logic.mouseStatus(state);
+    const sunCell = logic.sunStatus(state)?.cell, alerting = !!mouse && performance.now() < mouseAlertUntil;
+    const iceActive = logic.iceStageActive(state) && state.ice;
     cells.forEach((cell, index) => {
+      const iceIdx = iceActive ? state.ice.cells.indexOf(index) : -1;
+      const iceLayers = iceIdx >= 0 ? state.ice.layers[iceIdx] : 0;
+      const mouseSeconds = mouse && mouse.cell === index ? Math.ceil(mouse.remaining / 1000) : 0;
       const item = state.board[index];
       if (masked.has(index) && masked.get(index).item !== item) interrupt(index);
       const id = logic.FACILITIES[index];
       const locked = id && id !== 'altar' && !logic.isUnlocked(state, id);
       const hot = (state.generators[id]?.overheatUntil || 0) > now();
-      const badge = id === 'altar' ? state.charge + '%' : hot ? seconds(state.generators[id].overheatUntil - now()) : item && !id ? level(item) : '';
-      const stamp = JSON.stringify([item, id === 'altar' && state.charge, locked, hot]);
+      const badge = id === 'altar' ? state.charge + '%' : hot ? seconds(state.generators[id].overheatUntil - now()) : item && !id && !item.box ? level(item) : '';
+      const stamp = JSON.stringify([item, id === 'altar' && state.charge, locked, hot, mouseSeconds, iceLayers]);
       const pressed = String(selected === index || (id === 'altar' && state.charge === 100));
-      const className = ['cell', id && 'facility', id === 'altar' && 'altar', locked && 'locked',
-        !item && !id && 'empty', item?.sealed && 'sealed', item?.flavor && 'flavor-' + item.flavor, selected === index && 'selected',
+      const className = ['cell', mouseSeconds && 'mouse-cell', mouseSeconds && mouseSeconds <= 3 && 'mouse-urgent',
+        mouseSeconds && alerting && 'mouse-flash', mouseSeconds && alerting && !reduced.matches && 'mouse-shake', index === sunCell && 'sun-cell',
+        pawSelecting && logic.pawTarget(state, index) && 'paw-target', id && 'facility', id === 'altar' && 'altar', locked && 'locked',
+        !item && !id && 'empty', item?.box && 'box-cell', iceLayers === 2 && 'ice-cell ice-2', iceLayers === 1 && 'ice-cell ice-1', item?.sealed && 'sealed', item?.flavor && 'flavor-' + item.flavor, selected === index && 'selected',
         masked.has(index) && 'concealed', partners.includes(index) && 'fusion-ready',
         tutorialPair.includes(index) && 'fusion-guide', pointer?.target === index && 'merge-target',
         pointer?.dragging && pointer.from === index && 'held', index === guided && 'ftue-pulse', hintPair?.includes(index) && 'hint-pulse'].filter(Boolean).join(' ');
       const view = JSON.stringify([stamp, lang, badge, pressed, className]);
       if (cellViews[index] === view && cell.className === className) return;
       cellViews[index] = view;
-      const name = id === 'altar' ? t('facility', {name: t('altar'), status: badge}) :
+      const name = mouseSeconds ? t('mouseLabel', {s: mouseSeconds}) : id === 'altar' ? t('facility', {name: t('altar'), status: badge}) :
         id ? (locked || hot ? t('facility', {name: t('gen.' + id), status: locked ? t('locked') : t('overheated') + ' · ' + badge}) : t('gen.' + id)) :
-        item ? (item.sealed ? t('sealedName', {dish: dish(item)}) : dish(item)) + ' · ' + badge : t('empty', {number: index + 1});
+        item ? (item.box ? t('boxName') : (item.sealed ? t('sealedName', {dish: dish(item)}) : dish(item)) + ' · ' + badge) : t('empty', {number: index + 1});
+      let label = index === sunCell && !mouseSeconds ? name + ' · ' + t('sunLabel') : name;
+      if (iceLayers > 0 && !mouseSeconds) label += ' · ' + t('iceLabel', {n: iceLayers});
       if (cell.dataset.stamp !== stamp) {
         cell.dataset.stamp = stamp;
         const icon = id === 'altar' ? art.altar(state.charge) : id ? art.generator(id, locked, hot) : item ? dishIcon(item) : '';
-        cell.innerHTML = icon + (badge ? '<span class="badge"></span>' : '');
+        const iceHtml = iceLayers === 2
+          ? '<span class="ice-overlay" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M2 18L2 2L18 2L11 11ZM46 2L62 2L62 18L53 11ZM2 46L2 62L18 62L11 53ZM62 46L62 62L46 62L53 53Z" fill="#a8e4ff" fill-opacity=".68" stroke="#e4f7ff" stroke-width="1.5"/></svg></span><span class="ice-pip" aria-hidden="true">❄2</span>'
+          : iceLayers === 1
+          ? '<span class="ice-overlay" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M2 13L2 2L13 2L8 8ZM51 2L62 2L62 13L56 8ZM2 51L2 62L13 62L8 56ZM62 51L62 62L51 62L56 56Z" fill="#a8e4ff" fill-opacity=".42" stroke="#d4f2ff" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M4 12L12 5M52 5L60 12M5 53L12 60" stroke="#fff" stroke-width="1.1" opacity=".75"/></svg></span><span class="ice-pip" aria-hidden="true">❄1</span>'
+          : '';
+        cell.innerHTML = mouseSeconds ? `<span class="mouse-icon" aria-hidden="true">🐁<b style="--time:${mouseSeconds*10}%"><span>${mouseSeconds}</span></b></span>` : icon + iceHtml + (badge ? '<span class="badge"></span>' : '');
       }
+      if (iceLayers > 0) cell.dataset.iceLayers = String(iceLayers); else delete cell.dataset.iceLayers;
       const badgeNode = cell.querySelector('.badge');
       if (badgeNode && badgeNode.textContent !== badge) badgeNode.textContent = badge;
       if (cell.className !== className) cell.className = className;
-      attribute(cell, 'aria-label', name);
-      if (cell.title !== name) cell.title = name;
+      attribute(cell, 'aria-label', label);
+      if (cell.title !== label) cell.title = label;
       attribute(cell, 'aria-pressed', pressed);
     });
+    board.classList.toggle('story-ended', !!(logic.isStory(state) && state.story.complete));
   }
   const orderCards = new Map();
   function renderOrders() {
@@ -3388,7 +4173,7 @@ window.SpellbistroPlatformAdapter = {
     try {
       const payload = saveIO.parseCode(code);
       if (!Number.isFinite(+new Date(payload.savedAt))) throw new RangeError();
-      const preview = logic.restore(payload.state, payload.savedAt);
+      const preview = logic.restore(payload.state, payload.savedAt, payload.format);
       modal = {type: 'saveCode', step: 'preview', code, details: {
         big: preview.story?.bigStage ?? 1, small: preview.story?.smallStage ?? 1,
         energy: preview.energy, savedAt: payload.savedAt
@@ -3470,7 +4255,7 @@ window.SpellbistroPlatformAdapter = {
       const total = Math.round(modal.ms / 1000);
       content = t('resultTime', {time: t('duration', {m: Math.floor(total / 60), s: total % 60})}) + ' · ' +
         (modal.first ? t('resultReward', {energy: modal.energy, coins: fmt(modal.coins)}) : t('resultReplay', {energy: modal.energy})) +
-        (modal.final ? ' · ' + t('escape.8') : '') + (modal.homeHint ? ' · ' + t('homeHint') : '');
+        (modal.final ? ' · ' + t('escape.' + logic.STORY_ROOMS.length) : '') + (modal.homeHint ? ' · ' + t('homeHint') : '');
       actions = modal.first && state.pendingChest ? button(t('claim'), 'story-claim', 'primary') + button(t('claimDouble'), 'story-double')
         : button(t('continue'), 'story-claim', 'primary');
     } else if (modal.type === 'storyMenu') {
@@ -3505,6 +4290,15 @@ window.SpellbistroPlatformAdapter = {
           (step === 'paste' ? button(t('savePreview'), 'save-preview', 'primary') : button(t('savePaste'), 'save-paste')) +
           button(t('close'), 'cancel');
       }
+    } else if (['pawIntro', 'mouseIntro', 'sunIntro', 'boxIntro', 'iceIntro'].includes(modal.type)) {
+      heading = t(modal.type);
+      content = t(modal.type + 'Body', {n: logic.SUN.charge});
+      actions = (modal.type === 'iceIntro' ? button(t('iceSkip'), 'ice-skip') : '') +
+        button(t(modal.type === 'sunIntro' ? 'sunDemo' : modal.type === 'boxIntro' ? 'boxDemo' : modal.type === 'iceIntro' ? 'iceDemo' : 'continue'), 'story-notice', 'primary');
+    } else if (modal.type === 'replayConfirm') {
+      heading = t('storyMenu');
+      content = t('replayConfirm', {n: modal.big, m: state.story.bigStage});
+      actions = cancel + button(t('confirm'), 'replay-confirm-' + modal.big, 'primary');
     } else if (['gardenIntro', 'fusionIntro', 'advancedFusionHint'].includes(modal.type)) {
       heading = t(modal.type);
       if (modal.type === 'advancedFusionHint') {
@@ -3564,7 +4358,46 @@ window.SpellbistroPlatformAdapter = {
     panel.scrollTop = 0;
     if (isAlmanac && modal.recipe) panel.querySelector(`[data-fusion-recipe="${modal.recipe}"]`)?.scrollIntoView({block: 'nearest'});
   }
+  // v1.9.1 audits 02/03: progress may change only after the initial restore finished and while this tab holds the save
+  // lock. Storage that is unavailable is not "another tab": play continues with the existing safe fallback.
+  // While a read-only tab re-requests the lock, the request is pending for a moment; keep it read-only so the banner does not flicker.
+  const readOnlyTab = () => !recovering && !saveLock.canWrite() && (!saveLock.pending() || wasReadOnly) && !saveLock.unavailable() && !platform.storage.unavailable;
+  const progressLocked = () => recovering || readOnlyTab();
+  const SAFE_ACTIONS = new Set(['almanac', 'cancel', 'dishes-tab', 'fusion-tab', 'save-code', 'save-copy', 'save-download',
+    'save-paste', 'save-preview', 'share-card', 'download-card', 'copy-card', 'story-lang', 'skip']);
+  function guardProgressInput(event) {
+    if (!progressLocked()) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const control = target.closest('button, [data-action], [data-cell], input, textarea, select, a');
+    if (!control) return;
+    const action = control.dataset?.action ?? '';
+    if (SAFE_ACTIONS.has(action) || action.startsWith('theme-')) return;
+    if (control.matches('textarea, input[readonly]') && !recovering) return; // selecting/copying the save code
+    if (control.closest('#browser-hint')) return;
+    if (['lang', 'mute', 'tb-mute', 'almanac-btn', 'tb-almanac', 'theme-btn', 'tb-theme', 'daily-btn', 'daily-story', 'tb-menu',
+        'paw-cancel'].includes(control.id)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (readOnlyTab()) toast('readOnlyBlocked');
+  }
+  for (const type of ['pointerdown', 'click', 'dblclick']) document.addEventListener(type, guardProgressInput, true);
+  document.addEventListener('keydown', event => {
+    if (progressLocked() && ['Enter', ' '].includes(event.key) && event.target instanceof Element &&
+        event.target.closest('button, [data-cell]')) guardProgressInput(event);
+  }, true);
+  function renderSaveGate() {
+    const banner = $('readonly-banner');
+    const readOnly = readOnlyTab();
+    banner.hidden = !readOnly;
+    if (readOnly) text('readonly-banner', t('readOnlyTab'));
+    if (readOnly) wasReadOnly = true;
+    $('game').classList.toggle('save-loading', recovering);
+    $('game').setAttribute('aria-busy', String(recovering));
+  }
   function render() {
+    renderSaveGate();
+    if (sunPlaying() && !logic.sunStatus(state)) sunEvent(logic.sunTick(state, 0));
     if (modal?.type === 'bubble') {
       logic.tick(state, now());
       if (modal.item !== state.bubble) modal = null;
@@ -3623,6 +4456,9 @@ window.SpellbistroPlatformAdapter = {
     else platform.gameplayStart();
     renderStory();
     renderTutorial();
+    renderPaw();
+    if (!mousePlaying() && !sunPlaying()) lastMouseTime = null;
+    else lastMouseTime ??= performance.now();
     renderBoard();
     if (!storyOn()) renderOrders();
     renderModal();
@@ -3641,27 +4477,212 @@ window.SpellbistroPlatformAdapter = {
     const saveStatusLabel = $('modal').querySelector('[data-save-status]');
     if (saveStatusLabel && saveStatusLabel.textContent !== saveLabel()) saveStatusLabel.textContent = saveLabel();
     if (toastMessage) text('toast', t(...toastMessage));
+    placeToasts();
     renderInspector();
+    // v1.9.1 audit 01: a postponed box intro is offered again as soon as a demo becomes possible.
+    if (boxIntroPostponed && !modal && !progressLocked() && storyOn() && state.story.bigStage === 11 && !state.boxSeen &&
+        logic.boxDemoPossible(state)) {
+      openStoryNotice();
+      if (modal) renderModal();
+    }
+    if (iceIntroPostponed && !modal && !progressLocked() && storyOn() && state.story.bigStage === 12 && !state.iceSeen &&
+        logic.iceDemoPossible(state)) {
+      openStoryNotice();
+      if (modal) renderModal();
+    }
+    flushSqueak();
   }
 
   // ---------------- v1.2 story mode UI ----------------
   const storyOn = () => logic.isStory(state);
   let stageStamp = null, roomLayers, poseOverride = null, poseTimer, escapeRun = null, escapeTimer, menuStamp;
+  const pawMeter = '<g class="paw-meter" aria-hidden="true"><rect x="-47" y="4" width="94" height="14" rx="7" fill="#322738"/>' +
+    Array.from({length:8}, (_,i) => `<g transform="translate(${-39+i*11} 12)" fill="currentColor"><path d="M-3 0q3-5 6 0t-3 3q-4 1-3-3Z"/><circle cx="-3" cy="-3" r="1.4"/><circle cy="-4.5" r="1.4"/><circle cx="3" cy="-3" r="1.4"/></g>`).join('') + '</g>';
   $('stage-scene').innerHTML = `<svg viewBox="0 0 ${sart.W} ${sart.H}" preserveAspectRatio="xMidYMax meet"><g id="stage-room"></g>` +
-    `<g id="cat-pos"><g id="cat-anim">${sart.cat()}</g></g><g id="stage-fx">${sart.sparkles()}</g></svg>`;
+    `<g id="cat-pos"><g id="cat-anim">${sart.cat()}<g id="cat-crown" style="display:none">${sart.crown()}</g></g><g id="paw-foot" style="display:none">${pawMeter}<rect x="-46" y="-94" width="94" height="112" fill="transparent"/></g></g><g id="stage-fx" pointer-events="none">${sart.sparkles()}</g></svg>`;
+  function togglePaw() {
+    if (!state.paw.unlocked || state.paw.charge !== 8 || modal || adMuted) return;
+    pawSelecting = !pawSelecting;
+    selected = null;
+    render();
+  }
+  $('cat-pos').onclick = $('classic-cookie').onclick = togglePaw;
+  $('cat-pos').onkeydown = event => {
+    if (['Enter', ' '].includes(event.key)) { event.preventDefault(); togglePaw(); }
+  };
+  $('paw-cancel').onclick = () => { pawSelecting = false; render(); };
+  function renderPaw() {
+    const story = storyOn(), enabled = state.paw.unlocked && !(story && (state.story.escape || state.story.complete));
+    const cat = story ? $('cat-pos') : $('classic-cookie');
+    if (!enabled || state.paw.charge !== 8 || modal) pawSelecting = false;
+    $('paw-foot').style.display = enabled && story ? '' : 'none';
+    $('stage-scene').setAttribute('aria-hidden', String(!enabled || !story));
+    $('classic-cookie').hidden = !enabled || story;
+    $('crest').hidden = enabled && !story;
+    if (enabled && !story && !cat.firstChild) {
+      const classicCat = sart.cat().replaceAll('cookie-', 'classic-cookie-');
+      cat.innerHTML = `<svg viewBox="-58 -96 116 118">${classicCat}${pawMeter}</svg>`;
+    }
+    if (!enabled || !story) $('cat-pos').removeAttribute('tabindex');
+    if (enabled && story) {
+      cat.setAttribute('tabindex', '0');
+      cat.setAttribute('role', 'button');
+    } else $('cat-pos').removeAttribute('role');
+    if (!enabled) cat.classList.remove('paw-full');
+    if (enabled) {
+      cat.classList.toggle('paw-full', state.paw.charge === 8);
+      cat.setAttribute('aria-label', t('pawEnergy', state.paw));
+      cat.setAttribute('aria-pressed', String(pawSelecting));
+      cat.querySelectorAll('.paw-meter > g').forEach((node, i) => node.classList.toggle('lit', i < state.paw.charge));
+    }
+    $('paw-cancel').hidden = !pawSelecting;
+    $('paw-instruction').hidden = !pawSelecting || !story;
+    text('paw-cancel', t('cancel'));
+    text('paw-instruction', t('pawPick'));
+  }
+  // v1.9: after the mouse intro closes, the first squeak waits for the board render that starts the shake and flash.
+  let pendingSqueak = false;
+  function flushSqueak() {
+    if (pendingSqueak && !modal && performance.now() < mouseAlertUntil) {
+      pendingSqueak = false;
+      sound('squeak');
+    }
+  }
+  function mousePlaying() {
+    return logic.mouseEnabled(state) && !document.hidden && !modal && !adMuted && !recovering && !importing &&
+      !tutorialActive() && state.ftue >= 2;
+  }
+  function advanceMouse(ms, rng) {
+    if (!mousePlaying()) return;
+    const event = logic.mouseTick(state, ms, rng, pointer?.dragging ? [pointer.from] : []);
+    if (event === 'appeared') {
+      // v1.9: silent while the mouse intro is open; the squeak plays with the shake and flash once it closes.
+      if (!state.mouseSeen) modal = {type: 'mouseIntro'};
+      else {
+        mouseAlertUntil = performance.now() + 1000;
+        sound('squeak');
+      }
+    }
+    if (event === 'left') { sessionRevision++; save(); }
+    return event;
+  }
+  // v1.8 §4.1: the sun clock runs only during active play (not hidden, no tutorial, no modal).
+  function sunPlaying() {
+    return logic.sunEnabled(state) && !document.hidden && !modal && !adMuted && !recovering && !importing &&
+      !tutorialActive() && !escapeRun && state.ftue >= 2;
+  }
+  function sunEvent(event) {
+    if (event === 'appeared' && !state.sunSeen) modal = {type: 'sunIntro'};
+    return event;
+  }
+  function advanceSun(ms, rng) {
+    if (!sunPlaying()) return;
+    return sunEvent(logic.sunTick(state, ms, rng));
+  }
+  // The intro demonstrates once: the sun moves onto one cell of a mergeable pair and both dishes pulse.
+  // v1.8-r2: the demo only counts when the target is not sealed (unsealing gives no sun bonus); otherwise the intro
+  // stays unseen and is shown again next session.
+  function sunDemo() {
+    const pair = logic.findIdlePair(state);
+    if (pair && !state.board[pair[1]]?.sealed && logic.sunMoveTo(state, pair[1]).ok) {
+      hintPair = pair;
+      state.sunSeen = true;
+      toast('sunDemoHint');
+    }
+  }
+  // v1.9 §4.1: the box intro shows when boxes first appear and demonstrates once by lighting up a pair whose merge lands
+  // next to a box (moving a box beside a pair if needed). It only counts as seen once a box actually opens after the
+  // demo; otherwise it is shown again next session.
+  let boxDemoShown = false;
+  // v1.9.1 audit 01: set when the demo could not be prepared (no mergeable pair). The intro then stays closed and the
+  // player can use the board; it is offered again only once a demo becomes possible. Session-only, never saved.
+  let boxIntroPostponed = false;
+  function boxDemo() {
+    const demo = logic.boxDemo(state);
+    if (!demo.ok) {
+      boxIntroPostponed = true;
+      toast('boxDemoLater');
+      return;
+    }
+    boxIntroPostponed = false;
+    boxDemoShown = true;
+    hintPair = demo.pair;
+    toast('boxDemoHint');
+  }
+  // v1.9.1: transient tutorial state belongs to one session; cleared on load, import, reset and save replacement.
+  function resetBoxTutorialState() {
+    boxDemoShown = false;
+    boxIntroPostponed = false;
+    iceDemoShown = false;
+    iceIntroPostponed = false;
+  }
+  function boxOpenFeel(opened) {
+    const C = sart.COLORS;
+    // The peek sits in the top 60% of the cell so the new dish's level badge (bottom corner) stays clear and on top.
+    const peek = '<svg viewBox="0 0 48 30" aria-hidden="true"><path d="M13 12l2-10 8 6h2l8-6 2 10Z" fill="' + C.FUR + '"/>' +
+      '<ellipse cx="24" cy="17" rx="13" ry="10.5" fill="' + C.FUR + '"/><circle cx="19" cy="16" r="2" fill="' + C.EYE + '"/><circle cx="29" cy="16" r="2" fill="' + C.EYE + '"/>' +
+      '<path d="M22.6 19.6h2.8L24 21Z" fill="' + C.NOSE + '"/><path d="M5 24h38v6H5Z" fill="#d9a86c" stroke="#7a5638" stroke-width="2"/></svg>';
+    for (const {cell} of opened) {
+      const node = cells[cell], fx = document.createElement('div');
+      fx.className = 'box-peek';
+      fx.dataset.boxPeek = String(cell);
+      Object.assign(fx.style, {left: node.offsetLeft + 'px', top: node.offsetTop + 'px', width: node.offsetWidth + 'px', height: Math.round(node.offsetHeight * .6) + 'px'});
+      fx.innerHTML = peek;
+      board.appendChild(fx);
+      setTimeout(() => fx.remove(), 1100);
+    }
+    sound('deliver');
+    toast('boxOpened');
+  }
+  let iceDemoShown = false;
+  let iceIntroPostponed = false;
+  function iceDemo() {
+    const demo = logic.iceDemo(state);
+    if (!demo.ok) {
+      iceIntroPostponed = true;
+      toast('iceDemoLater');
+      return;
+    }
+    iceIntroPostponed = false;
+    iceDemoShown = true;
+    hintPair = demo.pair;
+    toast('iceDemoHint');
+    render();
+  }
+  function iceThawFeel(changes) {
+    const granted = changes.some(c => c.granted);
+    for (const {cell} of changes) {
+      const node = cells[cell], fx = document.createElement('div');
+      fx.className = 'ice-thaw-fx';
+      fx.dataset.iceThaw = String(cell);
+      Object.assign(fx.style, {left: node.offsetLeft + 'px', top: node.offsetTop + 'px', width: node.offsetWidth + 'px', height: node.offsetHeight + 'px'});
+      board.appendChild(fx);
+      setTimeout(() => fx.remove(), 650);
+    }
+    sound(granted ? 'deliver' : 'merge');
+    toast(granted ? 'iceThawed' : 'iceCracked');
+  }
   let tutorialPair = [];
   const tutorialActive = () => storyOn() && state.story.bigStage === 4 && state.story.smallStage === 1 &&
     !state.story.escape && state.story.fusionTutorial !== 'done';
   function openStoryNotice() {
     if (recovering || modal || !storyOn() || state.story.escape || state.story.complete) return;
     const story = state.story;
-    if (story.introPending === 4) {
+    if (story.bigStage === 9 && story.smallStage === 1 && story.pawTutorial !== 'done') {
+      modal = {type: 'pawIntro'};
+    } else if (story.introPending === 4) {
       modal = {type: 'gardenIntro'};
     } else if (tutorialActive() && !story.fusionTutorial) {
       if (state.board.some(item => item?.fusion === 'F1')) story.fusionTutorial = 'done';
       else modal = {type: 'fusionIntro'};
     } else if (story.bigStage === 7 && story.smallStage === 7 && story.advancedFusionHint !== 'done') {
       modal = {type: 'advancedFusionHint'};
+    } else if (story.bigStage === 11 && !state.boxSeen && !boxDemoShown && state.board.some(item => item?.box) &&
+        !(boxIntroPostponed && !logic.boxDemoPossible(state))) {
+      modal = {type: 'boxIntro'};
+    } else if (story.bigStage === 12 && !state.iceSeen && !iceDemoShown && state.ice?.layers.some(l => l > 0) &&
+        !(iceIntroPostponed && !logic.iceDemoPossible(state))) {
+      modal = {type: 'iceIntro'};
     } else {
       const announced = Array.isArray(story.recipeNotices) ? story.recipeNotices : [];
       const recipe = Object.entries(FUSION_RECIPES).find(([id, entry]) => id !== 'F1' && id !== 'N7' && !announced.includes(id) &&
@@ -3671,7 +4692,9 @@ window.SpellbistroPlatformAdapter = {
   }
   function closeStoryNotice(skip = false) {
     const {type, recipe} = modal;
-    if (type === 'gardenIntro') delete state.story.introPending;
+    if (type === 'pawIntro') state.story.pawTutorial = 'done';
+    else if (type === 'mouseIntro') { state.mouseSeen = true; mouseAlertUntil = performance.now() + 1000; pendingSqueak = true; }
+    else if (type === 'gardenIntro') delete state.story.introPending;
     else if (type === 'fusionIntro') state.story.fusionTutorial = skip ? 'done' : 'guided';
     else if (type === 'advancedFusionHint') state.story.advancedFusionHint = 'done';
     else if (type === 'newRecipe' && recipe !== 'F1') {
@@ -3681,6 +4704,9 @@ window.SpellbistroPlatformAdapter = {
     if (type === 'fusionIntro') logic.syncStoryUnlocks(state);
     sessionRevision++;
     modal = null;
+    if (type === 'sunIntro') sunDemo();
+    if (type === 'boxIntro') boxDemo();
+    if (type === 'iceIntro') iceDemo();
     openReward();
     save();
   }
@@ -3739,7 +4765,7 @@ window.SpellbistroPlatformAdapter = {
   };
   $('daily-btn').onclick = $('daily-story').onclick = () => {
     if (modal || adMuted) return;
-    updateDaily();
+    if (!progressLocked()) updateDaily();
     modal = {type: 'daily'};
     render();
   };
@@ -3775,6 +4801,13 @@ window.SpellbistroPlatformAdapter = {
       $('stage-label').dataset.stamp = label + roomName;
       $('stage-label').innerHTML = `<span>${esc(label)}</span><small>${esc(roomName)}</small>`;
     }
+    const freePill = $('stage-free-spawn');
+    const freeCount = logic.iceStageActive(state) ? (state.ice?.freeSpawns ?? 0) : 0;
+    freePill.hidden = freeCount <= 0;
+    if (freeCount > 0) {
+      text('stage-free-spawn', '❄ ' + t('iceFree', {n: freeCount}));
+      attribute(freePill, 'aria-label', t('iceFree', {n: freeCount}));
+    }
     renderEnergy('stage-energy');
     $('stage-energy-ad').hidden = !logic.canAdEnergy(state, now());
     $('stage-energy-ad').disabled = !!modal;
@@ -3802,8 +4835,9 @@ window.SpellbistroPlatformAdapter = {
       if (!escapeRun) placeCat(sart.catSpot(room, view.p));
     }
     stage.classList.toggle('escaping', !!escapeRun);
-    const pose = escapeRun ? 'escape' : poseOverride || (state.energy < 1 ? 'anxious' : 'idle');
+    const pose = escapeRun ? 'escape' : view.complete && room === 'windowsill' ? 'sleep' : poseOverride || (state.energy < 1 ? 'anxious' : 'idle');
     $('cat-anim').dataset.pose = pose;
+    $('cat-crown').style.display = view.big === 11 && (view.complete || view.escaping || state.story.escape) ? '' : 'none';
     // Big stage 1 opens with Cookie tucked in a cardboard box.
     $('cat-anim').dataset.boxed = String(room === 'kitchen' && view.p === 0 && !escapeRun && pose !== 'effort');
     $('stage-scene').dataset.pose = pose;
@@ -3837,7 +4871,8 @@ window.SpellbistroPlatformAdapter = {
     text('menu-label', t('menuLabel'));
     let html, data;
     if (escapeRun || story.escape || story.complete) {
-      html = `<div class="menu-note">${esc(story.complete && !escapeRun && !story.escape ? t('escape.' + logic.STORY_ROOMS.length) : t('escape.' + (escapeRun || story.escape).bigStage))}</div>`;
+      // v1.9: at the ending the line lives only in the dialog card; the menu strip just says all done.
+      html = `<div class="menu-note" data-all-done="${story.complete}">${esc(story.complete ? t('allDone') : t('escape.' + (escapeRun || story.escape).bigStage))}</div>`;
     } else {
       const {dishes, side} = logic.storyReadiness(state);
       data = JSON.stringify([lang, dishes.map(d => [d.fusion, d.chain, d.level, d.magic, d.flavor, d.done, d.ready, d.infusable]),
@@ -3940,6 +4975,8 @@ window.SpellbistroPlatformAdapter = {
   function switchMode(mode) {
     sessionRevision++;
     stopEscape();
+    pawSelecting = false;
+    lastMouseTime = null;
     logic.setMode(state, mode, now());
     platform.storage.set(modeKey, mode);
     clearFeel();
@@ -3985,7 +5022,8 @@ window.SpellbistroPlatformAdapter = {
     const movable = !!(item?.level || item?.fusion) && !item.sealed;
     const cooling = generator && generator.overheatUntil > now();
     let label;
-    if (generator && !logic.isUnlocked(state, chain)) {
+    if (storyOn() && state.story.complete) label = t('allDone');
+    else if (generator && !logic.isUnlocked(state, chain)) {
       const index = logic.CHAINS.indexOf(chain);
       label = storyOn() ? (index - 1 < logic.STORY_MENUS.length ? t('storyUnlock', {big: index - 1}) : t('storyUnlockLater')) :
         t('generatorUnlock', {chapter: logic.CHAPTERS.findIndex(entry => entry.unlock === chain) + 1});
@@ -4036,6 +5074,20 @@ window.SpellbistroPlatformAdapter = {
   for (const event of ['pointerdown', 'pointermove', 'pointerup', 'click', 'keydown', 'wheel']) {
     document.addEventListener(event, clearIdleHint, {capture: true, passive: true});
   }
+  // v1.8 §4.4: the stack starts under the lowest visible top bar (header, and the stage HUD in story mode).
+  function placeToasts() {
+    const bars = [document.querySelector('header'), ...(storyOn() ? [document.querySelector('#stage .stage-hud')] : [])];
+    const bottom = Math.max(0, ...bars.filter(bar => bar && bar.offsetParent !== null).map(bar => bar.getBoundingClientRect().bottom));
+    const top = Math.round(bottom + 6) + 'px';
+    const stack = $('toast-stack').style;
+    if (stack.top !== top) stack.top = top;
+    // Two-column landscape story layout: the menu strip sits in the right column, so centre the stack on the stage.
+    const stage = $('stage').getBoundingClientRect();
+    const wide = storyOn() && matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)').matches && stage.width > 0;
+    const left = wide ? Math.round(stage.left + stage.width / 2) + 'px' : '', max = wide ? Math.round(stage.width - 16) + 'px' : '';
+    if (stack.left !== left) stack.left = left;
+    if (stack.maxWidth !== max) stack.maxWidth = max;
+  }
   function toast(key, vars) {
     toastMessage = [key, vars];
     text('toast', t(key, vars));
@@ -4046,7 +5098,7 @@ window.SpellbistroPlatformAdapter = {
   function sound(kind, mergeLevel) {
     if (muted || adMuted || !$('ad-shield').hidden) return;
     const notes = {tap:[262], spawn:[330], merge:[392,523,659], unseal:[180,440,740],
-      infuse:[523,659,784,1047], deliver:[659,880], renovate:[392,523,659,784,1047]};
+      infuse:[523,659,784,1047], deliver:[659,880], renovate:[392,523,659,784,1047], squeak:[1760,2349]};
     if (!notes[kind]) return;
     try {
       if (!context) {
@@ -4072,11 +5124,15 @@ window.SpellbistroPlatformAdapter = {
     if (!outcome.ok && outcome.reason) toast(outcome.reason);
     if (outcome.ok) {
       sessionRevision++;
+      // v1.9.1: record the finished box tutorial before save() below, so a reload right after opening keeps it.
+      if (outcome.boxes && boxDemoShown) state.boxSeen = true;
+      if (outcome.ice && iceDemoShown) { state.iceSeen = true; iceDemoShown = false; }
       protectSave = false;
       if (outcome.firstSmallClear) void saveIO.persistSafe();
       if (!outcome.bigCleared) openStoryNotice();
     }
     if (outcome.ok) sound(kind || outcome.kind, ['merge', 'unseal'].includes(outcome.kind) ? outcome.item.level : 0);
+    if (outcome.ok && outcome.sun && outcome.sunCharge > 0) toast('sunBonus', {n: outcome.sunCharge});
     const discoveries = logic.discoveredCount(state);
     if (discoveries > reportedDiscoveries || outcome.kind === 'craving' || kind === 'renovate' && outcome.ok) {
       platform.happytime();
@@ -4136,6 +5192,8 @@ window.SpellbistroPlatformAdapter = {
     }
     result(outcome);
     if (!outcome.ok) return false;
+    if (outcome.boxes) boxOpenFeel(outcome.boxes);
+    if (outcome.ice) iceThawFeel(outcome.ice);
     if (outcome.kind === 'merge' || outcome.kind === 'unseal') {
       mergeFeel(start, center(cells[to]), source, target, outcome);
       if (state.bubble && state.bubble !== bubble) {
@@ -4154,6 +5212,16 @@ window.SpellbistroPlatformAdapter = {
   }
   function tap(index) {
     if (modal || adMuted) return;
+    if (logic.mouseStatus(state)?.cell === index) {
+      if (result(logic.mouseCatch(state), 'tap').ok) toast('mouseCaught');
+      return;
+    }
+    if (pawSelecting) {
+      const outcome = logic.pawUse(state, index);
+      if (outcome.ok) pawSelecting = false;
+      result(outcome, 'merge');
+      return;
+    }
     updateDaily();
     const id = logic.FACILITIES[index];
     if (id === 'altar') {
@@ -4169,6 +5237,8 @@ window.SpellbistroPlatformAdapter = {
         render();
         if (unlocked) spawnFeel(index, {ok: false, reason: 'overheated'});
       }
+    } else if (state.board[index]?.box) {
+      toast('boxHint');
     } else {
       const source = state.board[selected], target = state.board[index];
       if (selected !== index && source && !source.sealed && (!target || canMerge(source, target) || logic.previewFusion(state, selected, index).ok)) {
@@ -4185,7 +5255,7 @@ window.SpellbistroPlatformAdapter = {
   const targetAt = (x, y) => Number(document.elementFromPoint(x, y)?.closest('[data-cell]')?.dataset.cell);
   function showDrag(x, y) {
     const item = state.board[pointer.from];
-    if (!item || item.sealed) return;
+    if (!item || item.sealed || item.box) return;
     if (!pointer.dragging) {
       pointer.dragging = true;
       interrupt(pointer.from);
@@ -4222,7 +5292,7 @@ window.SpellbistroPlatformAdapter = {
     if (!cell || event.button !== 0 || pointer || modal || adMuted) return;
     const from = Number(cell.dataset.cell);
     pointer = {id: event.pointerId, from, x: event.clientX, y: event.clientY, dragging: false};
-    pointer.hold = setTimeout(() => showDrag(pointer.x, pointer.y), 120);
+    if (!pawSelecting && logic.mouseStatus(state)?.cell !== from) pointer.hold = setTimeout(() => showDrag(pointer.x, pointer.y), 120);
     board.setPointerCapture(event.pointerId);
     renderTutorial();
     renderBoard();
@@ -4230,6 +5300,7 @@ window.SpellbistroPlatformAdapter = {
   board.addEventListener('pointermove', event => {
     if (pointer?.id !== event.pointerId) return;
     const {clientX: x, clientY: y} = event;
+    if (pawSelecting || logic.mouseStatus(state)?.cell === pointer.from) return;
     if (pointer.dragging || Math.hypot(x - pointer.x, y - pointer.y) > 6) {
       clearTimeout(pointer.hold);
       showDrag(x, y);
@@ -4400,6 +5471,14 @@ window.SpellbistroPlatformAdapter = {
     else if (action === 'save-preview') previewSave();
     else if (action === 'save-import') void importSave();
     else if (action === 'story-notice' || action === 'fusion-skip') closeStoryNotice(action === 'fusion-skip');
+    else if (action === 'ice-skip') {
+      state.iceSeen = true;
+      iceDemoShown = false;
+      iceIntroPostponed = false;
+      modal = null;
+      save();
+      render();
+    }
     else if (action === 'share-card') modal = {type: 'share'};
     else if (action === 'copy-card') void copyCard();
     else if (action === 'download-card') void downloadCard();
@@ -4413,7 +5492,17 @@ window.SpellbistroPlatformAdapter = {
     else if (action === 'mode-story') { switchMode('story'); return; }
     else if (action === 'story-lang') setLang(lang === 'zh-TW' ? 'en' : 'zh-TW');
     else if (action.startsWith('replay-')) {
-      const outcome = logic.storyReplay(state, Number(action.slice(7)), now());
+      // v1.9: replaying asks first when it would wipe progress in the current big stage (past small stage 1, or a dish served).
+      const confirmed = action.startsWith('replay-confirm-');
+      const big = Number(action.slice(confirmed ? 15 : 7)), story = state.story;
+      const progress = !story.complete && !story.escape && (story.smallStage > 1 || story.done.some(Boolean));
+      const resets = story.cleared.includes(big) || big !== story.bigStage;
+      if (!confirmed && progress && resets) {
+        modal = {type: 'replayConfirm', big};
+        render();
+        return;
+      }
+      const outcome = logic.storyReplay(state, big, now());
       if (outcome.ok) {
         modal = null;
         if (outcome.continued) {
@@ -4432,6 +5521,7 @@ window.SpellbistroPlatformAdapter = {
       clearFeel();
       sessionRevision++;
       state = logic.setMode(logic.create(now(), now()), state.mode, now());
+      resetBoxTutorialState();
       initializeDaily();
       stageStamp = null;
       reportedDiscoveries = logic.discoveredCount(state);
@@ -4461,7 +5551,7 @@ window.SpellbistroPlatformAdapter = {
     render();
   };
   function dismissModal() {
-    if (['gardenIntro', 'fusionIntro', 'advancedFusionHint', 'newRecipe'].includes(modal.type)) closeStoryNotice();
+    if (['pawIntro', 'mouseIntro', 'sunIntro', 'boxIntro', 'iceIntro', 'gardenIntro', 'fusionIntro', 'advancedFusionHint', 'newRecipe'].includes(modal.type)) closeStoryNotice();
     else {
       modal = null;
       if (!escapeRun) openReward();
@@ -4470,14 +5560,20 @@ window.SpellbistroPlatformAdapter = {
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || adMuted || importing) return;
     if (modal && !['chest', 'offline', 'storyResult'].includes(modal.type)) dismissModal();
-    else if (!modal) selected = null;
+    else if (!modal) { selected = null; pawSelecting = false; }
     render();
   });
   let lastSave = now();
   const timer = setInterval(() => {
+    const stamp = performance.now();
+    if (lastMouseTime !== null) {
+      advanceMouse(stamp - lastMouseTime);
+      advanceSun(stamp - lastMouseTime);
+    }
+    lastMouseTime = null;
     logic.tick(state, now());
     if (!recovering && !importing) updateDaily();
-    if (!document.hidden && now() - lastSave >= 5000) {
+    if (!document.hidden && (readOnlyTab() || now() - lastSave >= 5000)) {
       saveLock.acquire();
       save();
       lastSave = now();
@@ -4493,12 +5589,14 @@ window.SpellbistroPlatformAdapter = {
     render();
   }
   document.addEventListener('visibilitychange', () => {
+    lastMouseTime = null;
     if (document.hidden) save();
     else resumePage();
   });
   let pageSuspended = false;
   window.addEventListener('pagehide', () => {
     pageSuspended = true;
+    lastMouseTime = null;
     platform.gameplayStop();
     if (saveLock.canWrite()) {
       logic.tick(state, now());
@@ -4515,6 +5613,9 @@ window.SpellbistroPlatformAdapter = {
     clearIdleHint();
     clearFeel();
     stopEscape();
+    pawSelecting = false;
+    lastMouseTime = null;
+    resetBoxTutorialState();
     state = value;
     if (imported && validMode(value.mode)) platform.storage.set(modeKey, value.mode);
     applyMode();
@@ -4560,7 +5661,7 @@ window.SpellbistroPlatformAdapter = {
       // Local play can continue when the browser denies access to its backup.
     } finally {
       recovering = false;
-      if (!importing) {
+      if (!importing && !readOnlyTab()) {
         if (pendingLoginToast !== undefined) showLoginToast(pendingLoginToast);
         if (dailyPending) save();
       }
@@ -4569,7 +5670,29 @@ window.SpellbistroPlatformAdapter = {
       render();
     }
   }
+  // v1.9.1 audit 03: a tab that did not hold the lock (read-only) re-reads the newest valid save (primary or mirror)
+  // before it becomes playable again, so it never continues from, or writes back, a stale view.
+  async function takeOverSave(ticket) {
+    try {
+      const latest = await saveIO.readAll(now(), () => saveLock.canWrite() && !protectSave);
+      if (ticket !== takeOver || latest.unavailable || importing) return;
+      if (latest.state) {
+        saveStatus = {...latest, localStorage: !latest.needsPrimaryRepair};
+        protectSave = false;
+        if (latest.raw === readPrimary()) lastPrimarySave = latest.raw;
+        loadSession(latest.state);
+      } else if (latest.corrupt) {
+        protectSave = true;
+      }
+    } catch { /* keep the current session if the backup cannot be read */ }
+    finally { if (ticket === takeOver) { wasReadOnly = false; render(); } }
+  }
   const saveLock = platform.createSaveLock('spellbistro-v1.0-lock', navigator.locks, () => {
+    if (wasReadOnly && !recovering) {
+      wasReadOnly = false;
+      void takeOverSave(++takeOver);
+      return;
+    }
     let raw;
     try { raw = platform.storage.read(saveKey); } catch { return; }
     if (raw === lastPrimarySave) return;
@@ -4579,6 +5702,7 @@ window.SpellbistroPlatformAdapter = {
     loadSession(latest.state ?? logic.create(now(), now()));
     save();
   });
+  var wasReadOnly = false, takeOver = 0;
   
   platform.init();
   initializeDaily();
